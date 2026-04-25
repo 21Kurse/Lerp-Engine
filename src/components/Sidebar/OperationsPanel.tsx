@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import type { Vector2D, ComputedResult, NumericResult } from '../../types/index';
+import type { Vector2D, ComputedResult, NumericResult, Vector3D, ComputedResult3D } from '../../types/index';
 
 interface OperationsPanelProps {
-  vectors: Vector2D[];
-  computedResults: ComputedResult[];
+  vectors: (Vector2D | Vector3D)[];
+  computedResults: (ComputedResult | ComputedResult3D)[];
   numericResults: NumericResult[];
   onAddOperation: (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => void;
   onScalarMultiply: (v1Id: string, scalar: number) => void;
   onClearResult: (id: string) => void;
+  is3D?: boolean;
 }
 
 const BTN_STYLE: React.CSSProperties = {
@@ -33,6 +34,7 @@ export function OperationsPanel({
   onAddOperation,
   onScalarMultiply,
   onClearResult,
+  is3D = false,
 }: OperationsPanelProps) {
   const [v1Id, setV1Id] = useState(vectors[0]?.id ?? '');
   const [v2Id, setV2Id] = useState(vectors[1]?.id ?? '');
@@ -193,7 +195,9 @@ export function OperationsPanel({
                 style={{ backgroundColor: '#252545' }}
               >
                 <span className="font-mono truncate mr-2">
-                  {r.label} = ({r.vector.x.toFixed(1)}, {r.vector.y.toFixed(1)})
+                  {is3D
+                    ? `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)}, ${(r as ComputedResult3D).vector.z?.toFixed(1) ?? '0.0'})`
+                    : `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)})`}
                 </span>
                 <button
                   onClick={() => onClearResult(r.id)}

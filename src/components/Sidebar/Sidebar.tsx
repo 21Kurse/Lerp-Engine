@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import type { Vector2D, Matrix2x2, Viewport, ComputedResult, NumericResult } from '../../types/index';
+import type { Vector2D, Matrix2x2, Viewport, ComputedResult, NumericResult, RenderMode, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 import { VectorCard } from './VectorCard';
 import { MatrixCard } from './MatrixCard';
+import { VectorCard3D } from './VectorCard3D';
+import { MatrixCard3D } from './MatrixCard3D';
 import { OperationsPanel } from './OperationsPanel';
 import { ZoomControls } from './ZoomControls';
 
 interface SidebarProps {
+  renderMode: RenderMode;
+  onToggleRenderMode: () => void;
+  // 2D props
   vectors: Vector2D[];
   matrices: Matrix2x2[];
   activeMatrixId: string | null;
@@ -26,9 +31,29 @@ interface SidebarProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetViewport: () => void;
+  // 3D props
+  vectors3D: Vector3D[];
+  matrices3D: Matrix3x3[];
+  activeMatrixId3D: string | null;
+  hoveredVectorId3D: string | null;
+  computedResults3D: ComputedResult3D[];
+  numericResults3D: NumericResult[];
+  onAddVector3D: () => void;
+  onDeleteVector3D: (id: string) => void;
+  onUpdateVector3D: (id: string, x: number, y: number, z: number) => void;
+  onAddMatrix3D: () => void;
+  onDeleteMatrix3D: (id: string) => void;
+  onUpdateMatrix3D: (id: string, m00: number, m01: number, m02: number, m10: number, m11: number, m12: number, m20: number, m21: number, m22: number) => void;
+  onToggleMatrixActive3D: (id: string) => void;
+  onAddOperation3D: (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => void;
+  onScalarMultiply3D: (v1Id: string, scalar: number) => void;
+  onClearResult3D: (id: string) => void;
 }
 
 export function Sidebar({
+  renderMode,
+  onToggleRenderMode,
+  // 2D
   vectors,
   matrices,
   activeMatrixId,
@@ -49,14 +74,48 @@ export function Sidebar({
   onZoomIn,
   onZoomOut,
   onResetViewport,
+  // 3D
+  vectors3D,
+  matrices3D,
+  activeMatrixId3D,
+  hoveredVectorId3D,
+  computedResults3D,
+  numericResults3D,
+  onAddVector3D,
+  onDeleteVector3D,
+  onUpdateVector3D,
+  onAddMatrix3D,
+  onDeleteMatrix3D,
+  onUpdateMatrix3D,
+  onToggleMatrixActive3D,
+  onAddOperation3D,
+  onScalarMultiply3D,
+  onClearResult3D,
 }: SidebarProps) {
   const [activeTab, setActiveTab] = useState<'vectors' | 'matrices'>('vectors');
+
+  const is3D = renderMode === '3d';
 
   return (
     <div
       className="flex flex-col bg-[#1a1a2e] border-r border-[#2a2a4a]"
       style={{ width: '260px', height: '100%', minWidth: '260px' }}
     >
+      {/* Mode toggle */}
+      <div className="flex items-center justify-between px-3 pt-3 pb-1">
+        <span className="text-xs font-semibold uppercase" style={{ color: '#888' }}>Mode</span>
+        <button
+          onClick={onToggleRenderMode}
+          className="px-3 py-1 rounded text-xs font-bold transition-colors"
+          style={{
+            backgroundColor: is3D ? '#4ecdc4' : '#2a2a4a',
+            color: is3D ? '#1a1a2e' : '#c8c8d8',
+          }}
+        >
+          {is3D ? '3D' : '2D'}
+        </button>
+      </div>
+
       {/* Tab bar */}
       <div className="flex" style={{ borderBottom: '1px solid #2a2a4a' }}>
         {(['vectors', 'matrices'] as const).map((tab) => (
@@ -81,17 +140,17 @@ export function Sidebar({
         {/* Add button */}
         <div className="p-3">
           <button
-            onClick={activeTab === 'vectors' ? onAddVector : onAddMatrix}
+            onClick={activeTab === 'vectors' ? (is3D ? onAddVector3D : onAddVector) : (is3D ? onAddMatrix3D : onAddMatrix)}
             className="w-full py-2 rounded text-xs font-medium transition-colors hover:bg-[#3a3a5a]"
             style={{ backgroundColor: '#2a2a4a', color: '#c8c8d8' }}
           >
-            + Add {activeTab === 'vectors' ? 'Vector' : 'Matrix'}
+            + Add {activeTab === 'vectors' ? 'Vector' : 'Matrix'}{is3D ? ' 3D' : ''}
           </button>
         </div>
 
         {/* Card list */}
         <div className="px-3 pb-2 flex flex-col gap-2">
-          {activeTab === 'vectors' && vectors.map((v) => (
+          {activeTab === 'vectors' && !is3D && vectors.map((v) => (
             <VectorCard
               key={v.id}
               vector={v}
@@ -101,7 +160,7 @@ export function Sidebar({
             />
           ))}
 
-          {activeTab === 'matrices' && matrices.map((m) => (
+          {activeTab === 'matrices' && !is3D && matrices.map((m) => (
             <MatrixCard
               key={m.id}
               matrix={m}
@@ -111,17 +170,39 @@ export function Sidebar({
               onToggleActive={onToggleMatrixActive}
             />
           ))}
+
+          {activeTab === 'vectors' && is3D && vectors3D.map((v) => (
+            <VectorCard3D
+              key={v.id}
+              vector={v}
+              onDelete={onDeleteVector3D}
+              onUpdate={onUpdateVector3D}
+              isHovered={hoveredVectorId3D === v.id}
+            />
+          ))}
+
+          {activeTab === 'matrices' && is3D && matrices3D.map((m) => (
+            <MatrixCard3D
+              key={m.id}
+              matrix={m}
+              onDelete={onDeleteMatrix3D}
+              onUpdate={onUpdateMatrix3D}
+              isActive={activeMatrixId3D === m.id}
+              onToggleActive={onToggleMatrixActive3D}
+            />
+          ))}
         </div>
       </div>
 
       {/* Operations panel — always visible */}
       <OperationsPanel
-        vectors={vectors}
-        computedResults={computedResults}
-        numericResults={numericResults}
-        onAddOperation={onAddOperation}
-        onScalarMultiply={onScalarMultiply}
-        onClearResult={onClearResult}
+        vectors={is3D ? vectors3D : vectors as any}
+        computedResults={is3D ? computedResults3D : computedResults as any}
+        numericResults={is3D ? numericResults3D : numericResults}
+        onAddOperation={is3D ? onAddOperation3D : onAddOperation}
+        onScalarMultiply={is3D ? onScalarMultiply3D : onScalarMultiply}
+        onClearResult={is3D ? onClearResult3D : onClearResult}
+        is3D={is3D}
       />
 
       {/* Divider */}

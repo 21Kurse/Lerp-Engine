@@ -26,12 +26,15 @@ export interface Viewport {
 }
 
 // ── ComputedResult ─────────────────────────────────────────
+export type OperationType = 'add' | 'sub' | 'scalarMul';
+export type OperationType3D = OperationType | 'cross3d' | 'matMulVec3d';
+
 export interface ComputedResult {
   id: string;
   label: string; // e.g. "a + b"
   vector: { x: number; y: number };
   color: string;
-  operationType: 'add' | 'sub' | 'scalarMul';
+  operationType: OperationType;
 }
 
 // ── NumericResult ──────────────────────────────────────────
@@ -56,6 +59,55 @@ export interface EigenResult {
   real: EigenPair[];
   complex: ComplexEigenPair[];
 }
+
+// ── Vector3D ───────────────────────────────────────────────
+export interface Vector3D {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly color: string;
+}
+
+// ── Matrix3x3 ──────────────────────────────────────────────
+export interface Matrix3x3 {
+  readonly id: string;
+  readonly name: string;
+  readonly m00: number;
+  readonly m01: number;
+  readonly m02: number;
+  readonly m10: number;
+  readonly m11: number;
+  readonly m12: number;
+  readonly m20: number;
+  readonly m21: number;
+  readonly m22: number;
+  readonly color: string;
+}
+
+// ── ComputedResult3D ───────────────────────────────────────
+export interface ComputedResult3D {
+  id: string;
+  label: string;
+  vector: { x: number; y: number; z: number };
+  color: string;
+  operationType: OperationType3D;
+}
+
+// ── Eigenvalue/Eigenvector types (3D) ──────────────────────
+export interface EigenPair3D {
+  value: number;
+  vector: { x: number; y: number; z: number };
+}
+
+export interface EigenResult3D {
+  real: EigenPair3D[];
+  complex: ComplexEigenPair[];
+}
+
+// ── Render Mode ────────────────────────────────────────────
+export type RenderMode = '2d' | '3d';
 
 // ── Constants ──────────────────────────────────────────────
 export const VECTOR_COLORS = ['#ff6b6b', '#4ecdc4', '#ffd93d', '#a78bfa', '#f97316', '#22d3ee'];

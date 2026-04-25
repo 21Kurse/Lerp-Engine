@@ -98,7 +98,7 @@ export function drawGrid(
   const maxY = Math.max(tl.y, br.y);
 
   // Minor grid every 0.5 world units, skip integers
-  ctx.strokeStyle = '#eee';
+  ctx.strokeStyle = '#2a2a4a';
   ctx.lineWidth = 0.5;
 
   for (let g = Math.floor(minX / 0.5) * 0.5; g <= maxX + 0.5; g += 0.5) {
@@ -124,7 +124,7 @@ export function drawGrid(
   }
 
   // Major grid every 1 world unit
-  ctx.strokeStyle = '#ddd';
+  ctx.strokeStyle = '#3a3a5a';
   ctx.lineWidth = 1;
 
   for (let g = Math.floor(minX); g <= Math.ceil(maxX); g++) {
@@ -160,7 +160,7 @@ export function drawAxes(
   const minY = Math.min(tl.y, br.y);
   const maxY = Math.max(tl.y, br.y);
 
-  ctx.strokeStyle = '#999';
+  ctx.strokeStyle = '#666';
   ctx.lineWidth = 1.5;
   const tickLen = 6; // canvas pixels
 
@@ -182,7 +182,7 @@ export function drawAxes(
 
       if (g !== 0) {
         ctx.font = '10px monospace';
-        ctx.fillStyle = '#888';
+        ctx.fillStyle = '#aaa';
         ctx.textAlign = 'center';
         ctx.fillText(String(g), canvasPos.x, xAxisCanvasY + 14);
       }
@@ -207,7 +207,7 @@ export function drawAxes(
 
       if (g !== 0) {
         ctx.font = '10px monospace';
-        ctx.fillStyle = '#888';
+        ctx.fillStyle = '#aaa';
         ctx.textAlign = 'right';
         ctx.fillText(String(g), yAxisCanvasX - 6, canvasPos.y + 3);
       }
@@ -217,7 +217,7 @@ export function drawAxes(
   // Origin label "0" in bold
   const originCanvas = worldToCanvas({ x: 0, y: 0 }, state.viewport);
   ctx.font = 'bold 10px monospace';
-  ctx.fillStyle = '#888';
+  ctx.fillStyle = '#aaa';
   ctx.textAlign = 'right';
   ctx.fillText('0', originCanvas.x - 6, originCanvas.y + 14);
 }

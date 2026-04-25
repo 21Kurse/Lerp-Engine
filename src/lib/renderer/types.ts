@@ -1,4 +1,4 @@
-import type { Vector2D, Matrix2x2, Viewport, ComputedResult } from '../../types/index';
+import type { Vector2D, Matrix2x2, Viewport, ComputedResult, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 
 export interface RenderState {
   vectors: Vector2D[];
@@ -13,3 +13,14 @@ export interface RenderState {
 }
 
 export type DrawLayer = (ctx: CanvasRenderingContext2D, state: RenderState) => void;
+
+// ── 3D render state (no viewport — camera handles projection) ──
+
+export interface RenderState3D {
+  vectors: Vector3D[];
+  matrices: Matrix3x3[];
+  activeMatrixId: string | null;
+  hoveredVectorId: string | null;
+  draggingVectorId: string | null;
+  computedResults: ComputedResult3D[];
+}

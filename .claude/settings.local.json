@@ -19,7 +19,19 @@
       "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_console_messages",
       "mcp__plugin_chrome-devtools-mcp_chrome-devtools__evaluate_script",
       "mcp__plugin_context7_context7__resolve-library-id",
-      "mcp__plugin_context7_context7__query-docs"
+      "mcp__plugin_context7_context7__query-docs",
+      "Bash(git -C f:/Dev/Test-Model remote -v)",
+      "Bash(ls node_modules/three/examples/jsm/controls/OrbitControls.*)",
+      "Bash(ls node_modules/three/addons/controls/OrbitControls.*)",
+      "Bash(ls node_modules/three/src/examples/jsm/controls/OrbitControls.*)",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_pages",
+      "mcp__plugin_chrome-devtools-mcp_chrome-devtools__get_console_message",
+      "Bash(node -e \"const pkg = require\\('three/package.json'\\); console.log\\('three version:', pkg.version\\)\")",
+      "Bash(node -e \"const pkg = JSON.parse\\(require\\('fs'\\).readFileSync\\('node_modules/three/package.json', 'utf8'\\)\\); console.log\\('version:', pkg.version\\)\")",
+      "Bash(node -e ' *)",
+      "Bash(node -e \"const fs = require\\('fs'\\); const d = 'node_modules/three/examples'; if \\(fs.existsSync\\(d\\)\\) { console.log\\('examples exists'\\); console.log\\(fs.readdirSync\\(d\\).slice\\(0, 20\\)\\); } else { console.log\\('no examples dir'\\); }\")",
+      "Bash(node -e \"const fs = require\\('fs'\\); console.log\\(fs.readdirSync\\('node_modules/three/examples/jsm'\\).slice\\(0, 30\\)\\)\")",
+      "Bash(node -e \"const fs = require\\('fs'\\); console.log\\(fs.readdirSync\\('node_modules/three/examples/jsm/controls'\\)\\)\")"
     ]
   }
 }

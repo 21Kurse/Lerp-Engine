@@ -1,0 +1,215 @@
+// ── Three.js 3D Renderer Component ────────────────────────────
+// Dynamically imports Three.js (ssr: false), manages scene lifecycle,
+// handles orbit controls + raycasting for hover/drag interaction.
+
+'use client';
+
+import { useRef, useEffect, useCallback } from 'react';
+import type { Vector3D, Matrix3x3, ComputedResult3D } from '../types/index';
+import { SceneManager } from '../lib/renderer/threejs-scene-manager';
+import { updateScene } from '../lib/renderer/threejs-scene-objects';
+
+// ── Props ────────────────────────────────────────────────────────
+
+interface ThreeRendererProps {
+  vectors: Vector3D[];
+  matrices: Matrix3x3[];
+  activeMatrixId: string | null;
+  computedResults: ComputedResult3D[];
+  hoveredVectorId: string | null;
+  onHoverChange: (vectorId: string | null) => void;
+}
+
+// ── Component ────────────────────────────────────────────────────
+
+export default function ThreeRenderer({
+  vectors,
+  matrices,
+  activeMatrixId,
+  computedResults,
+  hoveredVectorId,
+  onHoverChange,
+}: ThreeRendererProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Mutable state in refs to avoid stale closures in rAF loop
+  const vectorsRef = useRef(vectors);
+  const matricesRef = useRef(matrices);
+  const activeMatrixIdRef = useRef(activeMatrixId);
+  const computedResultsRef = useRef(computedResults);
+  const managerRef = useRef<SceneManager | null>(null);
+  const rAFRef = useRef<number>(0);
+
+  // Three.js module refs (set on mount via dynamic import)
+  const THREERef = useRef<any>(null);
+
+  // Sync props to refs
+  useEffect(() => { vectorsRef.current = vectors; }, [vectors]);
+  useEffect(() => { matricesRef.current = matrices; }, [matrices]);
+  useEffect(() => { activeMatrixIdRef.current = activeMatrixId; }, [activeMatrixId]);
+  useEffect(() => { computedResultsRef.current = computedResults; }, [computedResults]);
+
+  // ── Build callback (stable reference) ────────────────────────
+
+  const buildScene = useCallback(() => {
+    const THREE = THREERef.current;
+    const manager = managerRef.current;
+    if (!THREE || !manager) return;
+
+    const state = {
+      vectors: vectorsRef.current,
+      matrices: matricesRef.current,
+      activeMatrixId: activeMatrixIdRef.current,
+      hoveredVectorId: null,
+      draggingVectorId: null,
+      computedResults: computedResultsRef.current,
+    };
+    updateScene(THREE, manager, state);
+  }, []);
+
+  // ── Mount: dynamic import + init ─────────────────────────────
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    let mounted = true;
+
+    Promise.all([
+      import('three'),
+      // @ts-expect-error — OrbitControls has no type declarations in three@0.170+
+      import('three/examples/jsm/controls/OrbitControls'),
+    ]).then(([threeMod, orbitMod]) => {
+      if (!mounted) return;
+
+      const THREE = (threeMod as any).default || threeMod;
+      // OrbitControls is a named export: `export { OrbitControls }` — no .default
+      const OC = (orbitMod as any).OrbitControls;
+
+      THREERef.current = THREE;
+
+      const manager = new SceneManager();
+      managerRef.current = manager;
+
+      // Use container dimensions — canvas has 0x0 on first render because it was just conditionally shown.
+      // ResizeObserver will keep size in sync after this initial set.
+      const container = containerRef.current;
+      const width = container ? container.clientWidth : canvas.getBoundingClientRect().width || 800;
+      const height = container ? container.clientHeight : canvas.getBoundingClientRect().height || 600;
+      manager.init(THREE, OC, canvas, width, height);
+
+      // Initial scene build
+      buildScene();
+
+      // Animation loop
+      function animate() {
+        const controls = manager.getControls() as any;
+        if (controls && controls.update) controls.update();
+
+        // Per-frame dynamic updates (e.g. infinite grid refresh)
+        const frameFn = manager.getFrameUpdate();
+        if (frameFn) frameFn(THREE);
+
+        const renderer = manager.getRenderer();
+        const camera = manager.getCamera();
+        const scene = manager.getScene();
+        if (renderer && camera && scene) {
+          (renderer as any).render(scene, camera);
+        }
+
+        rAFRef.current = requestAnimationFrame(animate);
+      }
+      animate();
+
+      // Listen for external rebuild requests via custom event
+      function rebuild() { buildScene(); }
+      canvas.addEventListener('rebuild-scene', rebuild);
+      return () => { canvas.removeEventListener('rebuild-scene', rebuild); };
+    });
+
+    return () => {
+      mounted = false;
+      if (rAFRef.current) cancelAnimationFrame(rAFRef.current);
+      managerRef.current?.dispose();
+      managerRef.current = null;
+    };
+  }, [buildScene]);
+
+  // ── Trigger rebuild on data changes ───────────────────────────
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (c) c.dispatchEvent(new Event('rebuild-scene'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vectors, matrices, activeMatrixId, computedResults]);
+
+  // ── ResizeObserver ────────────────────────────────────────────
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        managerRef.current?.setSize(entry.contentRect.width, entry.contentRect.height);
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  // ── Raycasting for hover detection ────────────────────────────
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const _c: HTMLCanvasElement = canvas; // narrow for closure scope
+
+    function onPointerMove(e: PointerEvent) {
+      const THREE = THREERef.current;
+      const manager = managerRef.current;
+      if (!THREE || !manager) return;
+
+      const rect = _c.getBoundingClientRect();
+      const mouse = new (THREE as any).Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+
+      const camera = manager.getCamera() as any;
+      const scene = manager.getScene() as any;
+      if (!camera || !scene) return;
+
+      const raycaster = new (THREE as any).Raycaster();
+      raycaster.setFromCamera(mouse, camera);
+
+      // Collect renderable objects from scene
+      const arrowObjects: any[] = [];
+      scene.traverse((obj: any) => {
+        if (obj.isArrowHelper || obj.isLine || obj.isMesh) {
+          arrowObjects.push(obj);
+        }
+      });
+
+      const intersects = raycaster.intersectObjects(arrowObjects, false);
+      const isHovering = intersects.length > 0 && intersects[0].distance < 1;
+      _c.style.cursor = isHovering ? 'pointer' : 'grab';
+    }
+
+    _c.addEventListener('pointermove', onPointerMove);
+    return () => { _c.removeEventListener('pointermove', onPointerMove); };
+  }, []);
+
+  // ── Render ─────────────────────────────────────────────────────
+
+  return (
+    <div ref={containerRef} style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+      <canvas
+        ref={canvasRef}
+        style={{ display: 'block', cursor: 'grab' }}
+      />
+    </div>
+  );
+}

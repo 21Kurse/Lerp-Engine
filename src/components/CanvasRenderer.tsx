@@ -185,8 +185,8 @@ export default function CanvasRenderer({
     // Clear and draw layers in order
     ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-    // Background
-    ctx.fillStyle = '#f5f5f5';
+    // Background — dark navy to match 3D scene
+    ctx.fillStyle = '#1a1a2e';
     ctx.fillRect(0, 0, cssWidth, cssHeight);
 
     drawGrid(ctx, state);
