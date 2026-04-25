@@ -1,0 +1,131 @@
+<h2>2D Vector Visualizer Mockup</h2>
+<p class="subtitle">Desmos-inspired aesthetic with dark theme, sidebar controls, and canvas grid</p>
+
+<div class="mockup" style="max-width:900px; margin: 1rem auto;">
+  <div class="mockup-header" style="background:#1a1a2e; color:#e0e0e0; padding:0.5rem 1rem; display:flex; align-items:center; gap:0.75rem;">
+    <span style="font-size:1.1rem;">→</span>
+    <strong>Vector Visualizer</strong>
+    <span style="margin-left:auto; font-size:0.8rem; opacity:0.6;">2D Mode</span>
+  </div>
+  <div style="display:flex; height:450px; background:#161625;">
+    <!-- Sidebar -->
+    <div style="width:260px; background:#1a1a2e; border-right:1px solid #2a2a4a; padding:1rem; overflow-y:auto; color:#c8c8d8;">
+      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin-bottom:0.5rem;">Vectors</div>
+
+      <!-- Vector A -->
+      <div style="background:#252545; border-radius:8px; padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid #ff6b6b;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:bold; color:#ff6b6b;">a⃗</span>
+          <span style="font-size:0.75rem; opacity:0.5;">Drag to edit</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">x: 3</div>
+          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">y: 4</div>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.4rem; font-size:0.75rem; opacity:0.6;">
+          <span>|a⃗| = 5.00</span>
+          <span>θ = 53.1°</span>
+        </div>
+      </div>
+
+      <!-- Vector B -->
+      <div style="background:#252545; border-radius:8px; padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid #4ecdc4;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:bold; color:#4ecdc4;">b⃗</span>
+          <span style="font-size:0.75rem; opacity:0.5;">Drag to edit</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">x: -2</div>
+          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">y: 1</div>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.4rem; font-size:0.75rem; opacity:0.6;">
+          <span>|b⃗| = 2.24</span>
+          <span>θ = 153.4°</span>
+        </div>
+      </div>
+
+      <!-- Result vector -->
+      <div style="background:#252545; border-radius:8px; padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid #ffd93d;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:bold; color:#ffd93d;">a⃗ + b⃗</span>
+          <span style="font-size:0.75rem; opacity:0.5;">Computed</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">x: 1</div>
+          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">y: 5</div>
+        </div>
+      </div>
+
+      <!-- Operations -->
+      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin:1rem 0 0.5rem;">Operations</div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Dot Product</span>
+        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Cross Product</span>
+        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Normalize</span>
+      </div>
+
+      <!-- Grid controls -->
+      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin:1rem 0 0.5rem;">Grid</div>
+      <div style="display:flex; gap:0.3rem; font-size:0.8rem;">
+        <span style="opacity:0.6;">Zoom:</span>
+        <span>1.0x</span>
+        <span style="margin-left:auto;">Scroll to zoom, drag to pan</span>
+      </div>
+    </div>
+
+    <!-- Canvas area -->
+    <div style="flex:1; position:relative; background:#f8f9fa; overflow:hidden;">
+      <!-- Grid lines simulated -->
+      <svg viewBox="0 0 640 450" width="100%" height="100%" style="background:#f8f9fa;">
+        <!-- Minor grid -->
+        <defs>
+          <pattern id="minorGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8e8e8" stroke-width="0.5"/>
+          </pattern>
+          <pattern id="majorGrid" width="100" height="100" patternUnits="userSpaceOnUse">
+            <rect width="100" height="100" fill="url(#minorGrid)"/>
+            <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d0d0d0" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="640" height="450" fill="url(#majorGrid)"/>
+
+        <!-- Axes -->
+        <line x1="320" y1="0" x2="320" y2="450" stroke="#888" stroke-width="1.5"/>
+        <line x1="0" y1="225" x2="640" y2="225" stroke="#888" stroke-width="1.5"/>
+
+        <!-- Vector a (3, 4) - red -->
+        <line x1="320" y1="225" x2="460" y2="-175" stroke="#ff6b6b" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+        <!-- Vector b (-2, 1) - teal -->
+        <line x1="320" y1="225" x2="220" y2="175" stroke="#4ecdc4" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff6b6b"/>
+          </marker>
+          <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ecdc4"/>
+          </marker>
+        </defs>
+
+        <!-- Draggable head indicator -->
+        <circle cx="460" cy="-175" r="8" fill="none" stroke="#ff6b6b" stroke-width="2" opacity="0.6"/>
+        <circle cx="220" cy="175" r="8" fill="none" stroke="#4ecdc4" stroke-width="2" opacity="0.6"/>
+
+        <!-- Origin dot -->
+        <circle cx="320" cy="225" r="4" fill="#555"/>
+      </svg>
+
+      <!-- Hover tooltip -->
+      <div style="position:absolute; top:18%; right:18%; background:#1a1a2e; color:#e0e0e0; padding:0.5rem 0.75rem; border-radius:6px; font-size:0.75rem; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+        <div style="color:#ff6b6b; font-weight:bold;">a⃗ = (3, 4)</div>
+        <div>|a⃗| = 5.00</div>
+        <div>θ = 53.1°</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:1rem;">
+  <p style="font-size:0.85rem; opacity:0.7;">Key design elements: dark sidebar with colored vector cards, light canvas area with subtle grid, draggable vector heads shown as rings, hover tooltips for magnitude/angle info.</p>
+</div>
