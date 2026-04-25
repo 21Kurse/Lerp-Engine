@@ -4,8 +4,14 @@
 
 'use client';
 
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import type { Vector3D, Matrix3x3, ComputedResult3D } from '../types/index';
+
+export interface ThreeRendererHandle {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetCamera: () => void;
+}
 import { SceneManager } from '../lib/renderer/threejs-scene-manager';
 import { updateScene } from '../lib/renderer/threejs-scene-objects';
 
@@ -22,14 +28,14 @@ interface ThreeRendererProps {
 
 // ── Component ────────────────────────────────────────────────────
 
-export default function ThreeRenderer({
+export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function ThreeRenderer({
   vectors,
   matrices,
   activeMatrixId,
   computedResults,
   hoveredVectorId,
   onHoverChange,
-}: ThreeRendererProps) {
+}, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -43,6 +49,13 @@ export default function ThreeRenderer({
 
   // Three.js module refs (set on mount via dynamic import)
   const THREERef = useRef<any>(null);
+
+  // Expose zoom controls to parent via ref
+  useImperativeHandle(ref, () => ({
+    zoomIn: () => { managerRef.current?.zoom(1.3); },
+    zoomOut: () => { managerRef.current?.zoom(1 / 1.3); },
+    resetCamera: () => { managerRef.current?.resetCamera(); },
+  }));
 
   // Sync props to refs
   useEffect(() => { vectorsRef.current = vectors; }, [vectors]);
@@ -212,4 +225,4 @@ export default function ThreeRenderer({
       />
     </div>
   );
-}
+});

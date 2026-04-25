@@ -5,9 +5,10 @@ interface ZoomControlsProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onReset: () => void;
+  is3D?: boolean;
 }
 
-export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset }: ZoomControlsProps) {
+export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset, is3D }: ZoomControlsProps) {
   return (
     <div className="rounded-lg p-3" style={{ backgroundColor: '#252545' }}>
       {/* Zoom row */}
@@ -28,12 +29,14 @@ export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset }: ZoomContro
           <Minus size={14} />
         </button>
 
-        <span
-          className="text-xs font-mono min-w-[2.5rem] text-center"
-          style={{ color: '#c8c8d8' }}
-        >
-          {scale.toFixed(1)}x
-        </span>
+        {!is3D && (
+          <span
+            className="text-xs font-mono min-w-10 text-center"
+            style={{ color: '#c8c8d8' }}
+          >
+            {scale.toFixed(1)}x
+          </span>
+        )}
 
         <button
           onClick={onZoomIn}

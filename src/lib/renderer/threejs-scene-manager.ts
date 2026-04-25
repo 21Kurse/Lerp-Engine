@@ -53,6 +53,25 @@ export class SceneManager {
   getRenderer(): unknown { return this._renderer; }
   getControls(): unknown { return this._controls; }
 
+  /** Zoom camera toward target by a factor (>1 zooms in, <1 zooms out). */
+  zoom(factor: number): void {
+    const cam = this._camera as any;
+    if (!cam) return;
+    const pos = cam.position.clone();
+    const target = pos.normalize().multiplyScalar(pos.length() / factor);
+    cam.position.copy(target);
+    cam.updateProjectionMatrix?.();
+  }
+
+  /** Reset camera to initial position. */
+  resetCamera(): void {
+    const cam = this._camera as any;
+    if (!cam) return;
+    cam.position.set(8, 6, 8);
+    cam.lookAt(0, 0, 0);
+    (this._controls as any)?.reset?.();
+  }
+
   /** Set a per-frame update callback (called before each render). */
   setFrameUpdate(fn: ((THREE: typeof import('three')) => void) | null): void {
     this._frameUpdateFn = fn;

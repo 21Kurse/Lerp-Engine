@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
+import { Menu } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import type { ThreeRendererHandle } from './ThreeRenderer';
 import { Sidebar } from './Sidebar/Sidebar';
 import type {
   Vector2D,
@@ -83,6 +85,12 @@ export default function VectorVisualizer() {
 
   // Ref for canvas dimensions (used by zoom in/out)
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+
+  // Mobile sidebar drawer state
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Ref to ThreeRenderer for 3D camera zoom controls
+  const threeRendererRef = useRef<ThreeRendererHandle | null>(null);
 
   // ── Mode toggle with data projection ───────────────────────
 
@@ -213,24 +221,34 @@ export default function VectorVisualizer() {
     }
   }, []);
 
-  // ── Zoom / Viewport (2D only) ─────────────────────────────
+  // ── Zoom / Viewport (2D) + 3D camera zoom ─────────────────────
 
   const zoomIn = useCallback(() => {
-    setViewport(prev => zoomToward(prev, 1.3, prev.originX, prev.originY));
-  }, []);
+    if (renderMode === '3d') {
+      threeRendererRef.current?.zoomIn();
+    } else {
+      setViewport(prev => zoomToward(prev, 1.3, prev.originX, prev.originY));
+    }
+  }, [renderMode]);
 
   const zoomOut = useCallback(() => {
-    setViewport(prev => zoomToward(prev, 1 / 1.3, prev.originX, prev.originY));
-  }, []);
+    if (renderMode === '3d') {
+      threeRendererRef.current?.zoomOut();
+    } else {
+      setViewport(prev => zoomToward(prev, 1 / 1.3, prev.originX, prev.originY));
+    }
+  }, [renderMode]);
 
   const resetViewport = useCallback(() => {
-    if (canvasContainerRef.current) {
+    if (renderMode === '3d') {
+      threeRendererRef.current?.resetCamera();
+    } else if (canvasContainerRef.current) {
       const rect = canvasContainerRef.current.getBoundingClientRect();
       setViewport({ originX: rect.width / 2, originY: rect.height / 2, scale: 60 });
     } else {
       setViewport({ originX: 300, originY: 300, scale: 60 });
     }
-  }, []);
+  }, [renderMode]);
 
   // ── Hover change ───────────────────────────────────────────
 
@@ -328,11 +346,23 @@ export default function VectorVisualizer() {
   const is3D = renderMode === '3d';
 
   return (
-    <div className="flex h-full w-full" style={{ overflow: 'hidden' }}>
+    <div className="relative flex h-full w-full" style={{ overflow: 'hidden' }}>
+      {/* Hamburger menu — visible only on xs/sm/md */}
+      <button
+        onClick={() => setSidebarOpen(true)}
+        className="fixed top-3 left-3 z-30 p-2 rounded-lg lg:hidden"
+        style={{ backgroundColor: '#1a1a2e', color: '#c8c8d8' }}
+        aria-label="Open sidebar"
+      >
+        <Menu size={20} />
+      </button>
+
       {/* Sidebar */}
       <Sidebar
         renderMode={renderMode}
         onToggleRenderMode={toggleRenderMode}
+        sidebarOpen={sidebarOpen}
+        onSidebarClose={() => setSidebarOpen(false)}
         // 2D props
         vectors={vectors}
         matrices={matrices}
@@ -387,6 +417,7 @@ export default function VectorVisualizer() {
           />
         ) : (
           <ThreeRenderer
+            ref={threeRendererRef}
             vectors={vectors3D}
             matrices={matrices3D}
             activeMatrixId={activeMatrixId3D}

@@ -1,4 +1,6 @@
-import { useState } from 'react';
+'use client';
+
+import { useState, useEffect } from 'react';
 import type { Vector2D, Matrix2x2, Viewport, ComputedResult, NumericResult, RenderMode, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 import { VectorCard } from './VectorCard';
 import { MatrixCard } from './MatrixCard';
@@ -10,6 +12,9 @@ import { ZoomControls } from './ZoomControls';
 interface SidebarProps {
   renderMode: RenderMode;
   onToggleRenderMode: () => void;
+  // Mobile drawer control (only used on <lg screens)
+  sidebarOpen?: boolean;
+  onSidebarClose?: () => void;
   // 2D props
   vectors: Vector2D[];
   matrices: Matrix2x2[];
@@ -50,57 +55,27 @@ interface SidebarProps {
   onClearResult3D: (id: string) => void;
 }
 
-export function Sidebar({
-  renderMode,
-  onToggleRenderMode,
-  // 2D
-  vectors,
-  matrices,
-  activeMatrixId,
-  hoveredVectorId,
-  computedResults,
-  numericResults,
-  viewport,
-  onAddVector,
-  onDeleteVector,
-  onUpdateVector,
-  onAddMatrix,
-  onDeleteMatrix,
-  onUpdateMatrix,
-  onToggleMatrixActive,
-  onAddOperation,
-  onScalarMultiply,
-  onClearResult,
-  onZoomIn,
-  onZoomOut,
-  onResetViewport,
-  // 3D
-  vectors3D,
-  matrices3D,
-  activeMatrixId3D,
-  hoveredVectorId3D,
-  computedResults3D,
-  numericResults3D,
-  onAddVector3D,
-  onDeleteVector3D,
-  onUpdateVector3D,
-  onAddMatrix3D,
-  onDeleteMatrix3D,
-  onUpdateMatrix3D,
-  onToggleMatrixActive3D,
-  onAddOperation3D,
-  onScalarMultiply3D,
-  onClearResult3D,
-}: SidebarProps) {
+/** Shared inner content for both mobile drawer and desktop sidebar */
+function SidebarContent(props: SidebarProps) {
   const [activeTab, setActiveTab] = useState<'vectors' | 'matrices'>('vectors');
+
+  const {
+    renderMode, onToggleRenderMode,
+    vectors, matrices, activeMatrixId, hoveredVectorId, computedResults, numericResults, viewport,
+    onAddVector, onDeleteVector, onUpdateVector,
+    onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
+    onAddOperation, onScalarMultiply, onClearResult,
+    onZoomIn, onZoomOut, onResetViewport,
+    vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
+    onAddVector3D, onDeleteVector3D, onUpdateVector3D,
+    onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
+    onAddOperation3D, onScalarMultiply3D, onClearResult3D,
+  } = props;
 
   const is3D = renderMode === '3d';
 
   return (
-    <div
-      className="flex flex-col bg-[#1a1a2e] border-r border-[#2a2a4a]"
-      style={{ width: '260px', height: '100%', minWidth: '260px' }}
-    >
+    <>
       {/* Mode toggle */}
       <div className="flex items-center justify-between px-3 pt-3 pb-1">
         <span className="text-xs font-semibold uppercase" style={{ color: '#888' }}>Mode</span>
@@ -217,6 +192,104 @@ export function Sidebar({
           onReset={onResetViewport}
         />
       </div>
-    </div>
+    </>
+  );
+}
+
+export function Sidebar({
+  renderMode,
+  onToggleRenderMode,
+  sidebarOpen = false,
+  onSidebarClose,
+  // 2D
+  vectors,
+  matrices,
+  activeMatrixId,
+  hoveredVectorId,
+  computedResults,
+  numericResults,
+  viewport,
+  onAddVector,
+  onDeleteVector,
+  onUpdateVector,
+  onAddMatrix,
+  onDeleteMatrix,
+  onUpdateMatrix,
+  onToggleMatrixActive,
+  onAddOperation,
+  onScalarMultiply,
+  onClearResult,
+  onZoomIn,
+  onZoomOut,
+  onResetViewport,
+  // 3D
+  vectors3D,
+  matrices3D,
+  activeMatrixId3D,
+  hoveredVectorId3D,
+  computedResults3D,
+  numericResults3D,
+  onAddVector3D,
+  onDeleteVector3D,
+  onUpdateVector3D,
+  onAddMatrix3D,
+  onDeleteMatrix3D,
+  onUpdateMatrix3D,
+  onToggleMatrixActive3D,
+  onAddOperation3D,
+  onScalarMultiply3D,
+  onClearResult3D,
+}: SidebarProps) {
+
+  // Close on Escape key (mobile drawer)
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onSidebarClose?.();
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [sidebarOpen, onSidebarClose]);
+
+  const allProps = {
+    renderMode, onToggleRenderMode, sidebarOpen, onSidebarClose,
+    vectors, matrices, activeMatrixId, hoveredVectorId, computedResults, numericResults, viewport,
+    onAddVector, onDeleteVector, onUpdateVector,
+    onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
+    onAddOperation, onScalarMultiply, onClearResult,
+    onZoomIn, onZoomOut, onResetViewport,
+    vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
+    onAddVector3D, onDeleteVector3D, onUpdateVector3D,
+    onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
+    onAddOperation3D, onScalarMultiply3D, onClearResult3D,
+  };
+
+  return (
+    <>
+      {/* Backdrop overlay — only visible on <lg when drawer is open */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={onSidebarClose}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile drawer — off-canvas on xs/sm/md, slides in from left */}
+      <div
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#1a1a2e] border-r border-[#2a2a4a] transition-transform duration-300 ease-in-out lg:hidden ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        style={{ width: '260px' }}
+      >
+        <SidebarContent {...allProps} />
+      </div>
+
+      {/* Desktop sidebar — always visible on ≥lg */}
+      <div
+        className="hidden lg:flex lg:flex-col bg-[#1a1a2e] border-r border-[#2a2a4a]"
+        style={{ width: '260px', height: '100%', minWidth: '260px' }}
+      >
+        <SidebarContent {...allProps} />
+      </div>
+    </>
   );
 }
