@@ -231,6 +231,10 @@ export function drawTransformedGrid(
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
 
+  // Hide at extreme zoom or when matrix values are very large — transformed grid becomes visual noise
+  const maxVal = Math.max(Math.abs(matrix.a), Math.abs(matrix.b), Math.abs(matrix.c), Math.abs(matrix.d));
+  if (state.viewport.scale > 200 || maxVal > 10) return;
+
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
   const br = canvasToWorld(
     { x: state.canvasWidth, y: state.canvasHeight },

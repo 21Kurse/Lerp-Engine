@@ -31,7 +31,9 @@
       "Bash(node -e ' *)",
       "Bash(node -e \"const fs = require\\('fs'\\); const d = 'node_modules/three/examples'; if \\(fs.existsSync\\(d\\)\\) { console.log\\('examples exists'\\); console.log\\(fs.readdirSync\\(d\\).slice\\(0, 20\\)\\); } else { console.log\\('no examples dir'\\); }\")",
       "Bash(node -e \"const fs = require\\('fs'\\); console.log\\(fs.readdirSync\\('node_modules/three/examples/jsm'\\).slice\\(0, 30\\)\\)\")",
-      "Bash(node -e \"const fs = require\\('fs'\\); console.log\\(fs.readdirSync\\('node_modules/three/examples/jsm/controls'\\)\\)\")"
+      "Bash(node -e \"const fs = require\\('fs'\\); console.log\\(fs.readdirSync\\('node_modules/three/examples/jsm/controls'\\)\\)\")",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(git rm *)"
     ]
   }
 }
