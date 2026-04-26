@@ -38,7 +38,23 @@
       "Bash(git commit -m ' *)",
       "Bash(npx next *)",
       "Bash(\"C:/Users/Nix/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh\" --project-dir \"d:/Demon-Lakha-Vectors\")",
-      "mcp__plugin_playwright_playwright__browser_navigate"
+      "mcp__plugin_playwright_playwright__browser_navigate",
+      "Bash(dir \"D:\\\\Demon-Lakha-Vectors\\\\src\")",
+      "Bash(npm install *)",
+      "Bash(npm test *)",
+      "Bash(sed -i \"s/const midValue = easeOutElastic\\(0.35\\);/const peakValue = easeOutElastic\\(0.3\\);/\" __tests__/lib/math/interpolation.test.ts)",
+      "Bash(sed -i \"s/expect\\(midValue\\).toBeGreaterThan\\(1\\);/expect\\(peakValue\\).toBeGreaterThan\\(1\\);/\" __tests__/lib/math/interpolation.test.ts)",
+      "Bash(node -e \"const e = t => t===0?0:t===1?1:Math.pow\\(2,-10*t\\)*Math.sin\\(\\(t*10-0.75\\)*\\(\\(2*Math.PI\\)/3\\)\\)+1; for\\(let i=0; i<=1; i+=0.05\\) console.log\\(i.toFixed\\(2\\), e\\(i\\).toFixed\\(4\\)\\)\")",
+      "Bash(sed -i \"s/const peakValue = easeOutElastic\\(0.3\\);/const peakValue = easeOutElastic\\(0.15\\);/\" __tests__/lib/math/interpolation.test.ts)",
+      "Bash(sed -i \"s/\\\\/\\\\/ Peak occurs around t=0.3/\\\\/\\\\/ Peak occurs around t=0.15/\" __tests__/lib/math/interpolation.test.ts)",
+      "Bash(git config *)",
+      "Bash(git commit -m 'feat\\(math\\): add interpolation module for transformation morphing *)",
+      "Bash(git commit -m 'feat\\(math\\): add complex number arithmetic for Argand plane *)",
+      "Bash(git commit -m 'feat\\(math\\): add modified Gram-Schmidt orthonormalization *)",
+      "Bash(git commit -m 'feat\\(math\\): add SVD decomposition for 2x2 and 3x3 matrices *)",
+      "Bash(git commit -m 'feat\\(math\\): add least squares solver with normal equations *)",
+      "Bash(git commit -m 'feat\\(canvas\\): add TransitionEngine for matrix morphing animations *)",
+      "Bash(git commit -m 'feat\\(canvas\\): add MotionBlurLayer for vector trail effects *)"
     ]
   }
 }
