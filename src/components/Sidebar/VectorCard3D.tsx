@@ -2,15 +2,18 @@ import { useRef, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { Vector3D } from '../../types/index';
 import { magnitude, sphericalAngles } from '../../lib/math/vector3d';
+import { useTheme } from '../../lib/ThemeContext';
 
 interface VectorCard3DProps {
   vector: Vector3D;
   onDelete: (id: string) => void;
   onUpdate: (id: string, x: number, y: number, z: number) => void;
+  onUpdateColor: (id: string, color: string) => void;
   isHovered: boolean;
 }
 
-export function VectorCard3D({ vector, onDelete, onUpdate, isHovered }: VectorCard3DProps) {
+export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHovered }: VectorCard3DProps) {
+  const { theme } = useTheme();
   const [xDisplay, setXDisplay] = useState(vector.x.toFixed(2));
   const [yDisplay, setYDisplay] = useState(vector.y.toFixed(2));
   const [zDisplay, setZDisplay] = useState(vector.z.toFixed(2));
@@ -59,20 +62,34 @@ export function VectorCard3D({ vector, onDelete, onUpdate, isHovered }: VectorCa
   return (
     <div
       className={`rounded-lg p-3 transition-opacity ${isHovered ? 'opacity-100' : 'opacity-80'}`}
-      style={{ backgroundColor: '#252545', borderLeft: `3px solid ${vector.color}` }}
+      style={{ backgroundColor: theme.cardBg, borderLeft: `3px solid ${vector.color}` }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-2">
+<div className="flex items-center justify-between mb-2">
         <span className="font-bold text-sm" style={{ color: vector.color }}>
           {vector.name}
         </span>
-        <button
-          onClick={() => onDelete(vector.id)}
-          className="text-gray-500 hover:text-red-400 transition-colors"
-          aria-label={`Delete ${vector.name}`}
-        >
-          <X size={16} />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <label
+            className="cursor-pointer w-3 h-3 rounded-full border border-gray-600 hover:border-gray-400 transition-colors"
+            style={{ backgroundColor: vector.color }}
+            title="Change color"
+          >
+            <input
+              type="color"
+              value={vector.color}
+              onChange={(e) => onUpdateColor(vector.id, e.target.value)}
+              className="opacity-0 w-0 h-0 pointer-events-none"
+            />
+          </label>
+          <button
+            onClick={() => onDelete(vector.id)}
+            className="text-gray-500 hover:text-red-400 transition-colors"
+            aria-label={`Delete ${vector.name}`}
+          >
+            <X size={16} />
+          </button>
+        </div>
       </div>
 
       {/* Input fields — x, y, z */}
@@ -86,7 +103,7 @@ export function VectorCard3D({ vector, onDelete, onUpdate, isHovered }: VectorCa
 
           return (
             <div key={axis} className="flex-1">
-              <label className="block text-xs font-mono mb-0.5" style={{ color: '#888' }}>
+              <label className="block text-xs font-mono mb-0.5" style={{ color: theme.textSecondary }}>
                 {axis.toUpperCase()}
               </label>
               <input
@@ -96,8 +113,8 @@ export function VectorCard3D({ vector, onDelete, onUpdate, isHovered }: VectorCa
                 onBlur={() => setInv(false)}
                 className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1 focus:ring-[#4ecdc4]"
                 style={{
-                  backgroundColor: '#1a1a2e',
-                  color: '#c8c8d8',
+                  backgroundColor: theme.inputBg,
+                  color: theme.inputText,
                   fontSize: '0.8rem',
                   fontFamily: 'monospace',
                   borderColor: invalid ? '#ef4444' : 'transparent',
@@ -111,7 +128,7 @@ export function VectorCard3D({ vector, onDelete, onUpdate, isHovered }: VectorCa
       </div>
 
       {/* Info row — magnitude + spherical angles */}
-      <div className="flex justify-between text-xs font-mono" style={{ color: '#888' }}>
+      <div className="flex justify-between text-xs font-mono" style={{ color: theme.textSecondary }}>
         <span>|{vector.name}| = {mag.toFixed(2)}</span>
         <span>az={azimuth.toFixed(1)}&deg; el={elevation.toFixed(1)}&deg;</span>
       </div>

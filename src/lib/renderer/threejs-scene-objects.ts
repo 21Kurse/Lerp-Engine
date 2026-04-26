@@ -388,9 +388,18 @@ export function createVectorArrow(
   if (len < 1e-10) return;
 
   dir.normalize();
-  const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.3, 0.15);
+const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.3, 0.15);
   scene.add(arrow);
   manager.track(arrow);
+
+  // Small interactive sphere at arrow tip for visual consistency with 2D drag ring
+  const tipPos = dir.clone().multiplyScalar(len);
+  const sphereGeo = new THREE.SphereGeometry(0.12, 8, 6);
+  const sphereMat = new THREE.MeshPhongMaterial({ color: colorHex, transparent: true, opacity: 0.5 });
+  const tipSphere = new THREE.Mesh(sphereGeo, sphereMat);
+  tipSphere.position.copy(tipPos);
+  scene.add(tipSphere);
+  manager.track(tipSphere);
 
   // Name label at arrow head
   const name = getName(v);

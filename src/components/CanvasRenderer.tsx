@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import type { Vector2D, Matrix2x2, Viewport, ComputedResult } from '../types/index';
-import type { RenderState } from '../lib/renderer/types';
+import type { RenderState, CanvasTheme } from '../lib/renderer/types';
 import { worldToCanvas, canvasToWorld, zoomToward } from '../lib/math/viewport';
 import {
   drawGrid,
@@ -22,11 +22,14 @@ interface CanvasRendererProps {
   computedResults: ComputedResult[];
   onPointerInteraction: (type: 'drag' | 'pan', data: any) => void;
   onHoverChange: (vectorId: string | null) => void;
+  canvasTheme?: CanvasTheme;
+  showEigenvectors?: boolean;
+  showGammaVectors?: boolean;
 }
 
 // ── Hit-testing helper ───────────────────────────────────────────
 
-const HIT_RADIUS = 4; // px in canvas space
+const HIT_RADIUS = 12; // px in canvas space
 
 function findVectorUnderMouse(
   vectors: Vector2D[],
@@ -55,6 +58,9 @@ export default function CanvasRenderer({
   computedResults,
   onPointerInteraction,
   onHoverChange,
+  canvasTheme,
+  showEigenvectors = false,
+  showGammaVectors = false,
 }: CanvasRendererProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -65,6 +71,9 @@ export default function CanvasRenderer({
   const matricesRef = useRef<Matrix2x2[]>(matrices);
   const activeMatrixIdRef = useRef<string | null>(activeMatrixId);
   const computedResultsRef = useRef<ComputedResult[]>(computedResults);
+  const canvasThemeRef = useRef<CanvasTheme | undefined>(canvasTheme);
+  const showEigenvectorsRef = useRef<boolean>(showEigenvectors);
+  const showGammaVectorsRef = useRef<boolean>(showGammaVectors);
 
   // Interaction state refs
   const draggingVectorIdRef = useRef<string | null>(null);
@@ -100,6 +109,18 @@ export default function CanvasRenderer({
   useEffect(() => {
     computedResultsRef.current = computedResults;
   }, [computedResults]);
+
+  useEffect(() => {
+    canvasThemeRef.current = canvasTheme;
+  }, [canvasTheme]);
+
+  useEffect(() => {
+    showEigenvectorsRef.current = showEigenvectors;
+  }, [showEigenvectors]);
+
+  useEffect(() => {
+    showGammaVectorsRef.current = showGammaVectors;
+  }, [showGammaVectors]);
 
   // ── ResizeObserver: set canvas size on container resize ────────
 
@@ -177,6 +198,9 @@ export default function CanvasRenderer({
       computedResults: computedResultsRef.current,
       canvasWidth: cssWidth,
       canvasHeight: cssHeight,
+      canvasTheme: canvasThemeRef.current,
+      showEigenvectors: showEigenvectorsRef.current,
+      showGammaVectors: showGammaVectorsRef.current,
     };
 
     // Pass the current hovered vector id if we tracked it
@@ -185,8 +209,8 @@ export default function CanvasRenderer({
     // Clear and draw layers in order
     ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-    // Background — dark navy to match 3D scene
-    ctx.fillStyle = '#1a1a2e';
+    // Background — use theme color
+    ctx.fillStyle = canvasThemeRef.current?.canvasBg ?? '#1a1a2e';
     ctx.fillRect(0, 0, cssWidth, cssHeight);
 
     drawGrid(ctx, state);
@@ -204,7 +228,7 @@ export default function CanvasRenderer({
   useEffect(() => {
     markDirty();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vectors, matrices, activeMatrixId, viewport, computedResults]);
+  }, [vectors, matrices, activeMatrixId, viewport, computedResults, canvasTheme, showEigenvectors, showGammaVectors]);
 
   // Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)
   useEffect(() => {

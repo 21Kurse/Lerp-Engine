@@ -1,45 +1,41 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import type { Vector2D, ComputedResult, NumericResult, Vector3D, ComputedResult3D } from '../../types/index';
+import type { Vector2D, Matrix2x2, ComputedResult, NumericResult, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
+import { useTheme } from '../../lib/ThemeContext';
 
 interface OperationsPanelProps {
   vectors: (Vector2D | Vector3D)[];
+  matrices: (Matrix2x2 | Matrix3x3)[];
   computedResults: (ComputedResult | ComputedResult3D)[];
   numericResults: NumericResult[];
   onAddOperation: (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => void;
   onScalarMultiply: (v1Id: string, scalar: number) => void;
   onClearResult: (id: string) => void;
+  onMatrixTransform: (matrixId: string, vectorId: string) => void;
   is3D?: boolean;
 }
 
-const BTN_STYLE: React.CSSProperties = {
-  backgroundColor: '#2a2a4a',
-  color: '#c8c8d8',
-};
-
-const SELECT_STYLE: React.CSSProperties = {
-  backgroundColor: '#2a2a4a',
-  color: '#c8c8d8',
-};
-
-const INPUT_STYLE: React.CSSProperties = {
-  backgroundColor: '#2a2a4a',
-  color: '#c8c8d8',
-};
-
 export function OperationsPanel({
   vectors,
+  matrices,
   computedResults,
   numericResults,
   onAddOperation,
   onScalarMultiply,
   onClearResult,
+  onMatrixTransform,
   is3D = false,
 }: OperationsPanelProps) {
+  const { theme } = useTheme();
+
   const [v1Id, setV1Id] = useState(vectors[0]?.id ?? '');
   const [v2Id, setV2Id] = useState(vectors[1]?.id ?? '');
   const [scalarVectorId, setScalarVectorId] = useState(vectors[0]?.id ?? '');
   const [scalarValue, setScalarValue] = useState('1');
+
+  // Matrix × Vector transform state
+  const [transformMatrixId, setTransformMatrixId] = useState(matrices[0]?.id ?? '');
+  const [transformVectorId, setTransformVectorId] = useState(vectors[0]?.id ?? '');
 
   const disabled = vectors.length < 2;
 
@@ -52,6 +48,12 @@ export function OperationsPanel({
   }
   if (vectors.length > 0 && !vectors.find((v) => v.id === scalarVectorId)) {
     setScalarVectorId(vectors[0].id);
+  }
+  if (matrices.length > 0 && !matrices.find((m) => m.id === transformMatrixId)) {
+    setTransformMatrixId(matrices[0].id);
+  }
+  if (vectors.length > 0 && !vectors.find((v) => v.id === transformVectorId)) {
+    setTransformVectorId(vectors[0].id);
   }
 
   const handleOperation = (op: 'add' | 'sub' | 'dot' | 'cross') => {
@@ -67,12 +69,27 @@ export function OperationsPanel({
     }
   };
 
+  const btnStyle: React.CSSProperties = {
+    backgroundColor: theme.controlBg,
+    color: theme.textPrimary,
+  };
+
+  const selectStyle: React.CSSProperties = {
+    backgroundColor: theme.controlBg,
+    color: theme.textPrimary,
+  };
+
+  const inputStyle: React.CSSProperties = {
+    backgroundColor: theme.controlBg,
+    color: theme.textPrimary,
+  };
+
   return (
     <div className="px-3 py-2">
       {/* Section title */}
       <h3
         className="text-xs font-semibold uppercase tracking-wider mb-3"
-        style={{ color: '#c8c8d8', opacity: 0.6 }}
+        style={{ color: theme.textPrimary, opacity: 0.6 }}
       >
         Operations
       </h3>
@@ -84,7 +101,7 @@ export function OperationsPanel({
           onChange={(e) => setV1Id(e.target.value)}
           disabled={disabled}
           className="flex-1 px-2 py-1 rounded text-xs outline-none cursor-pointer"
-          style={{ ...SELECT_STYLE, opacity: disabled ? 0.4 : 1 }}
+          style={{ ...selectStyle, opacity: disabled ? 0.4 : 1 }}
         >
           {vectors.map((v) => (
             <option key={v.id} value={v.id}>
@@ -95,7 +112,7 @@ export function OperationsPanel({
 
         <span
           className="flex items-center text-xs"
-          style={{ color: '#888' }}
+          style={{ color: theme.textSecondary }}
         >
           &nbsp;with&nbsp;
         </span>
@@ -105,7 +122,7 @@ export function OperationsPanel({
           onChange={(e) => setV2Id(e.target.value)}
           disabled={disabled}
           className="flex-1 px-2 py-1 rounded text-xs outline-none cursor-pointer"
-          style={{ ...SELECT_STYLE, opacity: disabled ? 0.4 : 1 }}
+          style={{ ...selectStyle, opacity: disabled ? 0.4 : 1 }}
         >
           {vectors.map((v) => (
             <option key={v.id} value={v.id}>
@@ -128,12 +145,62 @@ export function OperationsPanel({
             onClick={() => handleOperation(op)}
             disabled={disabled}
             className="flex-1 py-1 rounded text-sm font-bold transition-opacity hover:opacity-80 disabled:opacity-30"
-            style={{ ...BTN_STYLE, color }}
+            style={{ ...btnStyle, color }}
           >
             {label}
           </button>
         ))}
       </div>
+
+      {/* Matrix × Vector transform */}
+      {matrices.length > 0 && vectors.length > 0 && (
+        <div className="mb-3">
+          <div className="flex gap-2 items-center mb-1.5">
+            <span style={{ color: theme.textSecondary }} className="text-xs whitespace-nowrap">
+              Transform
+            </span>
+          </div>
+          <div className="flex gap-2 items-center">
+            <select
+              value={transformMatrixId}
+              onChange={(e) => setTransformMatrixId(e.target.value)}
+              className="flex-1 px-2 py-1 rounded text-xs outline-none cursor-pointer"
+              style={{ ...selectStyle }}
+            >
+              {matrices.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+
+            <span style={{ color: theme.textSecondary }} className="text-xs">
+              ·
+            </span>
+
+            <select
+              value={transformVectorId}
+              onChange={(e) => setTransformVectorId(e.target.value)}
+              className="flex-1 px-2 py-1 rounded text-xs outline-none cursor-pointer"
+              style={{ ...selectStyle }}
+            >
+              {vectors.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+
+            <button
+              onClick={() => onMatrixTransform(transformMatrixId, transformVectorId)}
+              className="px-2 py-1 rounded text-xs transition-opacity hover:opacity-80"
+              style={{ ...btnStyle, color: '#a78bfa' }}
+            >
+              M·v
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Scalar multiply */}
       <div className="mb-3">
@@ -143,7 +210,7 @@ export function OperationsPanel({
             onChange={(e) => setScalarVectorId(e.target.value)}
             disabled={vectors.length === 0}
             className="flex-1 px-2 py-1 rounded text-xs outline-none cursor-pointer"
-            style={{ ...SELECT_STYLE, opacity: vectors.length === 0 ? 0.4 : 1 }}
+            style={{ ...selectStyle, opacity: vectors.length === 0 ? 0.4 : 1 }}
           >
             {vectors.map((v) => (
               <option key={v.id} value={v.id}>
@@ -152,7 +219,7 @@ export function OperationsPanel({
             ))}
           </select>
 
-          <span style={{ color: '#888' }} className="text-xs">
+          <span style={{ color: theme.textSecondary }} className="text-xs">
             &times;
           </span>
 
@@ -161,14 +228,14 @@ export function OperationsPanel({
             value={scalarValue}
             onChange={(e) => setScalarValue(e.target.value)}
             className="w-16 px-2 py-1 rounded text-right text-xs outline-none font-mono"
-            style={{ ...INPUT_STYLE }}
+            style={{ ...inputStyle }}
           />
 
           <button
             onClick={handleScalarApply}
             disabled={vectors.length === 0}
             className="px-2 py-1 rounded text-xs transition-opacity hover:opacity-80 disabled:opacity-30"
-            style={{ ...BTN_STYLE, color: '#22d3ee' }}
+            style={{ ...btnStyle, color: '#22d3ee' }}
           >
             Apply
           </button>
@@ -176,14 +243,14 @@ export function OperationsPanel({
       </div>
 
       {/* Divider */}
-      <hr style={{ borderColor: '#333' }} className="mb-3" />
+      <hr style={{ borderColor: theme.sidebarBorder }} className="mb-3" />
 
       {/* Computed result vectors */}
       {computedResults.length > 0 && (
         <div className="mb-3">
           <h4
             className="text-xs font-semibold mb-1.5"
-            style={{ color: '#c8c8d8', opacity: 0.6 }}
+            style={{ color: theme.textPrimary, opacity: 0.6 }}
           >
             Result Vectors
           </h4>
@@ -192,9 +259,9 @@ export function OperationsPanel({
               <div
                 key={r.id}
                 className="flex items-center justify-between px-2 py-1 rounded text-xs"
-                style={{ backgroundColor: '#252545' }}
+                style={{ backgroundColor: theme.resultBg }}
               >
-                <span className="font-mono truncate mr-2">
+                <span className="font-mono truncate mr-2" style={{ color: theme.textPrimary }}>
                   {is3D
                     ? `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)}, ${(r as ComputedResult3D).vector.z?.toFixed(1) ?? '0.0'})`
                     : `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)})`}
@@ -203,7 +270,7 @@ export function OperationsPanel({
                   onClick={() => onClearResult(r.id)}
                   aria-label={`Clear ${r.label}`}
                 >
-                  <X size={12} style={{ color: '#666' }} />
+                  <X size={12} style={{ color: theme.textMuted }} />
                 </button>
               </div>
             ))}
@@ -216,7 +283,7 @@ export function OperationsPanel({
         <div className="mb-1">
           <h4
             className="text-xs font-semibold mb-1.5"
-            style={{ color: '#c8c8d8', opacity: 0.6 }}
+            style={{ color: theme.textPrimary, opacity: 0.6 }}
           >
             Numeric Results
           </h4>
@@ -225,16 +292,16 @@ export function OperationsPanel({
               <div
                 key={r.id}
                 className="flex items-center justify-between px-2 py-1 rounded text-xs"
-                style={{ backgroundColor: '#252545' }}
+                style={{ backgroundColor: theme.resultBg }}
               >
-                <span className="font-mono truncate mr-2">
+                <span className="font-mono truncate mr-2" style={{ color: theme.textPrimary }}>
                   {r.label} = {r.value.toFixed(2)}
                 </span>
                 <button
                   onClick={() => onClearResult(r.id)}
                   aria-label={`Clear ${r.label}`}
                 >
-                  <X size={12} style={{ color: '#666' }} />
+                  <X size={12} style={{ color: theme.textMuted }} />
                 </button>
               </div>
             ))}
@@ -244,7 +311,7 @@ export function OperationsPanel({
 
       {/* Empty state */}
       {computedResults.length === 0 && numericResults.length === 0 && (
-        <p className="text-xs italic" style={{ color: '#888', opacity: 0.5 }}>
+        <p className="text-xs italic" style={{ color: theme.textSecondary, opacity: 0.5 }}>
           No results yet
         </p>
       )}

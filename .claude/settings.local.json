@@ -33,7 +33,12 @@
       "Bash(node -e \"const fs = require\\('fs'\\); console.log\\(fs.readdirSync\\('node_modules/three/examples/jsm'\\).slice\\(0, 30\\)\\)\")",
       "Bash(node -e \"const fs = require\\('fs'\\); console.log\\(fs.readdirSync\\('node_modules/three/examples/jsm/controls'\\)\\)\")",
       "Bash(echo \"EXIT:$?\")",
-      "Bash(git rm *)"
+      "Bash(git rm *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(npx next *)",
+      "Bash(\"C:/Users/Nix/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh\" --project-dir \"d:/Demon-Lakha-Vectors\")",
+      "mcp__plugin_playwright_playwright__browser_navigate"
     ]
   }
 }

@@ -2,15 +2,18 @@ import { useRef, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { Vector2D } from '../../types/index';
 import { magnitude, angleDeg } from '../../lib/math/vector2d';
+import { useTheme } from '../../lib/ThemeContext';
 
 interface VectorCardProps {
   vector: Vector2D;
   onDelete: (id: string) => void;
   onUpdate: (id: string, x: number, y: number) => void;
+  onUpdateColor: (id: string, color: string) => void;
   isHovered: boolean;
 }
 
-export function VectorCard({ vector, onDelete, onUpdate, isHovered }: VectorCardProps) {
+export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovered }: VectorCardProps) {
+  const { theme } = useTheme();
   const [xDisplay, setXDisplay] = useState(vector.x.toFixed(2));
   const [yDisplay, setYDisplay] = useState(vector.y.toFixed(2));
   const [xInvalid, setXInvalid] = useState(false);
@@ -73,7 +76,7 @@ export function VectorCard({ vector, onDelete, onUpdate, isHovered }: VectorCard
     <div
       className={`rounded-lg p-3 transition-opacity ${isHovered ? 'opacity-100' : 'opacity-80'}`}
       style={{
-        backgroundColor: '#252545',
+        backgroundColor: theme.cardBg,
         borderLeft: `3px solid ${vector.color}`,
       }}
     >
@@ -83,15 +86,32 @@ export function VectorCard({ vector, onDelete, onUpdate, isHovered }: VectorCard
           className="font-bold text-sm"
           style={{ color: vector.color }}
         >
-          {vector.name}
+          Vector {vector.name}
         </span>
-        <button
-          onClick={() => onDelete(vector.id)}
-          className="text-gray-500 hover:text-red-400 transition-colors"
-          aria-label={`Delete ${vector.name}`}
-        >
-          <X size={16} />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <label
+            className="cursor-pointer w-3 h-3 rounded-full border transition-colors"
+            style={{ backgroundColor: vector.color, borderColor: theme.textMuted }}
+            title="Change color"
+          >
+            <input
+              type="color"
+              value={vector.color}
+              onChange={(e) => onUpdateColor(vector.id, e.target.value)}
+              className="opacity-0 w-0 h-0 pointer-events-none"
+            />
+          </label>
+          <button
+            onClick={() => onDelete(vector.id)}
+            className="transition-colors"
+            style={{ color: theme.textMuted }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#ef4444')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = theme.textMuted)}
+            aria-label={`Delete ${vector.name}`}
+          >
+            <X size={16} />
+          </button>
+        </div>
       </div>
 
       {/* Input fields */}
@@ -105,7 +125,7 @@ export function VectorCard({ vector, onDelete, onUpdate, isHovered }: VectorCard
             <div key={axis} className="flex-1">
               <label
                 className="block text-xs font-mono mb-0.5"
-                style={{ color: '#888' }}
+                style={{ color: theme.textSecondary }}
               >
                 {axis.toUpperCase()}
               </label>
@@ -117,15 +137,16 @@ export function VectorCard({ vector, onDelete, onUpdate, isHovered }: VectorCard
                   if (axis === 'x') setXInvalid(false);
                   else setYInvalid(false);
                 }}
-                className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1 focus:ring-[#4ecdc4]"
+                className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
                 style={{
-                  backgroundColor: '#1a1a2e',
-                  color: '#c8c8d8',
+                  backgroundColor: theme.inputBg,
+                  color: theme.inputText,
                   fontSize: '0.8rem',
                   fontFamily: 'monospace',
                   borderColor: invalid ? '#ef4444' : 'transparent',
                   borderWidth: invalid ? '1px' : 0,
                   borderStyle: 'solid',
+                  // focus ring handled by tailwind focus:ring-1 with accent
                 }}
               />
             </div>
@@ -134,7 +155,7 @@ export function VectorCard({ vector, onDelete, onUpdate, isHovered }: VectorCard
       </div>
 
       {/* Info row */}
-      <div className="flex justify-between text-xs font-mono" style={{ color: '#888' }}>
+      <div className="flex justify-between text-xs font-mono" style={{ color: theme.textSecondary }}>
         <span>|{vector.name}| = {mag.toFixed(2)}</span>
         <span>&theta; = {angle.toFixed(1)}&deg;</span>
       </div>

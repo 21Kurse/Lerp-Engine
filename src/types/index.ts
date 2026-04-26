@@ -26,7 +26,7 @@ export interface Viewport {
 }
 
 // ── ComputedResult ─────────────────────────────────────────
-export type OperationType = 'add' | 'sub' | 'scalarMul';
+export type OperationType = 'add' | 'sub' | 'scalarMul' | 'matMulVec';
 export type OperationType3D = OperationType | 'cross3d' | 'matMulVec3d';
 
 export interface ComputedResult {

@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Matrix3x3 } from '../../types/index';
 import { determinant, eigenDecomposition, basisVectors as getBasisVectors } from '../../lib/math/matrix3x3';
+import { useTheme } from '../../lib/ThemeContext';
 
 interface MatrixCard3DProps {
   matrix: Matrix3x3;
@@ -14,6 +15,7 @@ interface MatrixCard3DProps {
 const cells = ['m00', 'm01', 'm02', 'm10', 'm11', 'm12', 'm20', 'm21', 'm22'] as const;
 
 export function MatrixCard3D({ matrix, onDelete, onUpdate, isActive, onToggleActive }: MatrixCard3DProps) {
+  const { theme } = useTheme();
   const [displays, setDisplays] = useState<Record<string, string>>(() => {
     const d: Record<string, string> = {};
     for (const k of cells) d[k] = (matrix as any)[k].toFixed(2);
@@ -97,7 +99,7 @@ export function MatrixCard3D({ matrix, onDelete, onUpdate, isActive, onToggleAct
     <div
       className="rounded-lg p-3 transition-shadow"
       style={{
-        backgroundColor: isActive ? matrix.color + '18' : '#252545',
+        backgroundColor: isActive ? matrix.color + '18' : theme.cardBg,
         borderLeft: `3px solid ${matrix.color}`,
         boxShadow: isActive ? `0 0 12px ${matrix.color}33` : 'none',
       }}
@@ -142,8 +144,8 @@ export function MatrixCard3D({ matrix, onDelete, onUpdate, isActive, onToggleAct
             onBlur={() => setInvalids(prev => ({ ...prev, [key]: false }))}
             className="w-14 px-1.5 py-1 rounded text-right outline-none focus:ring-1 focus:ring-[#4ecdc4]"
             style={{
-              backgroundColor: '#1a1a2e',
-              color: '#c8c8d8',
+              backgroundColor: theme.inputBg,
+              color: theme.inputText,
               fontSize: '0.75rem',
               borderColor: invalids[key] ? '#ef4444' : 'transparent',
               borderWidth: invalids[key] ? '1px' : 0,
@@ -153,7 +155,7 @@ export function MatrixCard3D({ matrix, onDelete, onUpdate, isActive, onToggleAct
       </div>
 
       {/* Computed info */}
-      <div className="text-xs" style={{ fontFamily: 'monospace', color: '#888' }}>
+      <div className="text-xs" style={{ fontFamily: 'monospace', color: theme.textSecondary }}>
         <div className="mb-1">
           det = {det.toFixed(2)}
           {isSingular && <span style={{ color: '#f59e0b' }}>(singular)</span>}

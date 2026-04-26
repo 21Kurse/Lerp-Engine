@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useMemo } from 'react';
 import { Menu } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { useTheme } from '../lib/ThemeContext';
+import type { CanvasTheme } from '../lib/renderer/types';
 import type { ThreeRendererHandle } from './ThreeRenderer';
 import { Sidebar } from './Sidebar/Sidebar';
 import type {
@@ -18,7 +20,9 @@ import type {
 } from '../types/index';
 import { VECTOR_COLORS, MATRIX_COLORS, nextVectorName, nextMatrixName } from '../types/index';
 import { add as vec2dAdd, sub as vec2dSub, scalarMul as vec2dScalarMul, dot as vec2dDot, cross as vec2dCross } from '../lib/math/vector2d';
+import { transformPoint as transformPoint2D } from '../lib/math/matrix2x2';
 import { add as vec3dAdd, sub as vec3dSub, scalarMul as vec3dScalarMul, dot as vec3dDot, cross as vec3dCross, magnitude as vec3dMagnitude } from '../lib/math/vector3d';
+import { transformPoint as transformPoint3D } from '../lib/math/matrix3x3';
 import { zoomToward } from '../lib/math/viewport';
 
 // Dynamically import renderers to avoid SSR issues
@@ -62,8 +66,8 @@ export default function VectorVisualizer() {
 
   // ── 2D State ───────────────────────────────────────────────
   const [vectors, setVectors] = useState<Vector2D[]>([
-    { id: '1', name: nextVectorName(0), x: 3, y: 4, color: VECTOR_COLORS[0] },
-    { id: '2', name: nextVectorName(1), x: -2, y: 1, color: VECTOR_COLORS[1] },
+    { id: '1', name: nextVectorName(0), x: 3, y: 4.6, color: VECTOR_COLORS[0] },
+    { id: '2', name: nextVectorName(1), x: -0.77, y: 2.2, color: VECTOR_COLORS[1] },
   ]);
   const [matrices, setMatrices] = useState<Matrix2x2[]>([]);
   const [activeMatrixId, setActiveMatrixId] = useState<string | null>(null);
@@ -74,8 +78,8 @@ export default function VectorVisualizer() {
 
   // ── 3D State ───────────────────────────────────────────────
   const [vectors3D, setVectors3D] = useState<Vector3D[]>([
-    { id: '1', name: nextVectorName(0), x: 3, y: 4, z: 0, color: VECTOR_COLORS[0] },
-    { id: '2', name: nextVectorName(1), x: -2, y: 1, z: 0, color: VECTOR_COLORS[1] },
+    { id: '1', name: nextVectorName(0), x: 3, y: 4.6, z: 0, color: VECTOR_COLORS[0] },
+    { id: '2', name: nextVectorName(1), x: -0.77, y: 2.2, z: 0, color: VECTOR_COLORS[1] },
   ]);
   const [matrices3D, setMatrices3D] = useState<Matrix3x3[]>([]);
   const [activeMatrixId3D, setActiveMatrixId3D] = useState<string | null>(null);
@@ -88,6 +92,24 @@ export default function VectorVisualizer() {
 
   // Mobile sidebar drawer state
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Visibility toggles
+  const [showEigenvectors, setShowEigenvectors] = useState(false);
+  const [showGammaVectors, setShowGammaVectors] = useState(false);
+
+  // Theme
+  const { theme } = useTheme();
+
+  // Memoize canvas theme to avoid unnecessary re-renders
+  const canvasTheme = useMemo<CanvasTheme>(() => ({
+    canvasBg: theme.canvasBg,
+    gridMinor: theme.gridMinor,
+    gridMajor: theme.gridMajor,
+    axisColor: theme.axisColor,
+    tickLabelColor: theme.tickLabelColor,
+    tooltipBg: theme.tooltipBg,
+    tooltipText: theme.tooltipText,
+  }), [theme]);
 
   // Ref to ThreeRenderer for 3D camera zoom controls
   const threeRendererRef = useRef<ThreeRendererHandle | null>(null);
@@ -126,8 +148,12 @@ export default function VectorVisualizer() {
     setComputedResults(prev => prev.filter(r => !r.label.includes(id)));
   }, []);
 
-  const updateVector = useCallback((id: string, x: number, y: number) => {
+const updateVector = useCallback((id: string, x: number, y: number) => {
     setVectors(prev => prev.map(v => (v.id === id ? { ...v, x, y } : v)));
+  }, []);
+
+  const updateVectorColor = useCallback((id: string, color: string) => {
+    setVectors(prev => prev.map(v => (v.id === id ? { ...v, color } : v)));
   }, []);
 
   // ── 2D Matrix CRUD ────────────────────────────────────────
@@ -171,8 +197,12 @@ export default function VectorVisualizer() {
     setComputedResults3D(prev => prev.filter(r => !r.label.includes(id)));
   }, []);
 
-  const updateVector3D = useCallback((id: string, x: number, y: number, z: number) => {
+const updateVector3D = useCallback((id: string, x: number, y: number, z: number) => {
     setVectors3D(prev => prev.map(v => (v.id === id ? { ...v, x, y, z } : v)));
+  }, []);
+
+  const updateVectorColor3D = useCallback((id: string, color: string) => {
+    setVectors3D(prev => prev.map(v => (v.id === id ? { ...v, color } : v)));
   }, []);
 
   // ── 3D Matrix CRUD ────────────────────────────────────────
@@ -295,10 +325,22 @@ export default function VectorVisualizer() {
     [vectors],
   );
 
-  const handleClearResult = useCallback((id: string) => {
+const handleClearResult = useCallback((id: string) => {
     setComputedResults(prev => prev.filter(r => r.id !== id));
     setNumericResults(prev => prev.filter(r => r.id !== id));
   }, []);
+
+  const handleMatrixTransformVector = useCallback(
+    (matrixId: string, vectorId: string) => {
+      const matrix = matrices.find(m => m.id === matrixId);
+      const v = vectors.find(v => v.id === vectorId);
+      if (!matrix || !v) return;
+      const result = transformPoint2D(matrix, { x: v.x, y: v.y });
+      const blendedColor = matrix.color + '88';
+      setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: blendedColor, operationType: 'matMulVec' }]);
+    },
+    [matrices, vectors],
+  );
 
   // ── 3D Operation handlers ──────────────────────────────────
 
@@ -336,10 +378,22 @@ export default function VectorVisualizer() {
     [vectors3D],
   );
 
-  const handleClearResult3D = useCallback((id: string) => {
+const handleClearResult3D = useCallback((id: string) => {
     setComputedResults3D(prev => prev.filter(r => r.id !== id));
     setNumericResults3D(prev => prev.filter(r => r.id !== id));
   }, []);
+
+  const handleMatrixTransformVector3D = useCallback(
+    (matrixId: string, vectorId: string) => {
+      const matrix = matrices3D.find(m => m.id === matrixId);
+      const v = vectors3D.find(v => v.id === vectorId);
+      if (!matrix || !v) return;
+      const result = transformPoint3D(matrix, { x: v.x, y: v.y, z: v.z });
+      const blendedColor = matrix.color + '88';
+      setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: blendedColor, operationType: 'matMulVec3d' }]);
+    },
+    [matrices3D, vectors3D],
+  );
 
   // ── Render ────────────────────────────────────────────────
 
@@ -351,7 +405,7 @@ export default function VectorVisualizer() {
       <button
         onClick={() => setSidebarOpen(true)}
         className="fixed top-3 left-3 z-30 p-2 rounded-lg lg:hidden"
-        style={{ backgroundColor: '#1a1a2e', color: '#c8c8d8' }}
+        style={{ backgroundColor: theme.sidebarBg, color: theme.textPrimary }}
         aria-label="Open sidebar"
       >
         <Menu size={20} />
@@ -373,14 +427,16 @@ export default function VectorVisualizer() {
         viewport={viewport}
         onAddVector={addVector}
         onDeleteVector={deleteVector}
-        onUpdateVector={updateVector}
+onUpdateVector={updateVector}
+        onUpdateVectorColor={updateVectorColor}
         onAddMatrix={addMatrix}
         onDeleteMatrix={deleteMatrix}
         onUpdateMatrix={updateMatrix}
         onToggleMatrixActive={toggleMatrixActive}
-        onAddOperation={handleAddOperation}
+onAddOperation={handleAddOperation}
         onScalarMultiply={handleScalarMultiply}
         onClearResult={handleClearResult}
+        onMatrixTransform={handleMatrixTransformVector}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         onResetViewport={resetViewport}
@@ -393,14 +449,20 @@ export default function VectorVisualizer() {
         numericResults3D={numericResults3D}
         onAddVector3D={addVector3D}
         onDeleteVector3D={deleteVector3D}
-        onUpdateVector3D={updateVector3D}
+onUpdateVector3D={updateVector3D}
+        onUpdateVectorColor3D={updateVectorColor3D}
         onAddMatrix3D={addMatrix3D}
         onDeleteMatrix3D={deleteMatrix3D}
         onUpdateMatrix3D={updateMatrix3D}
         onToggleMatrixActive3D={toggleMatrixActive3D}
-        onAddOperation3D={handleAddOperation3D}
+onAddOperation3D={handleAddOperation3D}
         onScalarMultiply3D={handleScalarMultiply3D}
         onClearResult3D={handleClearResult3D}
+        onMatrixTransform3D={handleMatrixTransformVector3D}
+        showEigenvectors={showEigenvectors}
+        showGammaVectors={showGammaVectors}
+        onToggleEigenvectors={() => setShowEigenvectors(prev => !prev)}
+        onToggleGammaVectors={() => setShowGammaVectors(prev => !prev)}
       />
 
       {/* Canvas area */}
@@ -414,6 +476,9 @@ export default function VectorVisualizer() {
             computedResults={computedResults}
             onPointerInteraction={onPointerInteraction}
             onHoverChange={onHoverChange}
+            canvasTheme={canvasTheme}
+            showEigenvectors={showEigenvectors}
+            showGammaVectors={showGammaVectors}
           />
         ) : (
           <ThreeRenderer

@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Matrix2x2 } from '../../types/index';
 import { determinant, eigenDecomposition } from '../../lib/math/matrix2x2';
+import { useTheme } from '../../lib/ThemeContext';
 
 interface MatrixCardProps {
   matrix: Matrix2x2;
@@ -14,6 +15,7 @@ interface MatrixCardProps {
 const inputs = ['a', 'b', 'c', 'd'] as const;
 
 export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActive }: MatrixCardProps) {
+  const { theme } = useTheme();
   const [displayA, setDisplayA] = useState(matrix.a.toFixed(2));
   const [displayB, setDisplayB] = useState(matrix.b.toFixed(2));
   const [displayC, setDisplayC] = useState(matrix.c.toFixed(2));
@@ -88,7 +90,7 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
     <div
       className="rounded-lg p-3 transition-shadow"
       style={{
-        backgroundColor: isActive ? matrix.color + '18' : '#252545',
+        backgroundColor: isActive ? matrix.color + '18' : theme.cardBg,
         borderLeft: `3px solid ${matrix.color}`,
         boxShadow: isActive ? `0 0 12px ${matrix.color}33` : 'none',
       }}
@@ -142,8 +144,8 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
               onBlur={() => state.setInvalid(false)}
               className="w-16 px-2 py-1 rounded text-right outline-none focus:ring-1 focus:ring-[#4ecdc4]"
               style={{
-                backgroundColor: '#1a1a2e',
-                color: '#c8c8d8',
+                backgroundColor: theme.inputBg,
+                color: theme.inputText,
                 fontSize: '0.8rem',
                 borderColor: state.invalid ? '#ef4444' : 'transparent',
                 borderWidth: state.invalid ? '1px' : 0,
@@ -154,7 +156,7 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
       </div>
 
       {/* Computed info */}
-      <div className="text-xs" style={{ fontFamily: 'monospace', color: '#888' }}>
+      <div className="text-xs" style={{ fontFamily: 'monospace', color: theme.textSecondary }}>
         {/* Determinant */}
         <div className="mb-1">
           det = {det.toFixed(2)}

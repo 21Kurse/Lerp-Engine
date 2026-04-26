@@ -1,5 +1,16 @@
 import type { Vector2D, Matrix2x2, Viewport, ComputedResult, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 
+/** Canvas-relevant theme colors passed into the render loop. */
+export interface CanvasTheme {
+  canvasBg: string;
+  gridMinor: string;
+  gridMajor: string;
+  axisColor: string;
+  tickLabelColor: string;
+  tooltipBg: string;
+  tooltipText: string;
+}
+
 export interface RenderState {
   vectors: Vector2D[];
   matrices: Matrix2x2[];
@@ -10,6 +21,12 @@ export interface RenderState {
   computedResults: ComputedResult[];
   canvasWidth: number;
   canvasHeight: number;
+  /** Theme colors for canvas rendering */
+  canvasTheme?: CanvasTheme;
+  /** Whether to show eigenvector overlays */
+  showEigenvectors?: boolean;
+  /** Whether to show gamma vector overlays */
+  showGammaVectors?: boolean;
 }
 
 export type DrawLayer = (ctx: CanvasRenderingContext2D, state: RenderState) => void;
