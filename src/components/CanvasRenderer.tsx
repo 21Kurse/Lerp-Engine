@@ -10,6 +10,13 @@ import {
   drawEigenvectors,
   drawVectors,
   drawTooltips,
+  drawDeterminant,
+  drawSpanShading,
+  drawGramSchmidt,
+  drawSVD,
+  drawKernelImage,
+  drawLeastSquares,
+  drawProjectionSnapper,
 } from '../lib/renderer/layers';
 
 // ── Props ────────────────────────────────────────────────────────
@@ -23,8 +30,7 @@ interface CanvasRendererProps {
   onPointerInteraction: (type: 'drag' | 'pan', data: any) => void;
   onHoverChange: (vectorId: string | null) => void;
   canvasTheme?: CanvasTheme;
-  showEigenvectors?: boolean;
-  showGammaVectors?: boolean;
+  visualizerStates?: Record<string, boolean>;
 }
 
 // ── Hit-testing helper ───────────────────────────────────────────
@@ -59,8 +65,7 @@ export default function CanvasRenderer({
   onPointerInteraction,
   onHoverChange,
   canvasTheme,
-  showEigenvectors = false,
-  showGammaVectors = false,
+  visualizerStates = {},
 }: CanvasRendererProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -72,8 +77,7 @@ export default function CanvasRenderer({
   const activeMatrixIdRef = useRef<string | null>(activeMatrixId);
   const computedResultsRef = useRef<ComputedResult[]>(computedResults);
   const canvasThemeRef = useRef<CanvasTheme | undefined>(canvasTheme);
-  const showEigenvectorsRef = useRef<boolean>(showEigenvectors);
-  const showGammaVectorsRef = useRef<boolean>(showGammaVectors);
+  const visualizerStatesRef = useRef<Record<string, boolean>>(visualizerStates);
 
   // Interaction state refs
   const draggingVectorIdRef = useRef<string | null>(null);
@@ -115,12 +119,8 @@ export default function CanvasRenderer({
   }, [canvasTheme]);
 
   useEffect(() => {
-    showEigenvectorsRef.current = showEigenvectors;
-  }, [showEigenvectors]);
-
-  useEffect(() => {
-    showGammaVectorsRef.current = showGammaVectors;
-  }, [showGammaVectors]);
+    visualizerStatesRef.current = visualizerStates;
+  }, [visualizerStates]);
 
   // ── ResizeObserver: set canvas size on container resize ────────
 
@@ -199,8 +199,7 @@ export default function CanvasRenderer({
       canvasWidth: cssWidth,
       canvasHeight: cssHeight,
       canvasTheme: canvasThemeRef.current,
-      showEigenvectors: showEigenvectorsRef.current,
-      showGammaVectors: showGammaVectorsRef.current,
+      visualizerStates: visualizerStatesRef.current,
     };
 
     // Pass the current hovered vector id if we tracked it
@@ -216,8 +215,15 @@ export default function CanvasRenderer({
     drawGrid(ctx, state);
     drawAxes(ctx, state);
     drawTransformedGrid(ctx, state);
+    drawDeterminant(ctx, state);
+    drawSpanShading(ctx, state);
     drawBasisVectors(ctx, state);
     drawEigenvectors(ctx, state);
+    drawSVD(ctx, state);
+    drawGramSchmidt(ctx, state);
+    drawKernelImage(ctx, state);
+    drawLeastSquares(ctx, state);
+    drawProjectionSnapper(ctx, state);
     drawVectors(ctx, state);
     drawTooltips(ctx, state);
 
@@ -228,7 +234,7 @@ export default function CanvasRenderer({
   useEffect(() => {
     markDirty();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vectors, matrices, activeMatrixId, viewport, computedResults, canvasTheme, showEigenvectors, showGammaVectors]);
+  }, [vectors, matrices, activeMatrixId, viewport, computedResults, canvasTheme, visualizerStates]);
 
   // Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)
   useEffect(() => {
@@ -351,8 +357,8 @@ export default function CanvasRenderer({
       e.preventDefault();
       const coords = getCanvasCoords(e);
 
-      // Zoom factor: exponential for smooth zooming (~1.1x per 100 units of deltaY)
-      const factor = Math.exp(-e.deltaY * 0.01);
+      // Zoom factor: exponential for smooth zooming (5x per 100 units (reduced sensitivity) of deltaY)
+      const factor = Math.exp(-e.deltaY * 0.002);
       const vp = viewportRef.current;
       const newVp = zoomToward(vp, factor, coords.x, coords.y);
 

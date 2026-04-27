@@ -6,17 +6,17 @@
  */
 
 export interface GridConfig {
-  baseSpacing: number; // Base grid spacing in pixels
-  minSpacing: number; // Minimum spacing between grid lines
-  maxSpacing: number; // Maximum spacing between grid lines
-  subdivisions: number; // Number of subdivisions per cell
-  color: string; // Grid line color
-  minorColor: string; // Minor grid line color
-  backgroundColor: string; // Background color
-  showAxes: boolean; // Show x and y axes
-  axisColor: string; // Axis line color
-  showLabels: boolean; // Show coordinate labels
-  fontSize: number; // Label font size
+  baseSpacing?: number; // Base grid spacing in pixels
+  minSpacing?: number; // Minimum spacing between grid lines
+  maxSpacing?: number; // Maximum spacing between grid lines
+  subdivisions?: number; //
+color?: string;
+minorColor?: string;
+backgroundColor?: string;
+showAxes?: boolean;
+axisColor?: string;
+showLabels?: boolean;
+fontSize?: number;
 }
 
 export interface GridState {

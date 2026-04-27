@@ -261,7 +261,8 @@ export function OperationsPanel({
                 className="flex items-center justify-between px-2 py-1 rounded text-xs"
                 style={{ backgroundColor: theme.resultBg }}
               >
-                <span className="font-mono truncate mr-2" style={{ color: theme.textPrimary }}>
+                <span className="font-mono truncate mr-2 flex items-center gap-1.5" style={{ color: theme.textPrimary }}>
+                  <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: r.color, opacity: 0.8 }} />
                   {is3D
                     ? `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)}, ${(r as ComputedResult3D).vector.z?.toFixed(1) ?? '0.0'})`
                     : `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)})`}

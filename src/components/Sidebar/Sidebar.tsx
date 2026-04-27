@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Sun, Moon, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Box, Layers } from 'lucide-react';
 import type { Vector2D, Matrix2x2, Viewport, ComputedResult, NumericResult, RenderMode, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 import { VectorCard } from './VectorCard';
 import { MatrixCard } from './MatrixCard';
@@ -37,9 +37,7 @@ interface SidebarProps {
   onScalarMultiply: (v1Id: string, scalar: number) => void;
   onClearResult: (id: string) => void;
   onMatrixTransform: (matrixId: string, vectorId: string) => void;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onResetViewport: () => void;
+
   // 3D props
   vectors3D: Vector3D[];
   matrices3D: Matrix3x3[];
@@ -60,16 +58,46 @@ interface SidebarProps {
   onClearResult3D: (id: string) => void;
   onMatrixTransform3D: (matrixId: string, vectorId: string) => void;
   // Visibility toggles
-  showEigenvectors: boolean;
-  showGammaVectors: boolean;
-  onToggleEigenvectors: () => void;
-  onToggleGammaVectors: () => void;
+  visualizerStates: Record<string, boolean>;
+  onToggleVisualizer: (id: string) => void;
+}
+
+interface VisibilitySectionProps {
+  title: string;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}
+
+function VisibilitySection({ title, children, defaultOpen = false }: VisibilitySectionProps) {
+  const { theme } = useTheme();
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
+  return (
+    <div
+      className="mb-2 rounded-lg overflow-hidden"
+      style={{ backgroundColor: theme.cardBg }}
+    >
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between px-3 py-2 transition-colors"
+        style={{ backgroundColor: isOpen ? theme.controlBg : 'transparent' }}
+      >
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: theme.textPrimary }}>
+          {title}
+        </span>
+        <span style={{ color: theme.textMuted }}>
+          {isOpen ? '▼' : '▶'}
+        </span>
+      </button>
+      {isOpen && <div className="px-3 pb-2 pt-1">{children}</div>}
+    </div>
+  );
 }
 
 /** Shared inner content for both mobile drawer and desktop sidebar */
 function SidebarContent(props: SidebarProps) {
   const [activeTab, setActiveTab] = useState<'vectors' | 'matrices'>('vectors');
-  const { mode, theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
 
   const {
     renderMode, onToggleRenderMode,
@@ -77,35 +105,36 @@ function SidebarContent(props: SidebarProps) {
     onAddVector, onDeleteVector, onUpdateVector, onUpdateVectorColor,
     onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
     onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform,
-    onZoomIn, onZoomOut, onResetViewport,
     vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
     onAddVector3D, onDeleteVector3D, onUpdateVector3D, onUpdateVectorColor3D,
     onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
     onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D,
-    showEigenvectors, showGammaVectors, onToggleEigenvectors, onToggleGammaVectors,
+    visualizerStates, onToggleVisualizer,
   } = props;
 
   const is3D = renderMode === '3d';
 
+  // Geometric properties group
+  const geometricItems = [
+    { id: 'eigenvectors', label: 'Eigenvectors' },
+    { id: 'determinant', label: 'Determinant Area' },
+    { id: 'spanShading', label: 'Span Shading' },
+    { id: 'kernelImage', label: 'Kernel & Image' },
+  ];
+
+  // Advanced operations group
+  const advancedItems = [
+    { id: 'svd', label: 'SVD Decomposition' },
+    { id: 'gramSchmidt', label: 'Gram-Schmidt' },
+    { id: 'leastSquares', label: 'Least Squares' },
+    { id: 'gammaVectors', label: 'Gamma Vectors' },
+    { id: 'projectionSnapper', label: 'Projection Snapper' },
+  ];
+
   return (
     <>
-      {/* Mode toggle */}
-      <div className="flex items-center justify-between px-3 pt-3 pb-1">
-        <span className="text-xs font-semibold uppercase" style={{ color: theme.textSecondary }}>Mode</span>
-        <button
-          onClick={onToggleRenderMode}
-          className="px-3 py-1 rounded text-xs font-bold transition-colors"
-          style={{
-            backgroundColor: is3D ? theme.accentHighlight : theme.controlBg,
-            color: is3D ? theme.sidebarBg : theme.textPrimary,
-          }}
-        >
-          {is3D ? '3D' : '2D'}
-        </button>
-      </div>
-
       {/* Tab bar */}
-      <div className="flex" style={{ borderBottom: `1px solid ${theme.sidebarBorder}` }}>
+      <div className="flex border-b" style={{ borderColor: theme.sidebarBorder }}>
         {(['vectors', 'matrices'] as const).map((tab) => (
           <button
             key={tab}
@@ -114,8 +143,8 @@ function SidebarContent(props: SidebarProps) {
             style={{
               color: activeTab === tab ? theme.textPrimary : theme.textMuted,
               backgroundColor: activeTab === tab ? theme.tabActiveBg : 'transparent',
-              borderBottomColor: activeTab === tab ? theme.accentHighlight : 'transparent',
               borderBottomWidth: '2px',
+              borderBottomColor: activeTab === tab ? theme.accentHighlight : 'transparent',
             }}
           >
             {tab}
@@ -124,7 +153,7 @@ function SidebarContent(props: SidebarProps) {
       </div>
 
       {/* Scrollable content area */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto flex flex-col">
         {/* Add button */}
         <div className="p-3">
           <button
@@ -137,7 +166,7 @@ function SidebarContent(props: SidebarProps) {
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
           >
-            + Add {activeTab === 'vectors' ? 'Vector' : 'Matrix'}{is3D ? ' 3D' : ''}
+            + Add {activeTab === 'vectors' ? 'Vector' : 'Matrix'} {is3D && '(3D)'}
           </button>
         </div>
 
@@ -187,129 +216,113 @@ function SidebarContent(props: SidebarProps) {
             />
           ))}
         </div>
-      </div>
 
-      {/* Operations panel — always visible */}
-      <OperationsPanel
-        vectors={is3D ? vectors3D : vectors as any}
-        matrices={is3D ? matrices3D : matrices as any}
-        computedResults={is3D ? computedResults3D : computedResults as any}
-        numericResults={is3D ? numericResults3D : numericResults}
-        onAddOperation={is3D ? onAddOperation3D : onAddOperation}
-        onScalarMultiply={is3D ? onScalarMultiply3D : onScalarMultiply}
-        onClearResult={is3D ? onClearResult3D : onClearResult}
-        onMatrixTransform={is3D ? onMatrixTransform3D : onMatrixTransform}
-        is3D={is3D}
-      />
-
-      {/* Divider */}
-      <hr style={{ borderColor: theme.sidebarBorder, margin: '0' }} className="mx-3" />
-
-      {/* Visibility toggles */}
-      <div className="px-3 py-2">
-        <h3
-          className="text-xs font-semibold uppercase tracking-wider mb-2"
-          style={{ color: theme.textPrimary, opacity: 0.6 }}
-        >
-          Visibility
-        </h3>
-        <div className="flex flex-col gap-1.5">
-          {/* Eigenvectors toggle */}
-          <label
-            className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors"
-            style={{ backgroundColor: showEigenvectors ? theme.controlBg : 'transparent' }}
-            onMouseEnter={(e) => { if (!showEigenvectors) e.currentTarget.style.backgroundColor = theme.controlBg + '80'; }}
-            onMouseLeave={(e) => { if (!showEigenvectors) e.currentTarget.style.backgroundColor = 'transparent'; }}
-          >
-            <div
-              className="flex items-center justify-center w-4 h-4 rounded border transition-colors"
-              style={{
-                borderColor: showEigenvectors ? theme.accentHighlight : theme.textMuted,
-                backgroundColor: showEigenvectors ? theme.accentHighlight : 'transparent',
-              }}
-            >
-              {showEigenvectors && (
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                  <path d="M2 5L4.5 7.5L8 3" stroke={theme.sidebarBg} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
-            </div>
-            <span className="text-xs" style={{ color: theme.textPrimary }}>
-              {showEigenvectors ? <Eye size={12} className="inline mr-1" /> : <EyeOff size={12} className="inline mr-1 opacity-50" />}
-              Eigenvectors
-            </span>
-            <input
-              type="checkbox"
-              checked={showEigenvectors}
-              onChange={onToggleEigenvectors}
-              className="sr-only"
-            />
-          </label>
-
-          {/* Gamma Vectors toggle */}
-          <label
-            className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors"
-            style={{ backgroundColor: showGammaVectors ? theme.controlBg : 'transparent' }}
-            onMouseEnter={(e) => { if (!showGammaVectors) e.currentTarget.style.backgroundColor = theme.controlBg + '80'; }}
-            onMouseLeave={(e) => { if (!showGammaVectors) e.currentTarget.style.backgroundColor = 'transparent'; }}
-          >
-            <div
-              className="flex items-center justify-center w-4 h-4 rounded border transition-colors"
-              style={{
-                borderColor: showGammaVectors ? theme.accentHighlight : theme.textMuted,
-                backgroundColor: showGammaVectors ? theme.accentHighlight : 'transparent',
-              }}
-            >
-              {showGammaVectors && (
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                  <path d="M2 5L4.5 7.5L8 3" stroke={theme.sidebarBg} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
-            </div>
-            <span className="text-xs" style={{ color: theme.textPrimary }}>
-              {showGammaVectors ? <Eye size={12} className="inline mr-1" /> : <EyeOff size={12} className="inline mr-1 opacity-50" />}
-              Gamma Vectors
-            </span>
-            <input
-              type="checkbox"
-              checked={showGammaVectors}
-              onChange={onToggleGammaVectors}
-              className="sr-only"
-            />
-          </label>
-        </div>
-      </div>
-
-      {/* Divider */}
-      <hr style={{ borderColor: theme.sidebarBorder, margin: '0' }} className="mx-3" />
-
-      {/* Zoom controls — pinned to bottom */}
-      <div className="p-3">
-        <ZoomControls
-          scale={viewport.scale}
-          onZoomIn={onZoomIn}
-          onZoomOut={onZoomOut}
-          onReset={onResetViewport}
+        {/* Operations panel — always visible */}
+        <OperationsPanel
+          vectors={is3D ? vectors3D : (vectors as any)}
+          matrices={is3D ? matrices3D : (matrices as any)}
+          computedResults={is3D ? computedResults3D : computedResults as any}
+          numericResults={is3D ? numericResults3D : numericResults}
+          onAddOperation={is3D ? onAddOperation3D : onAddOperation}
+          onScalarMultiply={is3D ? onScalarMultiply3D : onScalarMultiply}
+          onClearResult={is3D ? onClearResult3D : onClearResult}
+          onMatrixTransform={is3D ? onMatrixTransform3D : onMatrixTransform}
+          is3D={is3D}
         />
-      </div>
 
-      {/* Theme toggle button */}
-      <div className="px-3 pb-3">
-        <button
-          onClick={toggleTheme}
-          className="w-full py-2 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-all duration-300"
-          style={{
-            backgroundColor: theme.controlBg,
-            color: theme.textPrimary,
-            border: `1px solid ${theme.sidebarBorder}`,
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
-        >
-          {mode === 'light' ? <Moon size={14} /> : <Sun size={14} />}
-          {mode === 'light' ? 'Switch to Dark' : 'Switch to Light'}
-        </button>
-      </div>
+        {/* Visibility toggles - Grouped */}
+        <div className="px-3 py-2">
+          <h3
+            className="text-xs font-semibold uppercase tracking-wider mb-2"
+            style={{ color: theme.textPrimary, opacity: 0.6 }}
+          >
+            Visibility
+          </h3>
+
+          {/* Group A: Geometric Properties */}
+          <VisibilitySection title="Geometric Properties" defaultOpen={true}>
+            {geometricItems.map(({ id, label }) => {
+              const isActive = !!visualizerStates[id];
+              return (
+                <label
+                  key={id}
+                  className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors mb-1"
+                  style={{ backgroundColor: isActive ? theme.controlBg + '40' : 'transparent' }}
+                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = theme.controlBg + '30'; }}
+                  onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                >
+                  <div
+                    className="flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0"
+                    style={{
+                      borderColor: isActive ? theme.accentHighlight : theme.textMuted,
+                      backgroundColor: isActive ? theme.accentHighlight : 'transparent',
+                    }}
+                  >
+                    {isActive && (
+                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                        <path d="M2 5L4.5 7.5L8 3" stroke={theme.sidebarBg} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </div>
+                  <span className="text-xs" style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}>
+                    {isActive ? <Eye size={12} className="inline mr-1" /> : <EyeOff size={12} className="inline mr-1 opacity-50" />}
+                    {label}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={isActive}
+                    onChange={() => onToggleVisualizer(id)}
+                    className="sr-only"
+                  />
+                </label>
+              );
+            })}
+          </VisibilitySection>
+
+          {/* Group B: Advanced Operations */}
+          <VisibilitySection title="Advanced Operations" defaultOpen={false}>
+            {advancedItems.map(({ id, label }) => {
+              const isActive = !!visualizerStates[id];
+              return (
+                <label
+                  key={id}
+                  className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors mb-1"
+                  style={{ backgroundColor: isActive ? theme.controlBg + '40' : 'transparent' }}
+                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = theme.controlBg + '30'; }}
+                  onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                >
+                  <div
+                    className="flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0"
+                    style={{
+                      borderColor: isActive ? theme.accentHighlight : theme.textMuted,
+                      backgroundColor: isActive ? theme.accentHighlight : 'transparent',
+                    }}
+                  >
+                    {isActive && (
+                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                        <path d="M2 5L4.5 7.5L8 3" stroke={theme.sidebarBg} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </div>
+                  <span className="text-xs" style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}>
+                    {isActive ? <Eye size={12} className="inline mr-1" /> : <EyeOff size={12} className="inline mr-1 opacity-50" />}
+                    {label}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={isActive}
+                    onChange={() => onToggleVisualizer(id)}
+                    className="sr-only"
+                  />
+                </label>
+              );
+            })}
+          </VisibilitySection>
+        </div>
+
+       
+          
+        </div>
     </>
   );
 }
@@ -339,10 +352,7 @@ export function Sidebar({
   onScalarMultiply,
   onClearResult,
   onMatrixTransform,
-  onZoomIn,
-  onZoomOut,
-  onResetViewport,
-  // 3D
+
   vectors3D,
   matrices3D,
   activeMatrixId3D,
@@ -362,10 +372,8 @@ export function Sidebar({
   onClearResult3D,
   onMatrixTransform3D,
   // Visibility
-  showEigenvectors,
-  showGammaVectors,
-  onToggleEigenvectors,
-  onToggleGammaVectors,
+  visualizerStates,
+  onToggleVisualizer,
 }: SidebarProps) {
   const { theme } = useTheme();
 
@@ -385,12 +393,11 @@ export function Sidebar({
     onAddVector, onDeleteVector, onUpdateVector, onUpdateVectorColor,
     onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
     onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform,
-    onZoomIn, onZoomOut, onResetViewport,
     vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
     onAddVector3D, onDeleteVector3D, onUpdateVector3D, onUpdateVectorColor3D,
     onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
     onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D,
-    showEigenvectors, showGammaVectors, onToggleEigenvectors, onToggleGammaVectors,
+    visualizerStates, onToggleVisualizer,
   };
 
   return (
@@ -406,9 +413,9 @@ export function Sidebar({
 
       {/* Mobile drawer — off-canvas on xs/sm/md, slides in from left */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col transition-transform duration-300 ease-in-out lg:hidden ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col pt-14 transition-transform duration-300 ease-in-out lg:hidden ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
         style={{
-          width: '260px',
+          width: '280px',
           backgroundColor: theme.sidebarBg,
           borderRight: `1px solid ${theme.sidebarBorder}`,
         }}
@@ -418,11 +425,11 @@ export function Sidebar({
 
       {/* Desktop sidebar — always visible on ≥lg */}
       <div
-        className="hidden lg:flex lg:flex-col"
+        className="hidden lg:flex lg:flex-col pt-14"
         style={{
-          width: '260px',
+          width: '280px',
           height: '100%',
-          minWidth: '260px',
+          minWidth: '280px',
           backgroundColor: theme.sidebarBg,
           borderRight: `1px solid ${theme.sidebarBorder}`,
         }}

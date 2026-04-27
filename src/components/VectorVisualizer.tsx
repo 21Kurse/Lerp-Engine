@@ -7,6 +7,8 @@ import { useTheme } from '../lib/ThemeContext';
 import type { CanvasTheme } from '../lib/renderer/types';
 import type { ThreeRendererHandle } from './ThreeRenderer';
 import { Sidebar } from './Sidebar/Sidebar';
+import { ExportBar } from './ExportBar';
+import { TopBar } from './TopBar/TopBar';
 import type {
   Vector2D,
   Matrix2x2,
@@ -58,6 +60,15 @@ function projectMatrix3Dto2D(matrices3D: Matrix3x3[]): Matrix2x2[] {
   }));
 }
 
+const getRandomColor = () => {
+  const letters = '6789ABCDEF'; // Bright colors
+  let color = '#';
+  for (let i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * letters.length)];
+  }
+  return color;
+};
+
 // ── Component ─────────────────────────────────────────────────
 
 export default function VectorVisualizer() {
@@ -94,8 +105,21 @@ export default function VectorVisualizer() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Visibility toggles
-  const [showEigenvectors, setShowEigenvectors] = useState(false);
-  const [showGammaVectors, setShowGammaVectors] = useState(false);
+  const [visualizerStates, setVisualizerStates] = useState<Record<string, boolean>>({
+    eigenvectors: false,
+    gammaVectors: false,
+    determinant: false,
+    svd: false,
+    gramSchmidt: false,
+    kernelImage: false,
+    leastSquares: false,
+    spanShading: false,
+    projectionSnapper: false,
+  });
+
+  const toggleVisualizer = useCallback((id: string) => {
+    setVisualizerStates(prev => ({ ...prev, [id]: !prev[id] }));
+  }, []);
 
   // Theme
   const { theme } = useTheme();
@@ -300,10 +324,10 @@ const updateVector3D = useCallback((id: string, x: number, y: number, z: number)
 
       if (op === 'add') {
         const result = vec2dAdd(v1, v2);
-        setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} + ${v2.name}`, vector: result, color: v1.color + 'aa', operationType: 'add' }]);
+        setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} + ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'add' }]);
       } else if (op === 'sub') {
         const result = vec2dSub(v1, v2);
-        setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} - ${v2.name}`, vector: result, color: v1.color + 'aa', operationType: 'sub' }]);
+        setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} - ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'sub' }]);
       } else if (op === 'dot') {
         const value = vec2dDot(v1, v2);
         setNumericResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} · ${v2.name}`, value }]);
@@ -320,7 +344,7 @@ const updateVector3D = useCallback((id: string, x: number, y: number, z: number)
       const v = vectors.find(vec => vec.id === vId);
       if (!v) return;
       const result = vec2dScalarMul(v, scalar);
-      setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${scalar} · ${v.name}`, vector: result, color: v.color + 'aa', operationType: 'scalarMul' }]);
+      setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${scalar} · ${v.name}`, vector: result, color: '#1d4ed8', operationType: 'scalarMul' }]);
     },
     [vectors],
   );
@@ -336,8 +360,7 @@ const handleClearResult = useCallback((id: string) => {
       const v = vectors.find(v => v.id === vectorId);
       if (!matrix || !v) return;
       const result = transformPoint2D(matrix, { x: v.x, y: v.y });
-      const blendedColor = matrix.color + '88';
-      setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: blendedColor, operationType: 'matMulVec' }]);
+      setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: getRandomColor(), operationType: 'matMulVec' }]);
     },
     [matrices, vectors],
   );
@@ -352,17 +375,17 @@ const handleClearResult = useCallback((id: string) => {
 
       if (op === 'add') {
         const result = vec3dAdd(v1, v2);
-        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} + ${v2.name}`, vector: result, color: v1.color + 'aa', operationType: 'add' }]);
+        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} + ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'add' }]);
       } else if (op === 'sub') {
         const result = vec3dSub(v1, v2);
-        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} - ${v2.name}`, vector: result, color: v1.color + 'aa', operationType: 'sub' }]);
+        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} - ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'sub' }]);
       } else if (op === 'dot') {
         const value = vec3dDot(v1, v2);
         setNumericResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} · ${v2.name}`, value }]);
       } else if (op === 'cross') {
         // In 3D, cross product returns a VECTOR (not scalar)
         const result = vec3dCross(v1, v2);
-        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} × ${v2.name}`, vector: result, color: v1.color + 'aa', operationType: 'cross3d' }]);
+        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} × ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'cross3d' }]);
       }
     },
     [vectors3D],
@@ -373,7 +396,7 @@ const handleClearResult = useCallback((id: string) => {
       const v = vectors3D.find(vec => vec.id === vId);
       if (!v) return;
       const result = vec3dScalarMul(v, scalar);
-      setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${scalar} · ${v.name}`, vector: result, color: v.color + 'aa', operationType: 'scalarMul' }]);
+      setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${scalar} · ${v.name}`, vector: result, color: '#1d4ed8', operationType: 'scalarMul' }]);
     },
     [vectors3D],
   );
@@ -389,8 +412,7 @@ const handleClearResult3D = useCallback((id: string) => {
       const v = vectors3D.find(v => v.id === vectorId);
       if (!matrix || !v) return;
       const result = transformPoint3D(matrix, { x: v.x, y: v.y, z: v.z });
-      const blendedColor = matrix.color + '88';
-      setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: blendedColor, operationType: 'matMulVec3d' }]);
+      setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: getRandomColor(), operationType: 'matMulVec3d' }]);
     },
     [matrices3D, vectors3D],
   );
@@ -401,15 +423,17 @@ const handleClearResult3D = useCallback((id: string) => {
 
   return (
     <div className="relative flex h-full w-full" style={{ overflow: 'hidden' }}>
-      {/* Hamburger menu — visible only on xs/sm/md */}
-      <button
-        onClick={() => setSidebarOpen(true)}
-        className="fixed top-3 left-3 z-30 p-2 rounded-lg lg:hidden"
-        style={{ backgroundColor: theme.sidebarBg, color: theme.textPrimary }}
-        aria-label="Open sidebar"
-      >
-        <Menu size={20} />
-      </button>
+      {/* Top Navigation Bar - Global Controls */}
+      <TopBar
+        renderMode={renderMode}
+        onToggleRenderMode={toggleRenderMode}
+        scale={viewport.scale}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
+        onResetView={resetViewport}
+        onToggleSidebar={() => setSidebarOpen(true)}
+        is3D={is3D}
+      />
 
       {/* Sidebar */}
       <Sidebar
@@ -437,9 +461,6 @@ onAddOperation={handleAddOperation}
         onScalarMultiply={handleScalarMultiply}
         onClearResult={handleClearResult}
         onMatrixTransform={handleMatrixTransformVector}
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
-        onResetViewport={resetViewport}
         // 3D props
         vectors3D={vectors3D}
         matrices3D={matrices3D}
@@ -459,14 +480,19 @@ onAddOperation3D={handleAddOperation3D}
         onScalarMultiply3D={handleScalarMultiply3D}
         onClearResult3D={handleClearResult3D}
         onMatrixTransform3D={handleMatrixTransformVector3D}
-        showEigenvectors={showEigenvectors}
-        showGammaVectors={showGammaVectors}
-        onToggleEigenvectors={() => setShowEigenvectors(prev => !prev)}
-        onToggleGammaVectors={() => setShowGammaVectors(prev => !prev)}
+        visualizerStates={visualizerStates}
+        onToggleVisualizer={toggleVisualizer}
       />
 
-      {/* Canvas area */}
-      <div ref={canvasContainerRef} className="flex-1 h-full">
+      <ExportBar 
+        vectors={vectors} 
+        matrices={matrices} 
+        vectors3D={vectors3D} 
+        matrices3D={matrices3D} 
+      />
+
+      {/* Canvas area - with padding for TopBar */}
+      <div ref={canvasContainerRef} className="flex-1 h-full pt-14">
         {!is3D ? (
           <CanvasRenderer
             vectors={vectors}
@@ -477,8 +503,7 @@ onAddOperation3D={handleAddOperation3D}
             onPointerInteraction={onPointerInteraction}
             onHoverChange={onHoverChange}
             canvasTheme={canvasTheme}
-            showEigenvectors={showEigenvectors}
-            showGammaVectors={showGammaVectors}
+            visualizerStates={visualizerStates}
           />
         ) : (
           <ThreeRenderer

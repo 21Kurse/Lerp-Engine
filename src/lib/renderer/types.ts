@@ -23,10 +23,8 @@ export interface RenderState {
   canvasHeight: number;
   /** Theme colors for canvas rendering */
   canvasTheme?: CanvasTheme;
-  /** Whether to show eigenvector overlays */
-  showEigenvectors?: boolean;
-  /** Whether to show gamma vector overlays */
-  showGammaVectors?: boolean;
+  /** Active visualizer toggles */
+  visualizerStates?: Record<string, boolean>;
 }
 
 export type DrawLayer = (ctx: CanvasRenderingContext2D, state: RenderState) => void;

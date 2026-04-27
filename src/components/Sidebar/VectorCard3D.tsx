@@ -26,6 +26,17 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
   useEffect(() => { setYDisplay(vector.y.toFixed(2)); }, [vector.y]);
   useEffect(() => { setZDisplay(vector.z.toFixed(2)); }, [vector.z]);
 
+  const mag = magnitude({ x: vector.x, y: vector.y, z: vector.z });
+  const { azimuth, elevation } = sphericalAngles({ x: vector.x, y: vector.y, z: vector.z });
+
+  const [magDisplay, setMagDisplay] = useState(mag.toFixed(2));
+  const [aziDisplay, setAziDisplay] = useState(azimuth.toFixed(1));
+  const [eleDisplay, setEleDisplay] = useState(elevation.toFixed(1));
+
+  useEffect(() => { setMagDisplay(mag.toFixed(2)); }, [mag]);
+  useEffect(() => { setAziDisplay(azimuth.toFixed(1)); }, [azimuth]);
+  useEffect(() => { setEleDisplay(elevation.toFixed(1)); }, [elevation]);
+
   const xTimer = useRef<number | null>(null);
   const yTimer = useRef<number | null>(null);
   const zTimer = useRef<number | null>(null);
@@ -56,8 +67,31 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
     }, 150);
   };
 
-  const mag = magnitude({ x: vector.x, y: vector.y, z: vector.z });
-  const { azimuth, elevation } = sphericalAngles({ x: vector.x, y: vector.y, z: vector.z });
+  const handlePolarChange = (type: 'mag' | 'azi' | 'ele', value: string) => {
+    if (type === 'mag') setMagDisplay(value);
+    if (type === 'azi') setAziDisplay(value);
+    if (type === 'ele') setEleDisplay(value);
+
+    const parsed = parseFloat(value);
+    if (isNaN(parsed)) return;
+
+    let m = mag;
+    let az = azimuth * Math.PI / 180;
+    let el = elevation * Math.PI / 180;
+
+    if (type === 'mag') {
+      if (parsed < 0) return;
+      m = parsed;
+    }
+    if (type === 'azi') az = parsed * Math.PI / 180;
+    if (type === 'ele') el = parsed * Math.PI / 180;
+
+    const newX = m * Math.cos(el) * Math.cos(az);
+    const newY = m * Math.cos(el) * Math.sin(az);
+    const newZ = m * Math.sin(el);
+
+    onUpdate(vector.id, newX, newY, newZ);
+  };
 
   return (
     <div
@@ -128,9 +162,43 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
       </div>
 
       {/* Info row — magnitude + spherical angles */}
-      <div className="flex justify-between text-xs font-mono" style={{ color: theme.textSecondary }}>
-        <span>|{vector.name}| = {mag.toFixed(2)}</span>
-        <span>az={azimuth.toFixed(1)}&deg; el={elevation.toFixed(1)}&deg;</span>
+      <div className="flex gap-1.5 text-xs font-mono" style={{ color: theme.textSecondary }}>
+        <div className="flex-1 flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <span className="w-6 shrink-0 text-right text-[10px]">|v|:</span>
+            <input
+              type="text"
+              value={magDisplay}
+              onChange={(e) => handlePolarChange('mag', e.target.value)}
+              className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
+              style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+            />
+          </div>
+        </div>
+        <div className="flex-1 flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <span className="w-6 shrink-0 text-right text-[10px]">az:</span>
+            <input
+              type="text"
+              value={aziDisplay}
+              onChange={(e) => handlePolarChange('azi', e.target.value)}
+              className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
+              style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+            />
+          </div>
+        </div>
+        <div className="flex-1 flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <span className="w-6 shrink-0 text-right text-[10px]">el:</span>
+            <input
+              type="text"
+              value={eleDisplay}
+              onChange={(e) => handlePolarChange('ele', e.target.value)}
+              className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
+              style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

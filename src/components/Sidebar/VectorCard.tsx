@@ -19,14 +19,17 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
   const [xInvalid, setXInvalid] = useState(false);
   const [yInvalid, setYInvalid] = useState(false);
 
-  // Keep display in sync when the vector value changes externally (e.g. from dragging)
-  useEffect(() => {
-    setXDisplay(vector.x.toFixed(2));
-  }, [vector.x]);
+  const mag = magnitude({ x: vector.x, y: vector.y });
+  const angle = angleDeg({ x: vector.x, y: vector.y });
 
-  useEffect(() => {
-    setYDisplay(vector.y.toFixed(2));
-  }, [vector.y]);
+  const [magDisplay, setMagDisplay] = useState(mag.toFixed(2));
+  const [angleDisplay, setAngleDisplay] = useState(angle.toFixed(1));
+
+  // Keep display in sync when the vector value changes externally
+  useEffect(() => { setXDisplay(vector.x.toFixed(2)); }, [vector.x]);
+  useEffect(() => { setYDisplay(vector.y.toFixed(2)); }, [vector.y]);
+  useEffect(() => { setMagDisplay(mag.toFixed(2)); }, [mag]);
+  useEffect(() => { setAngleDisplay(angle.toFixed(1)); }, [angle]);
 
   // Debounce timers per input
   const xTimer = useRef<number | null>(null);
@@ -69,8 +72,23 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
     }, 150);
   };
 
-  const mag = magnitude({ x: vector.x, y: vector.y });
-  const angle = angleDeg({ x: vector.x, y: vector.y });
+  const handleMagChange = (value: string) => {
+    setMagDisplay(value);
+    const parsedMag = parseFloat(value);
+    if (!isNaN(parsedMag) && parsedMag >= 0) {
+      const currentAngle = angle * Math.PI / 180;
+      onUpdate(vector.id, parsedMag * Math.cos(currentAngle), parsedMag * Math.sin(currentAngle));
+    }
+  };
+
+  const handleAngleChange = (value: string) => {
+    setAngleDisplay(value);
+    const parsedAngle = parseFloat(value);
+    if (!isNaN(parsedAngle)) {
+      const currentMag = mag;
+      onUpdate(vector.id, currentMag * Math.cos(parsedAngle * Math.PI / 180), currentMag * Math.sin(parsedAngle * Math.PI / 180));
+    }
+  };
 
   return (
     <div
@@ -155,9 +173,28 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
       </div>
 
       {/* Info row */}
-      <div className="flex justify-between text-xs font-mono" style={{ color: theme.textSecondary }}>
-        <span>|{vector.name}| = {mag.toFixed(2)}</span>
-        <span>&theta; = {angle.toFixed(1)}&deg;</span>
+      <div className="flex gap-2 text-xs font-mono" style={{ color: theme.textSecondary }}>
+        <div className="flex-1 flex items-center gap-1">
+          <span>|{vector.name}|:</span>
+          <input
+            type="text"
+            value={magDisplay}
+            onChange={(e) => handleMagChange(e.target.value)}
+            className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
+            style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+          />
+        </div>
+        <div className="flex-1 flex items-center gap-1">
+          <span>&theta;:</span>
+          <input
+            type="text"
+            value={angleDisplay}
+            onChange={(e) => handleAngleChange(e.target.value)}
+            className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
+            style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+          />
+          <span>&deg;</span>
+        </div>
       </div>
     </div>
   );

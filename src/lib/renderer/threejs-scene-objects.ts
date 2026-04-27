@@ -435,14 +435,14 @@ export function createBasisVectorsVisual(
     if (len < 1e-10) continue;
 
     dir.normalize();
-    const colorHex = hexToThreeColor(m.color);
+    const colorHex = 0x888888;
     const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.25, 0.12);
-    (arrow.line as any).material.opacity = 0.6;
+    (arrow.line as any).material.opacity = 0.3;
     (arrow.line as any).material.transparent = true;
     scene.add(arrow);
     manager.track(arrow);
 
-    const texCanvas = createLabelTexture(names[i], m.color);
+    const texCanvas = createLabelTexture(names[i], '#888888');
     const texture = new THREE.CanvasTexture(texCanvas);
     const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
     const sprite = new THREE.Sprite(spriteMat);

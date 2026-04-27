@@ -1,7 +1,10 @@
 import type { RenderState } from './types';
 import { worldToCanvas, canvasToWorld } from '../math/viewport';
-import { magnitude, angleDeg, normalize, add as vecAdd, sub as vecSub } from '../math/vector2d';
+import { magnitude, angleDeg, normalize } from '../math/vector2d';
 import { basisVectors, eigenDecomposition, transformPoint, determinant as matrixDeterminant } from '../math/matrix2x2';
+import { orthonormalize } from '../math/gram-schmidt';
+import { svd2x2 } from '../math/svd';
+import { fitLine } from '../math/least-squares';
 
 // ── Private helpers ────────────────────────────────────────────
 
@@ -98,7 +101,7 @@ export function drawGrid(
   const maxY = Math.max(tl.y, br.y);
 
   // Minor grid every 0.5 world units, skip integers
-  ctx.strokeStyle = state.canvasTheme?.gridMinor ?? '#2a2a4a';
+  ctx.strokeStyle = state.canvasTheme?.gridMinor ?? '#212121';
   ctx.lineWidth = 0.5;
 
   for (let g = Math.floor(minX / 0.5) * 0.5; g <= maxX + 0.5; g += 0.5) {
@@ -124,7 +127,7 @@ export function drawGrid(
   }
 
   // Major grid every 1 world unit
-  ctx.strokeStyle = state.canvasTheme?.gridMajor ?? '#3a3a5a';
+  ctx.strokeStyle = state.canvasTheme?.gridMajor ?? '#343434';
   ctx.lineWidth = 1;
 
   for (let g = Math.floor(minX); g <= Math.ceil(maxX); g++) {
@@ -307,7 +310,7 @@ export function drawBasisVectors(
     originC.y,
     e1C.x,
     e1C.y,
-    '#22c55e',
+    'rgba(150, 150, 150, 0.4)',
     "e1'"
   );
   drawArrow(
@@ -316,7 +319,7 @@ export function drawBasisVectors(
     originC.y,
     e2C.x,
     e2C.y,
-    '#3b82f6',
+    'rgba(150, 150, 150, 0.4)',
     "e2'"
   );
 }
@@ -327,7 +330,7 @@ export function drawEigenvectors(
   state: RenderState
 ): void {
   // Respect visibility toggle — hide eigenvectors when toggled off
-  if (!state.showEigenvectors) return;
+  if (!state.visualizerStates?.eigenvectors) return;
   if (!state.activeMatrixId) return;
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
@@ -484,4 +487,406 @@ export function drawTooltips(
   ctx.fillText(line1, boxX + padding, boxY + lineHeight - 1);
   ctx.fillText(line2, boxX + padding, boxY + lineHeight * 2 - 1);
   ctx.fillText(line3, boxX + padding, boxY + lineHeight * 3 - 1);
+}
+
+// ── Advanced Visualizers ───────────────────────────────────────
+
+/** Draw Determinant Area */
+export function drawDeterminant(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  if (!state.visualizerStates?.determinant) return;
+  if (!state.activeMatrixId) return;
+  const matrix = state.matrices.find(m => m.id === state.activeMatrixId);
+  if (!matrix) return;
+
+  const origin = worldToCanvas({ x: 0, y: 0 }, state.viewport);
+  const p1 = worldToCanvas({ x: matrix.a, y: matrix.c }, state.viewport);
+  const p2 = worldToCanvas({ x: matrix.a + matrix.b, y: matrix.c + matrix.d }, state.viewport);
+  const p3 = worldToCanvas({ x: matrix.b, y: matrix.d }, state.viewport);
+
+  ctx.beginPath();
+  ctx.moveTo(origin.x, origin.y);
+  ctx.lineTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.lineTo(p3.x, p3.y);
+  ctx.closePath();
+
+  ctx.fillStyle = matrix.color + '44';
+  ctx.fill();
+  ctx.strokeStyle = matrix.color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+/** Draw Span Shading */
+export function drawSpanShading(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  if (!state.visualizerStates?.spanShading) return;
+  if (state.vectors.length < 2) return;
+
+  const v1 = state.vectors[0];
+  const v2 = state.vectors[1];
+
+  const origin = worldToCanvas({ x: 0, y: 0 }, state.viewport);
+  const pp1 = worldToCanvas({ x: v1.x, y: v1.y }, state.viewport);
+  const pp2 = worldToCanvas({ x: v1.x + v2.x, y: v1.y + v2.y }, state.viewport);
+  const pp3 = worldToCanvas({ x: v2.x, y: v2.y }, state.viewport);
+
+  ctx.beginPath();
+  ctx.moveTo(origin.x, origin.y);
+  ctx.lineTo(pp1.x, pp1.y);
+  ctx.lineTo(pp2.x, pp2.y);
+  ctx.lineTo(pp3.x, pp3.y);
+  ctx.closePath();
+
+  ctx.fillStyle = '#9b59b644';
+  ctx.fill();
+  ctx.strokeStyle = '#9b59b6';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+/** Draw Gram-Schmidt */
+export function drawGramSchmidt(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  if (!state.visualizerStates?.gramSchmidt) return;
+  if (state.vectors.length < 2) return;
+
+  const basis = orthonormalize([
+    { x: state.vectors[0].x, y: state.vectors[0].y },
+    { x: state.vectors[1].x, y: state.vectors[1].y }
+  ]);
+
+  const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
+
+  basis.forEach((v, i) => {
+    const headC = worldToCanvas(v, state.viewport);
+    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, '#eab308', 'u' + (i + 1), true);
+  });
+}
+
+/** Draw SVD */
+export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  if (!state.visualizerStates?.svd) return;
+  if (!state.activeMatrixId) return;
+  const matrix = state.matrices.find(m => m.id === state.activeMatrixId);
+  if (!matrix) return;
+
+  const svd = svd2x2(matrix);
+  const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
+
+  const u1 = { x: svd.U.a, y: svd.U.c };
+  const u2 = { x: svd.U.b, y: svd.U.d };
+
+  const scaledU1 = { x: u1.x * svd.singularValues[0], y: u1.y * svd.singularValues[0] };
+  const scaledU2 = { x: u2.x * svd.singularValues[1], y: u2.y * svd.singularValues[1] };
+
+  const head1 = worldToCanvas(scaledU1, state.viewport);
+  const head2 = worldToCanvas(scaledU2, state.viewport);
+
+  drawArrow(ctx, originC.x, originC.y, head1.x, head1.y, '#f97316', 'σ₁u₁', true);
+  drawArrow(ctx, originC.x, originC.y, head2.x, head2.y, '#d946ef', 'σ₂u₂', true);
+}
+
+// ── Kernel / Image Visualizer ───────────────────────────────────
+
+/** Draw Kernel (Null Space) and Image (Range) for singular matrices */
+export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  if (!state.visualizerStates?.kernelImage) return;
+  if (!state.activeMatrixId) return;
+  const matrix = state.matrices.find(m => m.id === state.activeMatrixId);
+  if (!matrix) return;
+
+  const det = matrixDeterminant(matrix);
+  const isSingular = Math.abs(det) < 1e-10;
+
+  // Only show kernel/image for singular matrices
+  if (!isSingular) return;
+
+  const { a, b, c, d } = matrix;
+
+  // Compute kernel direction (null space): solve A·v = 0
+  // For rank 1: kernel is perpendicular to rows
+  let kernelDir: { x: number; y: number } | null = null;
+  if (Math.abs(a) > Math.abs(b)) {
+    kernelDir = normalize({ x: b, y: -a });
+  } else if (Math.abs(b) > 1e-10) {
+    kernelDir = { x: 1, y: 0 };
+  } else if (Math.abs(c) > Math.abs(d)) {
+    kernelDir = normalize({ x: d, y: -c });
+  } else {
+    kernelDir = { x: 0, y: 1 };
+  }
+
+  // Compute image direction (column space)
+  let imageDir: { x: number; y: number } | null = null;
+  const col1Mag = Math.sqrt(a * a + c * c);
+  const col2Mag = Math.sqrt(b * b + d * d);
+
+  if (col1Mag > 1e-10) {
+    imageDir = { x: a / col1Mag, y: c / col1Mag };
+  } else if (col2Mag > 1e-10) {
+    imageDir = { x: b / col2Mag, y: d / col2Mag };
+  }
+
+  // Draw kernel line (null space) - vectors that map to zero
+  if (kernelDir) {
+    const kernelScale = 2.5;
+    const kernelStart = worldToCanvas({ x: -kernelDir.x * kernelScale, y: -kernelDir.y * kernelScale }, state.viewport);
+    const kernelEnd = worldToCanvas({ x: kernelDir.x * kernelScale, y: kernelDir.y * kernelScale }, state.viewport);
+
+    ctx.beginPath();
+    ctx.moveTo(kernelStart.x, kernelStart.y);
+    ctx.lineTo(kernelEnd.x, kernelEnd.y);
+    ctx.strokeStyle = '#e74c3c';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Arrowheads
+    const angle = Math.atan2(kernelEnd.y - kernelStart.y, kernelEnd.x - kernelStart.x);
+    drawArrowhead(ctx, kernelEnd.x, kernelEnd.y, angle, '#e74c3c');
+    drawArrowhead(ctx, kernelStart.x, kernelStart.y, angle + Math.PI, '#e74c3c');
+
+    // Label
+    ctx.fillStyle = '#e74c3c';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Kernel (Null)', kernelEnd.x + 5, kernelEnd.y);
+  }
+
+  // Draw image line (range) - where outputs live
+  if (imageDir) {
+    const imageScale = 2.5;
+    const imageStart = worldToCanvas({ x: -imageDir.x * imageScale, y: -imageDir.y * imageScale }, state.viewport);
+    const imageEnd = worldToCanvas({ x: imageDir.x * imageScale, y: imageDir.y * imageScale }, state.viewport);
+
+    ctx.beginPath();
+    ctx.moveTo(imageStart.x, imageStart.y);
+    ctx.lineTo(imageEnd.x, imageEnd.y);
+    ctx.strokeStyle = '#3498db';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Arrowheads
+    const angle = Math.atan2(imageEnd.y - imageStart.y, imageEnd.x - imageStart.x);
+    drawArrowhead(ctx, imageEnd.x, imageEnd.y, angle, '#3498db');
+    drawArrowhead(ctx, imageStart.x, imageStart.y, angle + Math.PI, '#3498db');
+
+    // Label
+    ctx.fillStyle = '#3498db';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Image (Range)', imageEnd.x + 5, imageEnd.y);
+  }
+
+  // Info panel - only show if we actually drew something
+  if (kernelDir || imageDir) {
+    ctx.fillStyle = '#aaa';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Singular (det = 0)`, 10, state.canvasHeight - 30);
+    ctx.fillText(`Rank: 1`, 10, state.canvasHeight - 14);
+  }
+}
+
+// ── Least Squares Regression ────────────────────────────────────
+
+/** Draw least squares linear regression fit */
+export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  if (!state.visualizerStates?.leastSquares) return;
+  if (state.vectors.length < 2) return;
+
+  // Treat vectors as data points for regression
+  const points = state.vectors.map(v => ({ x: v.x, y: v.y }));
+
+  // Compute least squares fit
+  let slope = 0;
+  let intercept = 0;
+  let r2 = 0;
+  let hasFit = false;
+
+  if (points.length >= 2) {
+    try {
+      const fit = fitLine(points.map(p => [p.x, p.y] as [number, number]));
+      slope = fit.slope;
+      intercept = fit.intercept;
+      r2 = fit.r2;
+      hasFit = true;
+    } catch {
+      // Fit failed
+    }
+  }
+
+  if (!hasFit) return;
+
+  // Draw regression line
+  const xMin = -3;
+  const xMax = 3;
+  const yMin = slope * xMin + intercept;
+  const yMax = slope * xMax + intercept;
+
+  const lineStart = worldToCanvas({ x: xMin, y: yMin }, state.viewport);
+  const lineEnd = worldToCanvas({ x: xMax, y: yMax }, state.viewport);
+
+  ctx.beginPath();
+  ctx.moveTo(lineStart.x, lineStart.y);
+  ctx.lineTo(lineEnd.x, lineEnd.y);
+  ctx.strokeStyle = '#3498db';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Draw residual lines (vertical distance from points to line)
+  ctx.strokeStyle = '#2ecc71';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+
+  for (const point of points) {
+    const lineY = slope * point.x + intercept;
+    const pointCanvas = worldToCanvas(point, state.viewport);
+    const lineCanvas = worldToCanvas({ x: point.x, y: lineY }, state.viewport);
+
+    ctx.beginPath();
+    ctx.moveTo(pointCanvas.x, pointCanvas.y);
+    ctx.lineTo(lineCanvas.x, lineCanvas.y);
+    ctx.stroke();
+  }
+
+  ctx.setLineDash([]);
+
+  // Draw data points
+  for (const point of points) {
+    const canvasPoint = worldToCanvas(point, state.viewport);
+    ctx.beginPath();
+    ctx.arc(canvasPoint.x, canvasPoint.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#e74c3c';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Info panel - only show if we have a valid fit
+  if (hasFit) {
+    const sign = intercept >= 0 ? '+' : '-';
+    ctx.fillStyle = '#333';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`, 10, state.canvasHeight - 30);
+    ctx.fillText(`R² = ${r2.toFixed(4)}`, 10, state.canvasHeight - 14);
+  }
+}
+
+// ── Projection Snapper ──────────────────────────────────────────
+
+/** Draw orthogonal projection of vectors */
+export function drawProjectionSnapper(ctx: CanvasRenderingContext2D, state: RenderState): void {
+  if (!state.visualizerStates?.projectionSnapper) return;
+  if (state.vectors.length < 2) return;
+
+  const v1 = state.vectors[0];
+  const v2 = state.vectors[1];
+
+  const origin = { x: 0, y: 0 };
+  const originC = worldToCanvas(origin, state.viewport);
+
+  // Compute projection of v1 onto v2
+  const v2MagSq = v2.x * v2.x + v2.y * v2.y;
+  if (v2MagSq < 1e-10) return;
+
+  const dotProduct = v1.x * v2.x + v1.y * v2.y;
+  const scalar = dotProduct / v2MagSq;
+
+  const projection = {
+    x: scalar * v2.x,
+    y: scalar * v2.y,
+  };
+
+  const residual = {
+    x: v1.x - projection.x,
+    y: v1.y - projection.y,
+  };
+
+  // Draw "onto" vector line (dashed line showing the line we're projecting onto)
+  const v2Canvas = worldToCanvas(v2, state.viewport);
+  const v2NegCanvas = worldToCanvas({ x: -v2.x, y: -v2.y }, state.viewport);
+
+  ctx.beginPath();
+  ctx.moveTo(v2NegCanvas.x, v2NegCanvas.y);
+  ctx.lineTo(v2Canvas.x, v2Canvas.y);
+  ctx.strokeStyle = 'rgba(231, 76, 60, 0.4)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw projection vector
+  const projCanvas = worldToCanvas(projection, state.viewport);
+  drawArrow(ctx, originC.x, originC.y, projCanvas.x, projCanvas.y, '#e74c3c', 'proj');
+
+  // Draw residual vector (from projection to original)
+  const v1Canvas = worldToCanvas(v1, state.viewport);
+  ctx.beginPath();
+  ctx.moveTo(projCanvas.x, projCanvas.y);
+  ctx.lineTo(v1Canvas.x, v1Canvas.y);
+  ctx.strokeStyle = '#2ecc71';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([3, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Arrowhead for residual
+  const residualAngle = Math.atan2(v1Canvas.y - projCanvas.y, v1Canvas.x - projCanvas.x);
+  drawArrowhead(ctx, v1Canvas.x, v1Canvas.y, residualAngle, '#2ecc71');
+
+  // Draw original vector
+  drawArrow(ctx, originC.x, originC.y, v1Canvas.x, v1Canvas.y, '#3498db', 'v');
+
+  // Right angle marker at projection
+  const v2Angle = Math.atan2(v2.y, v2.x);
+  const perpAngle = v2Angle + Math.PI / 2;
+  const rightAngleSize = 15;
+
+  const rightAngleStart = {
+    x: projCanvas.x - rightAngleSize * Math.cos(v2Angle),
+    y: projCanvas.y - rightAngleSize * Math.sin(v2Angle),
+  };
+  const rightAngleEnd = {
+    x: projCanvas.x + rightAngleSize * Math.cos(perpAngle),
+    y: projCanvas.y + rightAngleSize * Math.sin(perpAngle),
+  };
+
+  ctx.beginPath();
+  ctx.moveTo(projCanvas.x, projCanvas.y);
+  ctx.lineTo(rightAngleStart.x, rightAngleStart.y);
+  ctx.lineTo(rightAngleEnd.x, rightAngleEnd.y);
+  ctx.strokeStyle = '#2ecc71';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Info panel - only show if we drew the right angle marker
+  ctx.fillStyle = '#333';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Scalar: ${scalar.toFixed(3)}`, 10, state.canvasHeight - 30);
+  ctx.fillText(`‖residual‖: ${magnitude(residual).toFixed(3)}`, 10, state.canvasHeight - 14);
+}
+
+// ── Helper ──────────────────────────────────────────────────────
+
+function drawArrowhead(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, color: string): void {
+  const headLen = 10;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(
+    x - headLen * Math.cos(angle - Math.PI / 6),
+    y - headLen * Math.sin(angle - Math.PI / 6)
+  );
+  ctx.lineTo(
+    x - headLen * Math.cos(angle + Math.PI / 6),
+    y - headLen * Math.sin(angle + Math.PI / 6)
+  );
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
 }

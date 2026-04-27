@@ -7,10 +7,49 @@ interface ZoomControlsProps {
   onZoomOut: () => void;
   onReset: () => void;
   is3D?: boolean;
+  compact?: boolean;
 }
 
-export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset, is3D }: ZoomControlsProps) {
+export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset, is3D, compact }: ZoomControlsProps) {
   const { theme } = useTheme();
+
+  if (compact) {
+    // Compact mode for sidebar - just zoom buttons
+    return (
+      <div className="flex items-center justify-center gap-2">
+        <button
+          onClick={onZoomOut}
+          className="flex items-center justify-center w-7 h-7 rounded transition-colors"
+          aria-label="Zoom out"
+          style={{ backgroundColor: theme.controlBg, color: theme.textPrimary }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+        >
+          <Minus size={14} />
+        </button>
+
+        {!is3D && (
+          <span
+            className="text-xs font-mono min-w-12 text-center"
+            style={{ color: theme.textPrimary }}
+          >
+            {scale.toFixed(1)}x
+          </span>
+        )}
+
+        <button
+          onClick={onZoomIn}
+          className="flex items-center justify-center w-7 h-7 rounded transition-colors"
+          aria-label="Zoom in"
+          style={{ backgroundColor: theme.controlBg, color: theme.textPrimary }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+        >
+          <Plus size={14} />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-lg p-3" style={{ backgroundColor: theme.cardBg }}>
