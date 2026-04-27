@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from 'react';
-import type { Vector2D, Matrix2x2, Viewport, ComputedResult } from '../types/index';
+import type { Vector2D, Matrix2x2, Viewport, ComputedResult, EigenPair, ComplexEigenPair } from '../types/index';
 import type { RenderState, CanvasTheme } from '../lib/renderer/types';
+import type { SVDResult2x2 } from '../lib/math/svd';
 import { worldToCanvas, canvasToWorld, zoomToward } from '../lib/math/viewport';
 import {
   drawGrid,
@@ -31,6 +32,9 @@ interface CanvasRendererProps {
   onHoverChange: (vectorId: string | null) => void;
   canvasTheme?: CanvasTheme;
   visualizerStates?: Record<string, boolean>;
+  eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
+  gramSchmidtBasis?: Array<{ x: number; y: number }>;
+  svdResult?: SVDResult2x2 | null;
 }
 
 // ── Hit-testing helper ───────────────────────────────────────────
@@ -66,6 +70,9 @@ export default function CanvasRenderer({
   onHoverChange,
   canvasTheme,
   visualizerStates = {},
+  eigenResult,
+  gramSchmidtBasis,
+  svdResult,
 }: CanvasRendererProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -78,6 +85,9 @@ export default function CanvasRenderer({
   const computedResultsRef = useRef<ComputedResult[]>(computedResults);
   const canvasThemeRef = useRef<CanvasTheme | undefined>(canvasTheme);
   const visualizerStatesRef = useRef<Record<string, boolean>>(visualizerStates);
+  const eigenResultRef = useRef(eigenResult);
+  const gramSchmidtBasisRef = useRef(gramSchmidtBasis);
+  const svdResultRef = useRef(svdResult);
 
   // Interaction state refs
   const draggingVectorIdRef = useRef<string | null>(null);
@@ -121,6 +131,16 @@ export default function CanvasRenderer({
   useEffect(() => {
     visualizerStatesRef.current = visualizerStates;
   }, [visualizerStates]);
+
+  useEffect(() => {
+    eigenResultRef.current = eigenResult;
+  }, [eigenResult]);
+  useEffect(() => {
+    gramSchmidtBasisRef.current = gramSchmidtBasis;
+  }, [gramSchmidtBasis]);
+  useEffect(() => {
+    svdResultRef.current = svdResult;
+  }, [svdResult]);
 
   // ── ResizeObserver: set canvas size on container resize ────────
 
@@ -200,6 +220,9 @@ export default function CanvasRenderer({
       canvasHeight: cssHeight,
       canvasTheme: canvasThemeRef.current,
       visualizerStates: visualizerStatesRef.current,
+      eigenResult: eigenResultRef.current,
+      gramSchmidtBasis: gramSchmidtBasisRef.current,
+      svdResult: svdResultRef.current,
     };
 
     // Pass the current hovered vector id if we tracked it

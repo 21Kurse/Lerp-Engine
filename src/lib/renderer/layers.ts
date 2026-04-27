@@ -335,7 +335,8 @@ export function drawEigenvectors(
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
 
-  const eigen = eigenDecomposition(matrix);
+  // Use pre-computed eigenResult if available
+  const eigen = state.eigenResult ?? eigenDecomposition(matrix);
   if (eigen.real.length === 0) return;
 
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
@@ -549,7 +550,8 @@ export function drawGramSchmidt(ctx: CanvasRenderingContext2D, state: RenderStat
   if (!state.visualizerStates?.gramSchmidt) return;
   if (state.vectors.length < 2) return;
 
-  const basis = orthonormalize([
+  // Use pre-computed basis if available
+  const basis = state.gramSchmidtBasis ?? orthonormalize([
     { x: state.vectors[0].x, y: state.vectors[0].y },
     { x: state.vectors[1].x, y: state.vectors[1].y }
   ]);
@@ -569,7 +571,8 @@ export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void
   const matrix = state.matrices.find(m => m.id === state.activeMatrixId);
   if (!matrix) return;
 
-  const svd = svd2x2(matrix);
+  // Use pre-computed SVD if available
+  const svd = state.svdResult ?? svd2x2(matrix);
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
 
   const u1 = { x: svd.U.a, y: svd.U.c };

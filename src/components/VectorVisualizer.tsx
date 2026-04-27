@@ -5,6 +5,9 @@ import { Menu } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTheme } from '../lib/ThemeContext';
 import type { CanvasTheme } from '../lib/renderer/types';
+import { eigenDecomposition } from '../lib/math/matrix2x2';
+import { orthonormalize } from '../lib/math/gram-schmidt';
+import { svd2x2 } from '../lib/math/svd';
 import type { ThreeRendererHandle } from './ThreeRenderer';
 import { Sidebar } from './Sidebar/Sidebar';
 import { ExportBar } from './ExportBar';
@@ -134,6 +137,24 @@ export default function VectorVisualizer() {
     tooltipBg: theme.tooltipBg,
     tooltipText: theme.tooltipText,
   }), [theme]);
+
+  // Memoized mathematical computations - computed once per dependency change, not per frame
+  const activeMatrix = useMemo(() => {
+    if (!activeMatrixId) return null;
+    return matrices.find(m => m.id === activeMatrixId) ?? null;
+  }, [matrices, activeMatrixId]);
+  const eigenResult = useMemo(() => {
+    if (!activeMatrix) return null;
+    return eigenDecomposition(activeMatrix);
+  }, [activeMatrix]);
+  const gramSchmidtBasis = useMemo(() => {
+    if (vectors.length < 2) return [];
+    return orthonormalize(vectors.map(v => ({ x: v.x, y: v.y })));
+  }, [vectors]);
+  const svdResult = useMemo(() => {
+    if (!activeMatrix) return null;
+    return svd2x2(activeMatrix);
+  }, [activeMatrix]);
 
   // Ref to ThreeRenderer for 3D camera zoom controls
   const threeRendererRef = useRef<ThreeRendererHandle | null>(null);
@@ -504,6 +525,9 @@ onAddOperation3D={handleAddOperation3D}
             onHoverChange={onHoverChange}
             canvasTheme={canvasTheme}
             visualizerStates={visualizerStates}
+            eigenResult={eigenResult}
+            gramSchmidtBasis={gramSchmidtBasis}
+            svdResult={svdResult}
           />
         ) : (
           <ThreeRenderer

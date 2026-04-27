@@ -1,4 +1,5 @@
-import type { Vector2D, Matrix2x2, Viewport, ComputedResult, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
+import type { Vector2D, Matrix2x2, Viewport, ComputedResult, Vector3D, Matrix3x3, ComputedResult3D, EigenPair, ComplexEigenPair } from '../../types/index';
+import type { SVDResult2x2 } from '../math/svd';
 
 /** Canvas-relevant theme colors passed into the render loop. */
 export interface CanvasTheme {
@@ -25,6 +26,12 @@ export interface RenderState {
   canvasTheme?: CanvasTheme;
   /** Active visualizer toggles */
   visualizerStates?: Record<string, boolean>;
+  /** Pre-computed eigen-decomposition result */
+  eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
+  /** Pre-computed Gram-Schmidt orthonormal basis */
+  gramSchmidtBasis?: Array<{ x: number; y: number }>;
+  /** Pre-computed SVD result */
+  svdResult?: SVDResult2x2 | null;
 }
 
 export type DrawLayer = (ctx: CanvasRenderingContext2D, state: RenderState) => void;
