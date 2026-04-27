@@ -100,51 +100,39 @@ export function drawGrid(
   const minY = Math.min(tl.y, br.y);
   const maxY = Math.max(tl.y, br.y);
 
-  // Minor grid every 0.5 world units, skip integers
+  // Minor grid: batch all lines into single path
   ctx.strokeStyle = state.canvasTheme?.gridMinor ?? '#212121';
   ctx.lineWidth = 0.5;
-
+  ctx.beginPath();
   for (let g = Math.floor(minX / 0.5) * 0.5; g <= maxX + 0.5; g += 0.5) {
-    const rounded = Math.round(g);
-    if (Math.abs(g - rounded) < 1e-9) continue; // skip integer positions
-
-    const canvasPos = worldToCanvas({ x: g, y: 0 }, state.viewport);
-    ctx.beginPath();
-    ctx.moveTo(canvasPos.x, 0);
-    ctx.lineTo(canvasPos.x, state.canvasHeight);
-    ctx.stroke();
+    if (Math.abs(g - Math.round(g)) < 1e-9) continue;
+    const canvasX = worldToCanvas({ x: g, y: 0 }, state.viewport).x;
+    ctx.moveTo(canvasX, 0);
+    ctx.lineTo(canvasX, state.canvasHeight);
   }
-
   for (let g = Math.floor(minY / 0.5) * 0.5; g <= maxY + 0.5; g += 0.5) {
-    const rounded = Math.round(g);
-    if (Math.abs(g - rounded) < 1e-9) continue; // skip integer positions
-
-    const canvasPos = worldToCanvas({ x: 0, y: g }, state.viewport);
-    ctx.beginPath();
-    ctx.moveTo(0, canvasPos.y);
-    ctx.lineTo(state.canvasWidth, canvasPos.y);
-    ctx.stroke();
+    if (Math.abs(g - Math.round(g)) < 1e-9) continue;
+    const canvasY = worldToCanvas({ x: 0, y: g }, state.viewport).y;
+    ctx.moveTo(0, canvasY);
+    ctx.lineTo(state.canvasWidth, canvasY);
   }
+  ctx.stroke(); // Single stroke call for all minor grid lines
 
-  // Major grid every 1 world unit
+  // Major grid: batch into single path
   ctx.strokeStyle = state.canvasTheme?.gridMajor ?? '#343434';
   ctx.lineWidth = 1;
-
+  ctx.beginPath();
   for (let g = Math.floor(minX); g <= Math.ceil(maxX); g++) {
-    const canvasPos = worldToCanvas({ x: g, y: 0 }, state.viewport);
-    ctx.beginPath();
-    ctx.moveTo(canvasPos.x, 0);
-    ctx.lineTo(canvasPos.x, state.canvasHeight);
-    ctx.stroke();
+    const canvasX = worldToCanvas({ x: g, y: 0 }, state.viewport).x;
+    ctx.moveTo(canvasX, 0);
+    ctx.lineTo(canvasX, state.canvasHeight);
   }
-
   for (let g = Math.floor(minY); g <= Math.ceil(maxY); g++) {
-    const canvasPos = worldToCanvas({ x: 0, y: g }, state.viewport);
-    ctx.beginPath();
-    ctx.moveTo(0, canvasPos.y);
-    ctx.lineTo(state.canvasWidth, canvasPos.y);
-    ctx.stroke();
+    const canvasY = worldToCanvas({ x: 0, y: g }, state.viewport).y;
+    ctx.moveTo(0, canvasY);
+    ctx.lineTo(state.canvasWidth, canvasY);
   }
+  ctx.stroke(); // Single stroke call for all major grid lines
 }
 
 /** X/Y axes with numbered ticks. */
@@ -230,6 +218,7 @@ export function drawTransformedGrid(
   ctx: CanvasRenderingContext2D,
   state: RenderState
 ): void {
+  if (!state.visualizerStates?.transformedGrid) return;
   if (!state.activeMatrixId) return;
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
@@ -294,6 +283,7 @@ export function drawBasisVectors(
   ctx: CanvasRenderingContext2D,
   state: RenderState
 ): void {
+  if (!state.visualizerStates?.basisVectors) return;
   if (!state.activeMatrixId) return;
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
