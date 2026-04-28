@@ -47,6 +47,9 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   const managerRef = useRef<SceneManager | null>(null);
   const rAFRef = useRef<number>(0);
 
+// Debounce ref for ResizeObserver to prevent excessive resize events
+const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Three.js module refs (set on mount via dynamic import)
   const THREERef = useRef<any>(null);
 
@@ -165,12 +168,23 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
     if (!canvas || !container) return;
 
     const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        managerRef.current?.setSize(entry.contentRect.width, entry.contentRect.height);
+      // Debounce resize events to prevent excessive updates
+      if (resizeTimeoutRef.current) {
+        clearTimeout(resizeTimeoutRef.current);
       }
+      resizeTimeoutRef.current = setTimeout(() => {
+        for (const entry of entries) {
+          managerRef.current?.setSize(entry.contentRect.width, entry.contentRect.height);
+        }
+      }, 100); // 100ms debounce
     });
     observer.observe(container);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (resizeTimeoutRef.current) {
+        clearTimeout(resizeTimeoutRef.current);
+      }
+    };
   }, []);
 
   // ── Raycasting for hover detection ────────────────────────────
