@@ -47,6 +47,10 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   const managerRef = useRef<SceneManager | null>(null);
   const rAFRef = useRef<number>(0);
 
+  // Previous state refs for delta comparison
+  const prevVectorsRef = useRef<Vector3D[]>([]);
+  const prevMatricesRef = useRef<Matrix3x3[]>([]);
+
 // Debounce ref for ResizeObserver to prevent excessive resize events
 const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -156,9 +160,23 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const c = canvasRef.current;
-    if (c) c.dispatchEvent(new Event('rebuild-scene'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vectors, matrices, activeMatrixId, computedResults]);
+    if (!c) return;
+
+    // Check if vectors actually changed (shallow comparison)
+    const vectorsChanged = vectors.length !== prevVectorsRef.current.length ||
+      vectors.some((v, i) => v !== prevVectorsRef.current[i]);
+
+    // Check if matrices actually changed
+    const matricesChanged = matrices.length !== prevMatricesRef.current.length ||
+      matrices.some((m, i) => m !== prevMatricesRef.current[i]);
+
+    if (vectorsChanged || matricesChanged || activeMatrixId !== activeMatrixIdRef.current) {
+      // Update previous refs
+      prevVectorsRef.current = vectors;
+      prevMatricesRef.current = matrices;
+      c.dispatchEvent(new Event('rebuild-scene'));
+    }
+  }, [vectors, matrices, activeMatrixId]);
 
   // ── ResizeObserver ────────────────────────────────────────────
 
