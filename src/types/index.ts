@@ -113,6 +113,11 @@ export type RenderMode = '2d' | '3d';
 export const VECTOR_COLORS = ['#ff6b6b', '#4ecdc4', '#ffd93d', '#a78bfa', '#f97316', '#22d3ee'];
 export const MATRIX_COLORS = ['#8b5cf6', '#06b6d4', '#f59e0b', '#10b981'];
 
+// ── Limits ─────────────────────────────────────────────────
+export const MAX_VECTORS = 20;
+export const MAX_MATRICES = 10;
+export const MAX_RESULTS = 50;
+
 // ── Helpers ────────────────────────────────────────────────
 
 /**

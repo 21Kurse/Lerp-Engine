@@ -23,7 +23,7 @@ import type {
   Matrix3x3,
   ComputedResult3D,
 } from '../types/index';
-import { VECTOR_COLORS, MATRIX_COLORS, nextVectorName, nextMatrixName } from '../types/index';
+import { VECTOR_COLORS, MATRIX_COLORS, nextVectorName, nextMatrixName, MAX_VECTORS, MAX_MATRICES, MAX_RESULTS } from '../types/index';
 import { add as vec2dAdd, sub as vec2dSub, scalarMul as vec2dScalarMul, dot as vec2dDot, cross as vec2dCross } from '../lib/math/vector2d';
 import { transformPoint as transformPoint2D } from '../lib/math/matrix2x2';
 import { add as vec3dAdd, sub as vec3dSub, scalarMul as vec3dScalarMul, dot as vec3dDot, cross as vec3dCross, magnitude as vec3dMagnitude } from '../lib/math/vector3d';
@@ -181,6 +181,10 @@ export default function VectorVisualizer() {
   // ── 2D Vector CRUD ────────────────────────────────────────
 
   const addVector = useCallback(() => {
+  if (vectors.length >= MAX_VECTORS) {
+    console.warn('Maximum vector limit reached (20)');
+    return;
+  }
     const idx = vectors.length;
     setVectors(prev => [
       ...prev,
