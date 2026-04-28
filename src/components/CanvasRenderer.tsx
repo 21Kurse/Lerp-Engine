@@ -4,37 +4,37 @@ import type { RenderState, CanvasTheme } from '../lib/renderer/types';
 import type { SVDResult2x2 } from '../lib/math/svd';
 import { worldToCanvas, canvasToWorld, zoomToward } from '../lib/math/viewport';
 import {
-  drawGrid,
-  drawAxes,
-  drawTransformedGrid,
-  drawBasisVectors,
-  drawEigenvectors,
-  drawVectors,
-  drawTooltips,
-  drawDeterminant,
-  drawSpanShading,
-  drawGramSchmidt,
-  drawSVD,
-  drawKernelImage,
-  drawLeastSquares,
-  drawProjectionSnapper,
+drawGrid,
+drawAxes,
+drawTransformedGrid,
+drawBasisVectors,
+drawEigenvectors,
+drawVectors,
+drawTooltips,
+drawDeterminant,
+drawSpanShading,
+drawGramSchmidt,
+drawSVD,
+drawKernelImage,
+drawLeastSquares,
+drawProjectionSnapper,
 } from '../lib/renderer/layers';
 
 // ── Props ────────────────────────────────────────────────────────
 
 interface CanvasRendererProps {
-  vectors: Vector2D[];
-  matrices: Matrix2x2[];
-  activeMatrixId: string | null;
-  viewport: Viewport;
-  computedResults: ComputedResult[];
-  onPointerInteraction: (type: 'drag' | 'pan', data: any) => void;
-  onHoverChange: (vectorId: string | null) => void;
-  canvasTheme?: CanvasTheme;
-  visualizerStates?: Record<string, boolean>;
-  eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
-  gramSchmidtBasis?: Array<{ x: number; y: number }>;
-  svdResult?: SVDResult2x2 | null;
+vectors: Vector2D[];
+matrices: Matrix2x2[];
+activeMatrixId: string | null;
+viewport: Viewport;
+computedResults: ComputedResult[];
+onPointerInteraction: (type: 'drag' | 'pan', data: any) => void;
+onHoverChange: (vectorId: string | null) => void;
+canvasTheme?: CanvasTheme;
+visualizerStates?: Record<string, boolean>;
+eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
+gramSchmidtBasis?: Array<{ x: number; y: number }>;
+svdResult?: SVDResult2x2 | null;
 }
 
 // ── Hit-testing helper ───────────────────────────────────────────
@@ -42,375 +42,387 @@ interface CanvasRendererProps {
 const HIT_RADIUS = 12; // px in canvas space
 
 function findVectorUnderMouse(
-  vectors: Vector2D[],
-  mouseX: number,
-  mouseY: number,
-  viewport: Viewport
+vectors: Vector2D[],
+mouseX: number,
+mouseY: number,
+viewport: Viewport
 ): string | null {
-  for (let i = vectors.length - 1; i >= 0; i--) {
-    const headC = worldToCanvas({ x: vectors[i].x, y: vectors[i].y }, viewport);
-    const dx = mouseX - headC.x;
-    const dy = mouseY - headC.y;
-    if (dx * dx + dy * dy <= HIT_RADIUS * HIT_RADIUS) {
-      return vectors[i].id;
-    }
-  }
-  return null;
+for (let i = vectors.length - 1; i >= 0; i--) {
+const headC = worldToCanvas({ x: vectors[i].x, y: vectors[i].y }, viewport);
+const dx = mouseX - headC.x;
+const dy = mouseY - headC.y;
+if (dx * dx + dy * dy <= HIT_RADIUS * HIT_RADIUS) {
+return vectors[i].id;
+}
+}
+return null;
 }
 
 // ── Component ────────────────────────────────────────────────────
 
 export default function CanvasRenderer({
-  vectors,
-  matrices,
-  activeMatrixId,
-  viewport,
-  computedResults,
-  onPointerInteraction,
-  onHoverChange,
-  canvasTheme,
-  visualizerStates = {},
-  eigenResult,
-  gramSchmidtBasis,
-  svdResult,
+vectors,
+matrices,
+activeMatrixId,
+viewport,
+computedResults,
+onPointerInteraction,
+onHoverChange,
+canvasTheme,
+visualizerStates = {},
+eigenResult,
+gramSchmidtBasis,
+svdResult,
 }: CanvasRendererProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+const canvasRef = useRef<HTMLCanvasElement>(null);
+const containerRef = useRef<HTMLDivElement>(null);
 
-  // Mutable state in refs to avoid stale closures in event handlers & rAF
-  const viewportRef = useRef<Viewport>(viewport);
-  const vectorsRef = useRef<Vector2D[]>(vectors);
-  const matricesRef = useRef<Matrix2x2[]>(matrices);
-  const activeMatrixIdRef = useRef<string | null>(activeMatrixId);
-  const computedResultsRef = useRef<ComputedResult[]>(computedResults);
-  const canvasThemeRef = useRef<CanvasTheme | undefined>(canvasTheme);
-  const visualizerStatesRef = useRef<Record<string, boolean>>(visualizerStates);
-  const eigenResultRef = useRef(eigenResult);
-  const gramSchmidtBasisRef = useRef(gramSchmidtBasis);
-  const svdResultRef = useRef(svdResult);
+// Mutable state in refs to avoid stale closures in event handlers & rAF
+const viewportRef = useRef<Viewport>(viewport);
+const vectorsRef = useRef<Vector2D[]>(vectors);
+const matricesRef = useRef<Matrix2x2[]>(matrices);
+const activeMatrixIdRef = useRef<string | null>(activeMatrixId);
+const computedResultsRef = useRef<ComputedResult[]>(computedResults);
+const canvasThemeRef = useRef<CanvasTheme | undefined>(canvasTheme);
+const visualizerStatesRef = useRef<Record<string, boolean>>(visualizerStates);
+const eigenResultRef = useRef(eigenResult);
+const gramSchmidtBasisRef = useRef(gramSchmidtBasis);
+const svdResultRef = useRef(svdResult);
 
-  // Interaction state refs
-  const draggingVectorIdRef = useRef<string | null>(null);
-  const isPanningRef = useRef<boolean>(false);
-  const panStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const panViewportStartRef = useRef<Viewport>({ originX: 0, originY: 0, scale: 1 });
+// Interaction state refs
+const draggingVectorIdRef = useRef<string | null>(null);
+const isPanningRef = useRef<boolean>(false);
+const panStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+const panViewportStartRef = useRef<Viewport>({ originX: 0, originY: 0, scale: 1 });
 
-  // Render loop refs
-  const rAFRef = useRef<number>(0);
-  const dirtyRef = useRef<boolean>(false);
+// Render loop refs
+const rAFRef = useRef<number>(0);
+const dirtyRef = useRef<boolean>(false);
 
-  // Canvas dimensions (in actual pixels, not CSS px)
-  const canvasWidthRef = useRef<number>(0);
-  const canvasHeightRef = useRef<number>(0);
+// Canvas dimensions (in actual pixels, not CSS px)
+const canvasWidthRef = useRef<number>(0);
+const canvasHeightRef = useRef<number>(0);
 
-  // Sync React props to refs so render loop and handlers always read fresh data
-  useEffect(() => {
-    viewportRef.current = viewport;
-  }, [viewport]);
+// Static vs dynamic layer dirty flags
+const staticDirtyRef = useRef<boolean>(true);
+const dynamicDirtyRef = useRef<boolean>(true);
 
-  useEffect(() => {
-    vectorsRef.current = vectors;
-  }, [vectors]);
+// Sync React props to refs so render loop and handlers always read fresh data
+useEffect(() => {
+viewportRef.current = viewport;
+}, [viewport]);
 
-  useEffect(() => {
-    matricesRef.current = matrices;
-  }, [matrices]);
+useEffect(() => {
+vectorsRef.current = vectors;
+}, [vectors]);
 
-  useEffect(() => {
-    activeMatrixIdRef.current = activeMatrixId;
-  }, [activeMatrixId]);
+useEffect(() => {
+matricesRef.current = matrices;
+}, [matrices]);
 
-  useEffect(() => {
-    computedResultsRef.current = computedResults;
-  }, [computedResults]);
+useEffect(() => {
+activeMatrixIdRef.current = activeMatrixId;
+}, [activeMatrixId]);
 
-  useEffect(() => {
-    canvasThemeRef.current = canvasTheme;
-  }, [canvasTheme]);
+useEffect(() => {
+computedResultsRef.current = computedResults;
+}, [computedResults]);
 
-  useEffect(() => {
-    visualizerStatesRef.current = visualizerStates;
-  }, [visualizerStates]);
+useEffect(() => {
+canvasThemeRef.current = canvasTheme;
+}, [canvasTheme]);
 
-  useEffect(() => {
-    eigenResultRef.current = eigenResult;
-  }, [eigenResult]);
-  useEffect(() => {
-    gramSchmidtBasisRef.current = gramSchmidtBasis;
-  }, [gramSchmidtBasis]);
-  useEffect(() => {
-    svdResultRef.current = svdResult;
-  }, [svdResult]);
+useEffect(() => {
+visualizerStatesRef.current = visualizerStates;
+}, [visualizerStates]);
 
-  // ── ResizeObserver: set canvas size on container resize ────────
+useEffect(() => {
+eigenResultRef.current = eigenResult;
+}, [eigenResult]);
+useEffect(() => {
+gramSchmidtBasisRef.current = gramSchmidtBasis;
+}, [gramSchmidtBasis]);
+useEffect(() => {
+svdResultRef.current = svdResult;
+}, [svdResult]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
+// ── ResizeObserver: set canvas size on container resize ────────
 
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const rect = entry.contentRect;
-        const dpr = window.devicePixelRatio ?? 1;
+useEffect(() => {
+const canvas = canvasRef.current;
+const container = containerRef.current;
+if (!canvas || !container) return;
 
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
-        canvas.style.width = `${rect.width}px`;
-        canvas.style.height = `${rect.height}px`;
+const observer = new ResizeObserver((entries) => {
+for (const entry of entries) {
+const rect = entry.contentRect;
+const dpr = window.devicePixelRatio ?? 1;
 
-        canvasWidthRef.current = canvas.width;
-        canvasHeightRef.current = canvas.height;
+canvas.width = Math.round(rect.width * dpr);
+canvas.height = Math.round(rect.height * dpr);
+canvas.style.width = `${rect.width}px`;
+canvas.style.height = `${rect.height}px`;
 
-        // If this is the first size, initialize viewport to center on canvas
-        if (viewportRef.current.originX === 0 && viewportRef.current.originY === 0) {
-          const newVp: Viewport = {
-            originX: canvas.width / 2,
-            originY: canvas.height / 2,
-            scale: viewportRef.current.scale || 60,
-          };
-          viewportRef.current = newVp;
-        }
+canvasWidthRef.current = canvas.width;
+canvasHeightRef.current = canvas.height;
 
-        markDirty();
-      }
-    });
+// If this is the first size, initialize viewport to center on canvas
+if (viewportRef.current.originX === 0 && viewportRef.current.originY === 0) {
+const newVp: Viewport = {
+originX: canvas.width / 2,
+originY: canvas.height / 2,
+scale: viewportRef.current.scale || 60,
+};
+viewportRef.current = newVp;
+}
 
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
+markDirty(true); // Viewport changed
+}
+});
 
-  // ── Render loop ────────────────────────────────────────────────
+observer.observe(container);
+return () => observer.disconnect();
+}, []);
 
-  function markDirty(): void {
-    if (!dirtyRef.current) {
-      dirtyRef.current = true;
-      rAFRef.current = requestAnimationFrame(renderFrame);
-    }
-  }
+// ── Render loop ────────────────────────────────────────────────
 
-  function renderFrame(): void {
-    console.log('[CanvasRenderer] renderFrame called');
-    dirtyRef.current = false;
+function markDirty(forceStatic = false): void {
+if (!dirtyRef.current) {
+dirtyRef.current = true;
+rAFRef.current = requestAnimationFrame(renderFrame);
+}
+if (forceStatic) {
+staticDirtyRef.current = true;
+}
+dynamicDirtyRef.current = true;
+}
 
-    const canvas = canvasRef.current;
-    if (!canvas) { console.warn('[CanvasRenderer] no canvas ref'); return; }
+function renderFrame(): void {
+console.log('[CanvasRenderer] renderFrame called');
+dirtyRef.current = false;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) { console.warn('[CanvasRenderer] no 2d context'); return; }
+const canvas = canvasRef.current;
+if (!canvas) { console.warn('[CanvasRenderer] no canvas ref'); return; }
 
-    const dpr = window.devicePixelRatio ?? 1;
+const ctx = canvas.getContext('2d');
+if (!ctx) { console.warn('[CanvasRenderer] no 2d context'); return; }
 
-    // Scale by DPR so drawing commands work in CSS-pixel units
-    ctx.save();
-    ctx.scale(dpr, dpr);
+const dpr = window.devicePixelRatio ?? 1;
 
-    const cssWidth = Math.round(canvas.width / dpr);
-    const cssHeight = Math.round(canvas.height / dpr);
+// Scale by DPR so drawing commands work in CSS-pixel units
+ctx.save();
+ctx.scale(dpr, dpr);
 
-    const state: RenderState = {
-      vectors: vectorsRef.current,
-      matrices: matricesRef.current,
-      activeMatrixId: activeMatrixIdRef.current,
-      viewport: viewportRef.current,
-      hoveredVectorId: null, // already rendered by drawTooltips via its own logic
-      draggingVectorId: draggingVectorIdRef.current,
-      computedResults: computedResultsRef.current,
-      canvasWidth: cssWidth,
-      canvasHeight: cssHeight,
-      canvasTheme: canvasThemeRef.current,
-      visualizerStates: visualizerStatesRef.current,
-      eigenResult: eigenResultRef.current,
-      gramSchmidtBasis: gramSchmidtBasisRef.current,
-      svdResult: svdResultRef.current,
-    };
+const cssWidth = Math.round(canvas.width / dpr);
+const cssHeight = Math.round(canvas.height / dpr);
 
-    // Pass the current hovered vector id if we tracked it
-    state.hoveredVectorId = hoveredVectorIdRef.current;
+const state: RenderState = {
+vectors: vectorsRef.current,
+matrices: matricesRef.current,
+activeMatrixId: activeMatrixIdRef.current,
+viewport: viewportRef.current,
+hoveredVectorId: null, // already rendered by drawTooltips via its own logic
+draggingVectorId: draggingVectorIdRef.current,
+computedResults: computedResultsRef.current,
+canvasWidth: cssWidth,
+canvasHeight: cssHeight,
+canvasTheme: canvasThemeRef.current,
+visualizerStates: visualizerStatesRef.current,
+eigenResult: eigenResultRef.current,
+gramSchmidtBasis: gramSchmidtBasisRef.current,
+svdResult: svdResultRef.current,
+};
 
-    // Clear and draw layers in order
-    ctx.clearRect(0, 0, cssWidth, cssHeight);
+// Pass the current hovered vector id if we tracked it
+state.hoveredVectorId = hoveredVectorIdRef.current;
 
-    // Background — use theme color
-    ctx.fillStyle = canvasThemeRef.current?.canvasBg ?? '#1a1a2e';
-    ctx.fillRect(0, 0, cssWidth, cssHeight);
+// Clear and draw layers in order
+ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-    drawGrid(ctx, state);
-    drawAxes(ctx, state);
-    drawTransformedGrid(ctx, state);
-    drawDeterminant(ctx, state);
-    drawSpanShading(ctx, state);
-    drawBasisVectors(ctx, state);
-    drawEigenvectors(ctx, state);
-    drawSVD(ctx, state);
-    drawGramSchmidt(ctx, state);
-    drawKernelImage(ctx, state);
-    drawLeastSquares(ctx, state);
-    drawProjectionSnapper(ctx, state);
-    drawVectors(ctx, state);
-    drawTooltips(ctx, state);
+// Background — use theme color
+ctx.fillStyle = canvasThemeRef.current?.canvasBg ?? '#1a1a2e';
+ctx.fillRect(0, 0, cssWidth, cssHeight);
 
-    ctx.restore();
-  }
+// Only redraw static layers (grid/axes) when needed
+if (staticDirtyRef.current) {
+drawGrid(ctx, state);
+drawAxes(ctx, state);
+staticDirtyRef.current = false;
+}
+drawTransformedGrid(ctx, state);
+drawDeterminant(ctx, state);
+drawSpanShading(ctx, state);
+drawBasisVectors(ctx, state);
+drawEigenvectors(ctx, state);
+drawSVD(ctx, state);
+drawGramSchmidt(ctx, state);
+drawKernelImage(ctx, state);
+drawLeastSquares(ctx, state);
+drawProjectionSnapper(ctx, state);
+drawVectors(ctx, state);
+drawTooltips(ctx, state);
 
-  // Mark dirty whenever props change (synced via refs above)
-  useEffect(() => {
-    markDirty();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vectors, matrices, activeMatrixId, viewport, computedResults, canvasTheme, visualizerStates]);
+ctx.restore();
+}
 
-  // Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)
-  useEffect(() => {
-    return () => {
-      if (rAFRef.current) {
-        cancelAnimationFrame(rAFRef.current);
-        rAFRef.current = 0;
-      }
-      dirtyRef.current = false;
-    };
-  }, []);
+// Mark dirty whenever props change (synced via refs above)
+useEffect(() => {
+markDirty(true); // Viewport changed
+// eslint-disable-next-line react-hooks/exhaustive-deps
+}, [vectors, matrices, activeMatrixId, viewport, computedResults, canvasTheme, visualizerStates]);
 
-  // ── Cursor state for inline styling ────────────────────────────
+// Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)
+useEffect(() => {
+return () => {
+if (rAFRef.current) {
+cancelAnimationFrame(rAFRef.current);
+rAFRef.current = 0;
+}
+dirtyRef.current = false;
+};
+}, []);
 
-  const [cursorStyle, setCursorStyle] = useState<string>('grab');
+// ── Cursor state for inline styling ────────────────────────────
 
-  function updateCursor(): void {
-    if (isPanningRef.current) return setCursorStyle('grabbing');
-    if (hoveredVectorIdRef.current) return setCursorStyle('pointer');
-    setCursorStyle('grab');
-  }
+const [cursorStyle, setCursorStyle] = useState<string>('grab');
 
-  // Ref to track current hovered vector id for rendering & cursor
-  const hoveredVectorIdRef = useRef<string | null>(null);
+function updateCursor(): void {
+if (isPanningRef.current) return setCursorStyle('grabbing');
+if (hoveredVectorIdRef.current) return setCursorStyle('pointer');
+setCursorStyle('grab');
+}
 
-  // ── Pointer event listeners via addEventListener (avoids React synthetic event type mismatch) ────
+// Ref to track current hovered vector id for rendering & cursor
+const hoveredVectorIdRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+// ── Pointer event listeners via addEventListener (avoids React synthetic event type mismatch) ────
 
-    // captured as non-null by the guard above; narrow for nested function scope
-    const _canvas: HTMLCanvasElement = canvas;
+useEffect(() => {
+const canvas = canvasRef.current;
+if (!canvas) return;
 
-    function getCanvasCoords(e: WheelEvent | PointerEvent): { x: number; y: number } {
-      const rect = _canvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      };
-    }
+// captured as non-null by the guard above; narrow for nested function scope
+const _canvas: HTMLCanvasElement = canvas;
 
-    function onPointerDown(e: PointerEvent) {
-      e.preventDefault();
-      const coords = getCanvasCoords(e);
-      const vp = viewportRef.current;
+function getCanvasCoords(e: WheelEvent | PointerEvent): { x: number; y: number } {
+const rect = _canvas.getBoundingClientRect();
+return {
+x: e.clientX - rect.left,
+y: e.clientY - rect.top,
+};
+}
 
-      const hitId = findVectorUnderMouse(vectorsRef.current, coords.x, coords.y, vp);
+function onPointerDown(e: PointerEvent) {
+e.preventDefault();
+const coords = getCanvasCoords(e);
+const vp = viewportRef.current;
 
-      if (hitId) {
-        draggingVectorIdRef.current = hitId;
-        isPanningRef.current = false;
-        onPointerInteraction('drag', { vectorId: hitId });
-      } else {
-        isPanningRef.current = true;
-        draggingVectorIdRef.current = null;
-        panStartRef.current = coords;
-        panViewportStartRef.current = { ...vp };
-        onPointerInteraction('pan', {});
-      }
+const hitId = findVectorUnderMouse(vectorsRef.current, coords.x, coords.y, vp);
 
-      updateCursor();
-      markDirty();
-    }
+if (hitId) {
+draggingVectorIdRef.current = hitId;
+isPanningRef.current = false;
+onPointerInteraction('drag', { vectorId: hitId });
+} else {
+isPanningRef.current = true;
+draggingVectorIdRef.current = null;
+panStartRef.current = coords;
+panViewportStartRef.current = { ...vp };
+onPointerInteraction('pan', {});
+}
 
-    function onPointerMove(e: PointerEvent) {
-      e.preventDefault();
-      const coords = getCanvasCoords(e);
-      const vp = viewportRef.current;
+updateCursor();
+markDirty(true); // Viewport changed
+}
 
-      // Dragging a vector
-      if (draggingVectorIdRef.current) {
-        const world = canvasToWorld(coords, vp);
-        onPointerInteraction('drag', {
-          vectorId: draggingVectorIdRef.current,
-          x: world.x,
-          y: world.y,
-        });
-        markDirty();
-      }
+function onPointerMove(e: PointerEvent) {
+e.preventDefault();
+const coords = getCanvasCoords(e);
+const vp = viewportRef.current;
 
-      // Panning
-      if (isPanningRef.current) {
-        const dx = coords.x - panStartRef.current.x;
-        const dy = coords.y - panStartRef.current.y;
+// Dragging a vector
+if (draggingVectorIdRef.current) {
+const world = canvasToWorld(coords, vp);
+onPointerInteraction('drag', {
+vectorId: draggingVectorIdRef.current,
+x: world.x,
+y: world.y,
+});
+markDirty(true); // Viewport changed
+}
 
-        viewportRef.current = {
-          originX: panViewportStartRef.current.originX + dx,
-          originY: panViewportStartRef.current.originY + dy,
-          scale: panViewportStartRef.current.scale,
-        };
-        onPointerInteraction('pan', { viewport: viewportRef.current });
-        markDirty();
-      }
+// Panning
+if (isPanningRef.current) {
+const dx = coords.x - panStartRef.current.x;
+const dy = coords.y - panStartRef.current.y;
 
-      // Hover detection (always check)
-      const hitId = findVectorUnderMouse(vectorsRef.current, coords.x, coords.y, vp);
-      if (hitId !== hoveredVectorIdRef.current) {
-        hoveredVectorIdRef.current = hitId;
-        onHoverChange(hitId);
-        updateCursor();
-        markDirty();
-      }
-    }
+viewportRef.current = {
+originX: panViewportStartRef.current.originX + dx,
+originY: panViewportStartRef.current.originY + dy,
+scale: panViewportStartRef.current.scale,
+};
+onPointerInteraction('pan', { viewport: viewportRef.current });
+markDirty(true); // Viewport changed - need static redraw
+}
 
-    function onPointerUp(e: PointerEvent) {
-      e.preventDefault();
-      const wasDragging = draggingVectorIdRef.current !== null;
-      const wasPanning = isPanningRef.current;
+// Hover detection (always check)
+const hitId = findVectorUnderMouse(vectorsRef.current, coords.x, coords.y, vp);
+if (hitId !== hoveredVectorIdRef.current) {
+hoveredVectorIdRef.current = hitId;
+onHoverChange(hitId);
+updateCursor();
+markDirty(); // Only dynamic - hover doesn't affect grid/axes
+}
+}
 
-      draggingVectorIdRef.current = null;
-      isPanningRef.current = false;
+function onPointerUp(e: PointerEvent) {
+e.preventDefault();
+const wasDragging = draggingVectorIdRef.current !== null;
+const wasPanning = isPanningRef.current;
 
-      if (wasDragging || wasPanning) {
-        updateCursor();
-      }
-    }
+draggingVectorIdRef.current = null;
+isPanningRef.current = false;
 
-    function onWheel(e: WheelEvent) {
-      e.preventDefault();
-      const coords = getCanvasCoords(e);
+if (wasDragging || wasPanning) {
+updateCursor();
+}
+}
 
-      // Zoom factor: exponential for smooth zooming (5x per 100 units (reduced sensitivity) of deltaY)
-      const factor = Math.exp(-e.deltaY * 0.002);
-      const vp = viewportRef.current;
-      const newVp = zoomToward(vp, factor, coords.x, coords.y);
+function onWheel(e: WheelEvent) {
+e.preventDefault();
+const coords = getCanvasCoords(e);
 
-      viewportRef.current = newVp;
-      onPointerInteraction('pan', { type: 'zoom', viewport: newVp });
-      markDirty();
-    }
+// Zoom factor: exponential for smooth zooming (5x per 100 units (reduced sensitivity) of deltaY)
+const factor = Math.exp(-e.deltaY * 0.002);
+const vp = viewportRef.current;
+const newVp = zoomToward(vp, factor, coords.x, coords.y);
 
-    _canvas.addEventListener('pointerdown', onPointerDown);
-    _canvas.addEventListener('pointermove', onPointerMove);
-    _canvas.addEventListener('pointerup', onPointerUp);
-    _canvas.addEventListener('wheel', onWheel, { passive: false });
+viewportRef.current = newVp;
+onPointerInteraction('pan', { type: 'zoom', viewport: newVp });
+markDirty(true); // Zoom changed - need static redraw
+}
 
-    return () => {
-      _canvas.removeEventListener('pointerdown', onPointerDown);
-      _canvas.removeEventListener('pointermove', onPointerMove);
-      _canvas.removeEventListener('pointerup', onPointerUp);
-      _canvas.removeEventListener('wheel', onWheel);
-    };
-  }, [onPointerInteraction, onHoverChange]);
+_canvas.addEventListener('pointerdown', onPointerDown);
+_canvas.addEventListener('pointermove', onPointerMove);
+_canvas.addEventListener('pointerup', onPointerUp);
+_canvas.addEventListener('wheel', onWheel, { passive: false });
 
-  // ── Render ─────────────────────────────────────────────────────
+return () => {
+_canvas.removeEventListener('pointerdown', onPointerDown);
+_canvas.removeEventListener('pointermove', onPointerMove);
+_canvas.removeEventListener('pointerup', onPointerUp);
+_canvas.removeEventListener('wheel', onWheel);
+};
+}, [onPointerInteraction, onHoverChange]);
 
-  return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
-      <canvas
-        ref={canvasRef}
-        style={{ cursor: cursorStyle, display: 'block' }}
-      />
-    </div>
-  );
+// ── Render ─────────────────────────────────────────────────────
+
+return (
+<div ref={containerRef} style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+<canvas
+ref={canvasRef}
+style={{ cursor: cursorStyle, display: 'block' }}
+/>
+</div>
+);
 }
