@@ -44,7 +44,6 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
     const parsed = parseFloat(value);
     if (isNaN(parsed)) {
       setXInvalid(true);
-      // Clear the previous debounce since we can't call onUpdate with NaN
       if (xTimer.current !== null) clearTimeout(xTimer.current);
       xTimer.current = null;
       return;
@@ -154,8 +153,10 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
               <input
                 type="text"
                 value={display}
-                onFocus={() => axis === 'x' ? setIsEditingX(true) : setIsEditingY(true)} onChange={(e) => handleChange(e.target.value)} onBlur={() => { axis === 'x' ? setIsEditingX(false) : setIsEditingY(false); if (axis === 'x') setXInvalid(false); else setYInvalid(false); }}
+                onFocus={() => axis === 'x' ? setIsEditingX(true) : setIsEditingY(true)}
+                onChange={(e) => handleChange(e.target.value)}
                 onBlur={() => {
+                  axis === 'x' ? setIsEditingX(false) : setIsEditingY(false);
                   if (axis === 'x') setXInvalid(false);
                   else setYInvalid(false);
                 }}
@@ -168,7 +169,6 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
                   borderColor: invalid ? '#ef4444' : 'transparent',
                   borderWidth: invalid ? '1px' : 0,
                   borderStyle: 'solid',
-                  // focus ring handled by tailwind focus:ring-1 with accent
                 }}
               />
             </div>
@@ -183,6 +183,8 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
           <input
             type="text"
             value={magDisplay}
+            onFocus={() => setIsEditingMag(true)}
+            onBlur={() => setIsEditingMag(false)}
             onChange={(e) => handleMagChange(e.target.value)}
             className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
             style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
@@ -193,6 +195,8 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
           <input
             type="text"
             value={angleDisplay}
+            onFocus={() => setIsEditingAngle(true)}
+            onBlur={() => setIsEditingAngle(false)}
             onChange={(e) => handleAngleChange(e.target.value)}
             className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
             style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
