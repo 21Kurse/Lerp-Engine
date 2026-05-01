@@ -156,20 +156,9 @@ useEffect(() => {
 svdResultRef.current = svdResult;
 }, [svdResult]);
 
-// ── Initialize GridRenderer ────────────────────────────────────
-
+// ── Cleanup GridRenderer on unmount ────────────────────────────
 useEffect(() => {
-  const gridCanvas = gridCanvasRef.current;
-  if (!gridCanvas || gridCanvas.width === 0) return;
-
-  // Initialize GridRenderer with the dedicated grid canvas
-  gridRendererRef.current = new GridRenderer({ canvas: gridCanvas });
-  gridRendererRef.current.initialize();
-// Initial render
-gridRendererRef.current.render(viewportRef.current);
-
   return () => {
-    // Cleanup on unmount
     gridRendererRef.current?.destroy();
     gridRendererRef.current = null;
   };
@@ -200,14 +189,20 @@ canvas.style.height = cssHeight;
 if (gridCanvasRef.current) {
   gridCanvasRef.current.width = width;
   gridCanvasRef.current.height = height;
-      // Re-render grid after resize
-      if (gridRendererRef.current) {
-        gridRendererRef.current.initialize();
-// Initial render
-gridRendererRef.current.render(viewportRef.current);
-      }
   gridCanvasRef.current.style.width = cssWidth;
   gridCanvasRef.current.style.height = cssHeight;
+
+  // Create GridRenderer on first resize when canvas has dimensions
+  if (!gridRendererRef.current && width > 0 && height > 0) {
+    gridRendererRef.current = new GridRenderer({ canvas: gridCanvasRef.current });
+    gridRendererRef.current.initialize();
+  }
+
+  // Re-initialize and render grid after resize
+  if (gridRendererRef.current) {
+    gridRendererRef.current.initialize();
+    gridRendererRef.current.render(viewportRef.current);
+  }
 }
 
 canvasWidthRef.current = width;

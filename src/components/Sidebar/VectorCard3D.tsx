@@ -64,7 +64,7 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
       v[axis] = parsed;
       onUpdate(vector.id, v.x, v.y, v.z);
       timerRef.current = null;
-    }, 150);
+    }, 300);
   };
 
   const handlePolarChange = (type: 'mag' | 'azi' | 'ele', value: string) => {

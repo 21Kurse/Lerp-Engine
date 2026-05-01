@@ -88,20 +88,20 @@ export class GridRenderer {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 
-    // Position attribute
+    // Position attribute (2 floats, stride = 4 floats * 4 bytes = 16, offset = 0)
     const positionLoc = gl.getAttribLocation(this.program, 'a_position');
     gl.enableVertexAttribArray(positionLoc);
-    gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 16, 0);
 
-    // TexCoord attribute
+    // TexCoord attribute (2 floats, stride = 16, offset = 8 bytes after position)
     const texCoordLoc = gl.getAttribLocation(this.program, 'a_texCoord');
     gl.enableVertexAttribArray(texCoordLoc);
-    gl.vertexAttribPointer(texCoordLoc, 2, gl.FLOAT, false, 20, 16);
+    gl.vertexAttribPointer(texCoordLoc, 2, gl.FLOAT, false, 16, 8);
 
     // Cache uniform locations
     this.uniforms = {
       resolution: gl.getUniformLocation(this.program, 'u_resolution')!,
-      
+      offset: gl.getUniformLocation(this.program, 'u_offset')!,
       scale: gl.getUniformLocation(this.program, 'u_scale')!,
       lineWidth: gl.getUniformLocation(this.program, 'u_lineWidth')!,
       lineColor: gl.getUniformLocation(this.program, 'u_lineColor')!,
@@ -125,6 +125,9 @@ export class GridRenderer {
       return;
     }
 
+    // Ensure WebGL viewport matches the current canvas size
+    gl.viewport(0, 0, this.config.canvas.width, this.config.canvas.height);
+
     // Clear canvas with configured background color
     const clearColor = hexToVec4(this.config.bgColor);
     gl.clearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
@@ -133,11 +136,14 @@ export class GridRenderer {
     // Use program
     gl.useProgram(this.program);
 
+    // DPR factor: canvas dimensions are in physical pixels, viewport offset is in CSS pixels
+    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio ?? 1) : 1;
+
     // Set uniforms
     gl.uniform2f(uniforms.resolution, this.config.canvas.width, this.config.canvas.height);
-  gl.uniform2f(uniforms.offset, viewport.originX, viewport.originY);
+    gl.uniform2f(uniforms.offset, viewport.originX * dpr, viewport.originY * dpr);
     
-    gl.uniform1f(uniforms.scale, viewport.scale);
+    gl.uniform1f(uniforms.scale, viewport.scale * dpr);
     gl.uniform1f(uniforms.lineWidth, this.config.lineWidth);
 
     const lineColor = hexToVec4(this.config.lineColor);

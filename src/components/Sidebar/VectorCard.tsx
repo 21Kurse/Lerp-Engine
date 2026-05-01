@@ -18,6 +18,10 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
   const [yDisplay, setYDisplay] = useState(vector.y.toFixed(2));
   const [xInvalid, setXInvalid] = useState(false);
   const [yInvalid, setYInvalid] = useState(false);
+  const [isEditingX, setIsEditingX] = useState(false);
+  const [isEditingY, setIsEditingY] = useState(false);
+  const [isEditingMag, setIsEditingMag] = useState(false);
+  const [isEditingAngle, setIsEditingAngle] = useState(false);
 
   const mag = magnitude({ x: vector.x, y: vector.y });
   const angle = angleDeg({ x: vector.x, y: vector.y });
@@ -25,11 +29,11 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
   const [magDisplay, setMagDisplay] = useState(mag.toFixed(2));
   const [angleDisplay, setAngleDisplay] = useState(angle.toFixed(1));
 
-  // Keep display in sync when the vector value changes externally
-  useEffect(() => { setXDisplay(vector.x.toFixed(2)); }, [vector.x]);
-  useEffect(() => { setYDisplay(vector.y.toFixed(2)); }, [vector.y]);
-  useEffect(() => { setMagDisplay(mag.toFixed(2)); }, [mag]);
-  useEffect(() => { setAngleDisplay(angle.toFixed(1)); }, [angle]);
+  // Keep display in sync when the vector value changes externally (not while editing)
+  useEffect(() => { if (!isEditingX) setXDisplay(vector.x.toFixed(2)); }, [vector.x, isEditingX]);
+  useEffect(() => { if (!isEditingY) setYDisplay(vector.y.toFixed(2)); }, [vector.y, isEditingY]);
+  useEffect(() => { if (!isEditingMag) setMagDisplay(mag.toFixed(2)); }, [mag, isEditingMag]);
+  useEffect(() => { if (!isEditingAngle) setAngleDisplay(angle.toFixed(1)); }, [angle, isEditingAngle]);
 
   // Debounce timers per input
   const xTimer = useRef<number | null>(null);
@@ -51,7 +55,7 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
     xTimer.current = window.setTimeout(() => {
       onUpdate(vector.id, parsed, vector.y);
       xTimer.current = null;
-    }, 150);
+    }, 300);
   };
 
   const handleYChange = (value: string) => {
@@ -69,7 +73,7 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
     yTimer.current = window.setTimeout(() => {
       onUpdate(vector.id, vector.x, parsed);
       yTimer.current = null;
-    }, 150);
+    }, 300);
   };
 
   const handleMagChange = (value: string) => {
@@ -150,7 +154,7 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
               <input
                 type="text"
                 value={display}
-                onChange={(e) => handleChange(e.target.value)}
+                onFocus={() => axis === 'x' ? setIsEditingX(true) : setIsEditingY(true)} onChange={(e) => handleChange(e.target.value)} onBlur={() => { axis === 'x' ? setIsEditingX(false) : setIsEditingY(false); if (axis === 'x') setXInvalid(false); else setYInvalid(false); }}
                 onBlur={() => {
                   if (axis === 'x') setXInvalid(false);
                   else setYInvalid(false);
