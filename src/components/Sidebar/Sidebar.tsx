@@ -37,6 +37,7 @@ interface SidebarProps {
   onScalarMultiply: (v1Id: string, scalar: number) => void;
   onClearResult: (id: string) => void;
   onMatrixTransform: (matrixId: string, vectorId: string) => void;
+  onPromoteToVector?: (result: ComputedResult) => void;
 
   // 3D props
   vectors3D: Vector3D[];
@@ -57,6 +58,7 @@ interface SidebarProps {
   onScalarMultiply3D: (v1Id: string, scalar: number) => void;
   onClearResult3D: (id: string) => void;
   onMatrixTransform3D: (matrixId: string, vectorId: string) => void;
+  onPromoteToVector3D?: (result: ComputedResult3D) => void;
   // Visibility toggles
   visualizerStates: Record<string, boolean>;
   onToggleVisualizer: (id: string) => void;
@@ -215,11 +217,11 @@ function SidebarContent(props: SidebarProps) {
     vectors, matrices, activeMatrixId, hoveredVectorId, computedResults, numericResults, viewport,
     onAddVector, onDeleteVector, onUpdateVector, onUpdateVectorColor,
     onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
-    onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform,
+    onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform, onPromoteToVector,
     vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
     onAddVector3D, onDeleteVector3D, onUpdateVector3D, onUpdateVectorColor3D,
     onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
-    onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D,
+    onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D, onPromoteToVector3D,
     visualizerStates, onToggleVisualizer,
     visualizerArgs, setVisualizerArgs,
   } = props;
@@ -339,6 +341,7 @@ function SidebarContent(props: SidebarProps) {
       onScalarMultiply={is3D ? onScalarMultiply3D : onScalarMultiply}
       onClearResult={is3D ? onClearResult3D : onClearResult}
       onMatrixTransform={is3D ? onMatrixTransform3D : onMatrixTransform}
+      onPromoteToVector={is3D ? onPromoteToVector3D as any : onPromoteToVector}
       is3D={is3D}
     />
 
@@ -405,8 +408,8 @@ function SidebarContent(props: SidebarProps) {
         {advancedItems.map(({ id, label }) => {
           const isActive = !!visualizerStates[id];
           return (
+            <div key={id}>
             <div
-              key={id}
               role="checkbox"
               aria-checked={isActive}
               tabIndex={0}
@@ -497,6 +500,8 @@ export function Sidebar({
   onScalarMultiply3D,
   onClearResult3D,
   onMatrixTransform3D,
+  onPromoteToVector,
+  onPromoteToVector3D,
   // Visibility
   visualizerStates,
   onToggleVisualizer,
@@ -520,11 +525,11 @@ export function Sidebar({
     vectors, matrices, activeMatrixId, hoveredVectorId, computedResults, numericResults, viewport,
     onAddVector, onDeleteVector, onUpdateVector, onUpdateVectorColor,
     onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
-    onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform,
+    onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform, onPromoteToVector,
     vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
     onAddVector3D, onDeleteVector3D, onUpdateVector3D, onUpdateVectorColor3D,
     onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
-    onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D,
+    onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D, onPromoteToVector3D,
     visualizerStates, onToggleVisualizer, visualizerArgs, setVisualizerArgs,
   };
 

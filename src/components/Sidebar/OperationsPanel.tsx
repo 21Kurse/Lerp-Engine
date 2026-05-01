@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, ArrowUpRight } from 'lucide-react';
 import type { Vector2D, Matrix2x2, ComputedResult, NumericResult, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 import { useTheme } from '../../lib/ThemeContext';
 
@@ -12,6 +12,7 @@ interface OperationsPanelProps {
   onScalarMultiply: (v1Id: string, scalar: number) => void;
   onClearResult: (id: string) => void;
   onMatrixTransform: (matrixId: string, vectorId: string) => void;
+  onPromoteToVector?: (result: ComputedResult | ComputedResult3D) => void;
   is3D?: boolean;
 }
 
@@ -24,6 +25,7 @@ export function OperationsPanel({
   onScalarMultiply,
   onClearResult,
   onMatrixTransform,
+  onPromoteToVector,
   is3D = false,
 }: OperationsPanelProps) {
   const { theme } = useTheme();
@@ -267,12 +269,24 @@ export function OperationsPanel({
                     ? `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)}, ${(r as ComputedResult3D).vector.z?.toFixed(1) ?? '0.0'})`
                     : `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)})`}
                 </span>
-                <button
-                  onClick={() => onClearResult(r.id)}
-                  aria-label={`Clear ${r.label}`}
-                >
-                  <X size={12} style={{ color: theme.textMuted }} />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  {onPromoteToVector && (
+                    <button
+                      onClick={() => onPromoteToVector(r)}
+                      className="p-0.5 rounded transition-colors hover:bg-white/10"
+                      aria-label={`Promote ${r.label} to vector`}
+                      title="Add as vector"
+                    >
+                      <ArrowUpRight size={12} style={{ color: theme.accentHighlight ?? '#4ecdc4' }} />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => onClearResult(r.id)}
+                    aria-label={`Clear ${r.label}`}
+                  >
+                    <X size={12} style={{ color: theme.textMuted }} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

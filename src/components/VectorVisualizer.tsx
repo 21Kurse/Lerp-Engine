@@ -403,6 +403,29 @@ const handleClearResult = useCallback((id: string) => {
     [matrices, vectors],
   );
 
+  // ── Promote computed result → real vector (2D) ─────────────
+
+  const promoteResultToVector = useCallback(
+    (result: ComputedResult) => {
+      if (vectors.length >= MAX_VECTORS) {
+        console.warn('Maximum vector limit reached');
+        return;
+      }
+      const idx = vectors.length;
+      const newVector: Vector2D = {
+        id: crypto.randomUUID(),
+        name: nextVectorName(idx),
+        x: result.vector.x,
+        y: result.vector.y,
+        color: result.color,
+      };
+      setVectors(prev => [...prev, newVector]);
+      // Remove the result after promoting
+      setComputedResults(prev => prev.filter(r => r.id !== result.id));
+    },
+    [vectors.length],
+  );
+
   // ── 3D Operation handlers ──────────────────────────────────
 
   const handleAddOperation3D = useCallback(
@@ -455,6 +478,25 @@ const handleClearResult3D = useCallback((id: string) => {
     [matrices3D, vectors3D],
   );
 
+  // ── Promote computed result → real vector (3D) ─────────────
+
+  const promoteResultToVector3D = useCallback(
+    (result: ComputedResult3D) => {
+      const idx = vectors3D.length;
+      const newVector: Vector3D = {
+        id: crypto.randomUUID(),
+        name: nextVectorName(idx),
+        x: result.vector.x,
+        y: result.vector.y,
+        z: result.vector.z,
+        color: result.color,
+      };
+      setVectors3D(prev => [...prev, newVector]);
+      setComputedResults3D(prev => prev.filter(r => r.id !== result.id));
+    },
+    [vectors3D.length],
+  );
+
   // ── Render ────────────────────────────────────────────────
 
   const is3D = renderMode === '3d';
@@ -499,6 +541,7 @@ onAddOperation={handleAddOperation}
         onScalarMultiply={handleScalarMultiply}
         onClearResult={handleClearResult}
         onMatrixTransform={handleMatrixTransformVector}
+        onPromoteToVector={promoteResultToVector}
         // 3D props
         vectors3D={vectors3D}
         matrices3D={matrices3D}
@@ -518,6 +561,7 @@ onAddOperation3D={handleAddOperation3D}
         onScalarMultiply3D={handleScalarMultiply3D}
         onClearResult3D={handleClearResult3D}
         onMatrixTransform3D={handleMatrixTransformVector3D}
+        onPromoteToVector3D={promoteResultToVector3D}
         visualizerStates={visualizerStates}
         onToggleVisualizer={toggleVisualizer}
         visualizerArgs={visualizerArgs}
