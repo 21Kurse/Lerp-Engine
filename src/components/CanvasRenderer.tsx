@@ -20,38 +20,8 @@ drawLeastSquares,
 drawProjectionSnapper,
 } from '../lib/renderer/layers';
 import { GridRenderer } from '../lib/renderer/grid/GridRenderer';
-import { CELL_SIZE } from '../lib/renderer/grid/InfiniteViewport';
 
-// Helper to convert Viewport to InfiniteViewport for GridRenderer
-function viewportToInfiniteViewport(
-  viewport: Viewport,
-  canvasWidth: number,
-  canvasHeight: number
-): { cellX: number; cellY: number; fractX: number; fractY: number; scale: number; canvasWidth: number; canvasHeight: number } {
-  // Convert canvas-centered coordinates to cell-based coordinates
-  // originX/Y is the canvas center in pixels; world origin is at center
-  // CELL_SIZE is 1000, so we divide world coordinates by CELL_SIZE
-  const worldOriginX = 0; // World origin at canvas center
-  const worldOriginY = 0;
-  
-  // Calculate cell coordinates (integer part)
-  const cellX = Math.floor(worldOriginX / CELL_SIZE);
-  const cellY = Math.floor(worldOriginY / CELL_SIZE);
-  
-  // Calculate fractional offset within cell
-  const fractX = (worldOriginX / CELL_SIZE) - cellX;
-  const fractY = (worldOriginY / CELL_SIZE) - cellY;
-  
-  return {
-    cellX,
-    cellY,
-    fractX,
-    fractY,
-    scale: viewport.scale,
-    canvasWidth,
-    canvasHeight,
-  };
-}
+// Helper to convert Viewport to InfiniteViewport for GridRenderer removed since GridRenderer now uses raw Viewport
 
 
 // ── Props ────────────────────────────────────────────────────────
@@ -110,6 +80,7 @@ eigenResult,
 gramSchmidtBasis,
 svdResult,
 }: CanvasRendererProps) {
+const gridCanvasRef = useRef<HTMLCanvasElement>(null);
 const canvasRef = useRef<HTMLCanvasElement>(null);
 const containerRef = useRef<HTMLDivElement>(null);
 const gridRendererRef = useRef<GridRenderer | null>(null);
@@ -188,11 +159,11 @@ svdResultRef.current = svdResult;
 // ── Initialize GridRenderer ────────────────────────────────────
 
 useEffect(() => {
-  const canvas = canvasRef.current;
-  if (!canvas) return;
+  const gridCanvas = gridCanvasRef.current;
+  if (!gridCanvas) return;
 
-  // Initialize GridRenderer with the canvas
-  gridRendererRef.current = new GridRenderer({ canvas });
+  // Initialize GridRenderer with the dedicated grid canvas
+  gridRendererRef.current = new GridRenderer({ canvas: gridCanvas });
   gridRendererRef.current.initialize();
 
   return () => {
@@ -214,13 +185,25 @@ for (const entry of entries) {
 const rect = entry.contentRect;
 const dpr = window.devicePixelRatio ?? 1;
 
-canvas.width = Math.floor(rect.width * dpr);
-canvas.height = Math.floor(rect.height * dpr);
-canvas.style.width = `${Math.floor(rect.width)}px`;
-canvas.style.height = `${Math.floor(rect.height)}px`;
+const width = Math.floor(rect.width * dpr);
+const height = Math.floor(rect.height * dpr);
+const cssWidth = `${Math.floor(rect.width)}px`;
+const cssHeight = `${Math.floor(rect.height)}px`;
 
-canvasWidthRef.current = canvas.width;
-canvasHeightRef.current = canvas.height;
+canvas.width = width;
+canvas.height = height;
+canvas.style.width = cssWidth;
+canvas.style.height = cssHeight;
+
+if (gridCanvasRef.current) {
+  gridCanvasRef.current.width = width;
+  gridCanvasRef.current.height = height;
+  gridCanvasRef.current.style.width = cssWidth;
+  gridCanvasRef.current.style.height = cssHeight;
+}
+
+canvasWidthRef.current = width;
+canvasHeightRef.current = height;
 
 // If this is the first size, initialize viewport to center on canvas
 if (viewportRef.current.originX === 0 && viewportRef.current.originY === 0) {
@@ -258,6 +241,8 @@ if (!canvas) { console.warn('[CanvasRenderer] no canvas ref'); return; }
 const ctx = canvas.getContext('2d');
 if (!ctx) { console.warn('[CanvasRenderer] no 2d context'); return; }
 
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
 const dpr = window.devicePixelRatio ?? 1;
 
 // Scale by DPR so drawing commands work in CSS-pixel units
@@ -290,8 +275,11 @@ state.hoveredVectorId = hoveredVectorIdRef.current;
 
 // Render grid background using GridRenderer (WebGL)
 if (gridRendererRef.current) {
-  const infiniteVp = viewportToInfiniteViewport(viewportRef.current, cssWidth, cssHeight);
-  gridRendererRef.current.render(infiniteVp);
+  gridRendererRef.current.setConfig({
+    bgColor: canvasThemeRef.current?.canvasBg ?? '#1a202c',
+    lineColor: canvasThemeRef.current?.gridMinor ?? '#4a5568',
+  });
+  gridRendererRef.current.render(viewportRef.current);
 }
 
 // Draw layers on top of the WebGL grid
@@ -469,8 +457,12 @@ _canvas.removeEventListener('wheel', onWheel);
 return (
 <div ref={containerRef} className="relative h-full w-full overflow-hidden">
 <canvas
+ref={gridCanvasRef}
+className="absolute inset-0 block w-full h-full"
+/>
+<canvas
 ref={canvasRef}
-className="block w-full h-full" style={{ cursor: cursorStyle }}
+className="absolute inset-0 block w-full h-full" style={{ cursor: cursorStyle }}
 />
 </div>
 );

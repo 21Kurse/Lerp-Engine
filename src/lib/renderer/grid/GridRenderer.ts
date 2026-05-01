@@ -4,7 +4,7 @@ import {
   fragmentShaderSource,
 } from './gridShader';
 import { hexToVec4 } from './hexToVec4';
-import { InfiniteViewport } from './InfiniteViewport';
+import { niceStep } from './niceStep';
 
 /**
  * Configuration for the GridRenderer
@@ -28,6 +28,7 @@ interface UniformLocations {
   lineColor: WebGLUniformLocation;
   bgColor: WebGLUniformLocation;
   cellSize: WebGLUniformLocation;
+  minorStep: WebGLUniformLocation;
 }
 
 /**
@@ -100,12 +101,13 @@ export class GridRenderer {
     // Cache uniform locations
     this.uniforms = {
       resolution: gl.getUniformLocation(this.program, 'u_resolution')!,
-      offset: gl.getUniformLocation(this.program, 'u_offset')!,
+      
       scale: gl.getUniformLocation(this.program, 'u_scale')!,
       lineWidth: gl.getUniformLocation(this.program, 'u_lineWidth')!,
       lineColor: gl.getUniformLocation(this.program, 'u_lineColor')!,
       bgColor: gl.getUniformLocation(this.program, 'u_bgColor')!,
       cellSize: gl.getUniformLocation(this.program, 'u_cellSize')!,
+      minorStep: gl.getUniformLocation(this.program, 'u_minorStep')!,
     };
 
     gl.bindVertexArray(null);
@@ -115,7 +117,7 @@ export class GridRenderer {
    * Render the grid to the canvas
    * @param viewport - Current viewport state
    */
-  public render(viewport: InfiniteViewport): void {
+  public render(viewport: { originX: number; originY: number; scale: number }): void {
     const gl = this.gl;
     const { uniforms } = this;
 
@@ -123,8 +125,9 @@ export class GridRenderer {
       return;
     }
 
-    // Clear canvas
-    gl.clearColor(0.0625, 0.078, 0.102, 1.0);
+    // Clear canvas with configured background color
+    const clearColor = hexToVec4(this.config.bgColor);
+    gl.clearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     // Use program
@@ -132,7 +135,8 @@ export class GridRenderer {
 
     // Set uniforms
     gl.uniform2f(uniforms.resolution, this.config.canvas.width, this.config.canvas.height);
-    gl.uniform2f(uniforms.offset, 0, 0);
+  gl.uniform2f(uniforms.offset, viewport.originX, viewport.originY);
+    
     gl.uniform1f(uniforms.scale, viewport.scale);
     gl.uniform1f(uniforms.lineWidth, this.config.lineWidth);
 
@@ -142,7 +146,15 @@ export class GridRenderer {
     const bgColor = hexToVec4(this.config.bgColor);
     gl.uniform4f(uniforms.bgColor, bgColor[0], bgColor[1], bgColor[2], bgColor[3]);
 
-    gl.uniform1f(uniforms.cellSize, this.config.cellSize);
+    // Calculate step sizes
+    const majorStep = niceStep(viewport.scale, 100);
+    const magnitude = Math.pow(10, Math.floor(Math.log10(majorStep)));
+    const normalized = Math.round(majorStep / magnitude);
+    const subdivisions = normalized === 2 ? 4 : 5;
+    const minorStep = majorStep / subdivisions;
+
+    gl.uniform1f(uniforms.cellSize, majorStep);
+    gl.uniform1f(uniforms.minorStep, minorStep);
 
     // Draw
     gl.bindVertexArray(this.vertexArray);
