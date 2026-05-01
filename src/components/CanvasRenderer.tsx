@@ -466,11 +466,11 @@ return (
 <div ref={containerRef} className="relative h-full w-full overflow-hidden">
 <canvas
 ref={gridCanvasRef}
-className="absolute inset-0 block w-full h-full" style={{ pointerEvents: "none" }}
+className="absolute inset-0 block w-full h-full" 
 />
 <canvas
 ref={canvasRef}
-className="absolute inset-0 block w-full h-full" style={{ pointerEvents: "none" }} style={{ cursor: cursorStyle }}
+className="absolute inset-0 block w-full h-full" style={{ cursor: cursorStyle }}
 />
 </div>
 );
