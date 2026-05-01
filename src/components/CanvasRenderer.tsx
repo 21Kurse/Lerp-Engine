@@ -19,6 +19,40 @@ drawKernelImage,
 drawLeastSquares,
 drawProjectionSnapper,
 } from '../lib/renderer/layers';
+import { GridRenderer } from '../lib/renderer/grid/GridRenderer';
+import { CELL_SIZE } from '../lib/renderer/grid/InfiniteViewport';
+
+// Helper to convert Viewport to InfiniteViewport for GridRenderer
+function viewportToInfiniteViewport(
+  viewport: Viewport,
+  canvasWidth: number,
+  canvasHeight: number
+): { cellX: number; cellY: number; fractX: number; fractY: number; scale: number; canvasWidth: number; canvasHeight: number } {
+  // Convert canvas-centered coordinates to cell-based coordinates
+  // originX/Y is the canvas center in pixels; world origin is at center
+  // CELL_SIZE is 1000, so we divide world coordinates by CELL_SIZE
+  const worldOriginX = 0; // World origin at canvas center
+  const worldOriginY = 0;
+  
+  // Calculate cell coordinates (integer part)
+  const cellX = Math.floor(worldOriginX / CELL_SIZE);
+  const cellY = Math.floor(worldOriginY / CELL_SIZE);
+  
+  // Calculate fractional offset within cell
+  const fractX = (worldOriginX / CELL_SIZE) - cellX;
+  const fractY = (worldOriginY / CELL_SIZE) - cellY;
+  
+  return {
+    cellX,
+    cellY,
+    fractX,
+    fractY,
+    scale: viewport.scale,
+    canvasWidth,
+    canvasHeight,
+  };
+}
+
 
 // ── Props ────────────────────────────────────────────────────────
 
@@ -78,6 +112,7 @@ svdResult,
 }: CanvasRendererProps) {
 const canvasRef = useRef<HTMLCanvasElement>(null);
 const containerRef = useRef<HTMLDivElement>(null);
+const gridRendererRef = useRef<GridRenderer | null>(null);
 
 // Mutable state in refs to avoid stale closures in event handlers & rAF
 const viewportRef = useRef<Viewport>(viewport);
@@ -149,6 +184,23 @@ gramSchmidtBasisRef.current = gramSchmidtBasis;
 useEffect(() => {
 svdResultRef.current = svdResult;
 }, [svdResult]);
+
+// ── Initialize GridRenderer ────────────────────────────────────
+
+useEffect(() => {
+  const canvas = canvasRef.current;
+  if (!canvas) return;
+
+  // Initialize GridRenderer with the canvas
+  gridRendererRef.current = new GridRenderer({ canvas });
+  gridRendererRef.current.initialize();
+
+  return () => {
+    // Cleanup on unmount
+    gridRendererRef.current?.destroy();
+    gridRendererRef.current = null;
+  };
+}, []);
 
 // ── ResizeObserver: set canvas size on container resize ────────
 
@@ -236,16 +288,15 @@ svdResult: svdResultRef.current,
 // Pass the current hovered vector id if we tracked it
 state.hoveredVectorId = hoveredVectorIdRef.current;
 
-// Clear and draw layers in order
-ctx.clearRect(0, 0, cssWidth, cssHeight);
+// Render grid background using GridRenderer (WebGL)
+if (gridRendererRef.current) {
+  const infiniteVp = viewportToInfiniteViewport(viewportRef.current, cssWidth, cssHeight);
+  gridRendererRef.current.render(infiniteVp);
+}
 
-// Background — use theme color
-ctx.fillStyle = canvasThemeRef.current?.canvasBg ?? '#1a1a2e';
-ctx.fillRect(0, 0, cssWidth, cssHeight);
-
+// Draw layers on top of the WebGL grid
 // Always draw grid/axes since clearRect wipes the entire canvas
 // The dirty flag optimization applies to expensive computations, not canvas clearing
-drawGrid(ctx, state);
 drawAxes(ctx, state);
 drawTransformedGrid(ctx, state);
 drawDeterminant(ctx, state);
