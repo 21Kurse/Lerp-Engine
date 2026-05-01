@@ -160,11 +160,13 @@ svdResultRef.current = svdResult;
 
 useEffect(() => {
   const gridCanvas = gridCanvasRef.current;
-  if (!gridCanvas) return;
+  if (!gridCanvas || gridCanvas.width === 0) return;
 
   // Initialize GridRenderer with the dedicated grid canvas
   gridRendererRef.current = new GridRenderer({ canvas: gridCanvas });
   gridRendererRef.current.initialize();
+// Initial render
+gridRendererRef.current.render(viewportRef.current);
 
   return () => {
     // Cleanup on unmount
@@ -198,6 +200,12 @@ canvas.style.height = cssHeight;
 if (gridCanvasRef.current) {
   gridCanvasRef.current.width = width;
   gridCanvasRef.current.height = height;
+      // Re-render grid after resize
+      if (gridRendererRef.current) {
+        gridRendererRef.current.initialize();
+// Initial render
+gridRendererRef.current.render(viewportRef.current);
+      }
   gridCanvasRef.current.style.width = cssWidth;
   gridCanvasRef.current.style.height = cssHeight;
 }
