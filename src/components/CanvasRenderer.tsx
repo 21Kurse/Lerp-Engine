@@ -285,7 +285,7 @@ state.hoveredVectorId = hoveredVectorIdRef.current;
 if (gridRendererRef.current) {
   gridRendererRef.current.setConfig({
     bgColor: canvasThemeRef.current?.canvasBg ?? '#1a202c',
-    lineColor: '#ff00ff' // DEBUG: bright pink,
+    lineColor: canvasThemeRef.current?.gridMinor ?? '#4a5568',
   });
   gridRendererRef.current.render(viewportRef.current);
 }
@@ -466,11 +466,11 @@ return (
 <div ref={containerRef} className="relative h-full w-full overflow-hidden">
 <canvas
 ref={gridCanvasRef}
-className="absolute inset-0 block w-full h-full pointer-events-none" style={{ zIndex: 0 }}
+className="absolute inset-0 block w-full h-full" style={{ pointerEvents: "none" }}
 />
 <canvas
 ref={canvasRef}
-className="absolute inset-0 block w-full h-full pointer-events-none" style={{ zIndex: 0 }} style={{ cursor: cursorStyle }}
+className="absolute inset-0 block w-full h-full" style={{ pointerEvents: "none" }} style={{ cursor: cursorStyle }}
 />
 </div>
 );
