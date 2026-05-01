@@ -26,6 +26,8 @@ export interface RenderState {
   canvasTheme?: CanvasTheme;
   /** Active visualizer toggles */
   visualizerStates?: Record<string, boolean>;
+  /** Selected vector IDs for specific visualizers */
+  visualizerArgs?: Record<string, string[]>;
   /** Pre-computed eigen-decomposition result */
   eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
   /** Pre-computed Gram-Schmidt orthonormal basis */
@@ -45,4 +47,7 @@ export interface RenderState3D {
   hoveredVectorId: string | null;
   draggingVectorId: string | null;
   computedResults: ComputedResult3D[];
+  canvasTheme?: CanvasTheme;
+  visualizerStates?: Record<string, boolean>;
+  visualizerArgs?: Record<string, string[]>;
 }

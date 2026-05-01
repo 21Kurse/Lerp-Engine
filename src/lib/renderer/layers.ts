@@ -218,7 +218,6 @@ export function drawTransformedGrid(
   ctx: CanvasRenderingContext2D,
   state: RenderState
 ): void {
-  if (!state.visualizerStates?.transformedGrid) return;
   if (!state.activeMatrixId) return;
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
@@ -513,8 +512,10 @@ export function drawSpanShading(ctx: CanvasRenderingContext2D, state: RenderStat
   if (!state.visualizerStates?.spanShading) return;
   if (state.vectors.length < 2) return;
 
-  const v1 = state.vectors[0];
-  const v2 = state.vectors[1];
+  const args = state.visualizerArgs?.['spanShading'];
+  const v1 = args?.[0] ? state.vectors.find(v => v.id === args[0]) || state.vectors[0] : state.vectors[0];
+  const v2 = args?.[1] ? state.vectors.find(v => v.id === args[1]) || state.vectors[1] || state.vectors[0] : state.vectors[1] || state.vectors[0];
+  if (!v1 || !v2) return;
 
   const origin = worldToCanvas({ x: 0, y: 0 }, state.viewport);
   const pp1 = worldToCanvas({ x: v1.x, y: v1.y }, state.viewport);
@@ -675,7 +676,7 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
 
   // Info panel - only show if we actually drew something
   if (kernelDir || imageDir) {
-    ctx.fillStyle = '#aaa';
+    ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(`Singular (det = 0)`, 10, state.canvasHeight - 30);
@@ -688,10 +689,15 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
 /** Draw least squares linear regression fit */
 export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.leastSquares) return;
-  if (state.vectors.length < 2) return;
+  const args = state.visualizerArgs?.['leastSquares'];
+  const dataVectors = args && args.length > 0 
+    ? state.vectors.filter(v => args.includes(v.id))
+    : state.vectors;
+    
+  if (dataVectors.length < 2) return;
 
   // Treat vectors as data points for regression
-  const points = state.vectors.map(v => ({ x: v.x, y: v.y }));
+  const points = dataVectors.map(v => ({ x: v.x, y: v.y }));
 
   // Compute least squares fit
   let slope = 0;
@@ -759,14 +765,14 @@ export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderSta
     ctx.stroke();
   }
 
-  // Info panel - only show if we have a valid fit
+  // Info panel - offset upward to avoid overlap with other panels
   if (hasFit) {
     const sign = intercept >= 0 ? '+' : '-';
-    ctx.fillStyle = '#333';
+    ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`, 10, state.canvasHeight - 30);
-    ctx.fillText(`R² = ${r2.toFixed(4)}`, 10, state.canvasHeight - 14);
+    ctx.fillText(`y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`, 10, state.canvasHeight - 62);
+    ctx.fillText(`R² = ${r2.toFixed(4)}`, 10, state.canvasHeight - 46);
   }
 }
 
@@ -777,8 +783,10 @@ export function drawProjectionSnapper(ctx: CanvasRenderingContext2D, state: Rend
   if (!state.visualizerStates?.projectionSnapper) return;
   if (state.vectors.length < 2) return;
 
-  const v1 = state.vectors[0];
-  const v2 = state.vectors[1];
+  const args = state.visualizerArgs?.['projectionSnapper'];
+  const v1 = args?.[0] ? state.vectors.find(v => v.id === args[0]) || state.vectors[0] : state.vectors[0];
+  const v2 = args?.[1] ? state.vectors.find(v => v.id === args[1]) || state.vectors[1] || state.vectors[0] : state.vectors[1] || state.vectors[0];
+  if (!v1 || !v2) return;
 
   const origin = { x: 0, y: 0 };
   const originC = worldToCanvas(origin, state.viewport);
@@ -857,12 +865,12 @@ export function drawProjectionSnapper(ctx: CanvasRenderingContext2D, state: Rend
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Info panel - only show if we drew the right angle marker
-  ctx.fillStyle = '#333';
+  // Info panel - offset upward to avoid overlap with Least Squares panel
+  ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
   ctx.font = '12px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`Scalar: ${scalar.toFixed(3)}`, 10, state.canvasHeight - 30);
-  ctx.fillText(`‖residual‖: ${magnitude(residual).toFixed(3)}`, 10, state.canvasHeight - 14);
+  ctx.fillText(`Scalar: ${scalar.toFixed(3)}`, 10, state.canvasHeight - 94);
+  ctx.fillText(`‖residual‖: ${magnitude(residual).toFixed(3)}`, 10, state.canvasHeight - 78);
 }
 
 // ── Helper ──────────────────────────────────────────────────────

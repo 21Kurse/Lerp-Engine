@@ -5,8 +5,42 @@
 
 import type { Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 import type { RenderState3D } from './types';
+import type { CanvasTheme } from './types';
 import { SceneManager } from './threejs-scene-manager';
 import { basisVectors as getBasisVectors, eigenDecomposition } from '../math/matrix3x3';
+
+// ── Theme-derived 3D color defaults ───────────────────────────
+
+const DARK_3D: Required<CanvasTheme> = {
+  canvasBg: '#333333',
+  gridMinor: '#ffffff',
+  gridMajor: '#ffffff',
+  axisColor: '#aaaaaa',
+  tickLabelColor: '#aaaaaa',
+  tooltipBg: '#1e1e1e',
+  tooltipText: '#e0e0e0',
+};
+
+const LIGHT_3D: Required<CanvasTheme> = {
+  canvasBg: '#f5f5f8',
+  gridMinor: '#000000',
+  gridMajor: '#000000',
+  axisColor: '#555555',
+  tickLabelColor: '#555555',
+  tooltipBg: '#ffffff',
+  tooltipText: '#1a1a2e',
+};
+
+function resolve3DTheme(t?: CanvasTheme): Required<CanvasTheme> {
+  if (!t) return DARK_3D;
+  // If canvasBg is light-ish, assume light theme for 3D defaults
+  const bg = t.canvasBg ?? '';
+  const isLight = bg.startsWith('#') && parseInt(bg.slice(1, 3), 16) > 0x99
+    && parseInt(bg.slice(3, 5), 16) > 0x99
+    && parseInt(bg.slice(5, 7), 16) > 0x99;
+  const base = isLight ? LIGHT_3D : DARK_3D;
+  return { ...base, ...t };
+}
 
 // ── Helpers ───────────────────────────────────────────────────
 
@@ -35,12 +69,10 @@ function createLabelTexture(text: string, color: string, fontSize = 48): HTMLCan
 function getVisibleExtent(camera: any): { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number } {
   const fov = camera.fov * (Math.PI / 180);
   const aspect = camera.aspect;
-  // Distance from camera to origin along view direction
   const dist = camera.position.length();
   const h = dist * Math.tan(fov / 2);
   const w = h * aspect;
 
-  // Expand by factor so grid/axes extend beyond visible frustum edges
   const expand = 1.8;
   const halfX = w * expand;
   const halfY = h * expand;
@@ -51,11 +83,10 @@ function getVisibleExtent(camera: any): { minX: number; maxX: number; minY: numb
   return {
     minX: cx - halfX, maxX: cx + halfX,
     minY: cy - halfY, maxY: cy + halfY,
-    minZ: cz - halfX, maxZ: cz + halfX, // use w for Z too since aspect handles X
+    minZ: cz - halfX, maxZ: cz + halfX,
   };
 }
 
-// Adaptive step based on visible range
 function adaptiveStep(range: number): number {
   if (range > 800) return 50;
   if (range > 400) return 20;
@@ -66,10 +97,11 @@ function adaptiveStep(range: number): number {
 }
 
 // ── Simpler grid builder — one per plane (XY, XZ, YZ) ─────────
+
 class SimpleGridPlane {
   private majorLines: any = null;
   private minorLines: any = null;
-  private axisA: number; // 0=x, 1=y, 2=z
+  private axisA: number;
   private axisB: number;
   private fixedAxis: number;
   private fixedVal: number;
@@ -81,9 +113,9 @@ class SimpleGridPlane {
     this.fixedVal = fixedVal;
   }
 
-  init(THREE: typeof import('three'), scene: any): void {
-    const majorMat = new THREE.LineBasicMaterial({ color: '#3a3a5a', transparent: true, opacity: 0.6 });
-    const minorMat = new THREE.LineBasicMaterial({ color: '#2a2a4a', transparent: true, opacity: 0.35 });
+  init(THREE: typeof import('three'), scene: any, theme: Required<CanvasTheme>): void {
+    const majorMat = new THREE.LineBasicMaterial({ color: theme.gridMajor, transparent: true, opacity: 0.25 });
+    const minorMat = new THREE.LineBasicMaterial({ color: theme.gridMinor, transparent: true, opacity: 0.1 });
 
     this.majorLines = new THREE.LineSegments(new THREE.BufferGeometry(), majorMat);
     scene.add(this.majorLines);
@@ -101,7 +133,6 @@ class SimpleGridPlane {
     const minorStep = majorStep / 2;
     const f = this.fixedVal;
 
-    // Helper: make a triple from (a, b) values
     const tri = (av: number, bv: number): number[] => {
       const t = [f, f, f];
       t[this.axisA] = av;
@@ -110,13 +141,11 @@ class SimpleGridPlane {
     };
 
     const majorPos: number[] = [];
-    // Lines along axisA at each integer of axisB
     for (let g = Math.floor(mins[this.axisB] / majorStep) * majorStep; g <= maxs[this.axisB] + majorStep; g += majorStep) {
       const start = tri(mins[this.axisA] - majorStep, g);
       const end = tri(maxs[this.axisA] + majorStep, g);
       majorPos.push(...start, ...end);
     }
-    // Lines along axisB at each integer of axisA
     for (let g = Math.floor(mins[this.axisA] / majorStep) * majorStep; g <= maxs[this.axisA] + majorStep; g += majorStep) {
       const start = tri(g, mins[this.axisB] - majorStep);
       const end = tri(g, maxs[this.axisB] + majorStep);
@@ -157,53 +186,50 @@ function setLines(lines: any, THREE: typeof import('three'), positions: number[]
 // ── Dynamic infinite axis with numbered ticks ─────────────────
 
 class DynamicAxis {
-  private line: any = null;          // the main axis ray (Line)
-  private arrowHead: any = null;     // small arrow at direction end
-  private nameSprite: any = null;    // "X", "Y", or "Z" label
-  private tickLines: any = null;     // tick marks (LineSegments, updated per frame)
-  private labelSprites: SpriteLabel[] = []; // numbered labels
+  private line: any = null;
+  private arrowHead: any = null;
+  private nameSprite: any = null;
+  private tickLines: any = null;
+  private labelSprites: SpriteLabel[] = [];
+  private theme: Required<CanvasTheme>;
 
-  private axisIndex: number; // 0=x, 1=y, 2=z
+  private axisIndex: number;
 
-  constructor(axisIndex: number) {
+  constructor(axisIndex: number, theme: Required<CanvasTheme>) {
     this.axisIndex = axisIndex;
+    this.theme = theme;
   }
 
   init(THREE: typeof import('three'), scene: any): void {
-    const greyColor = 0x888888;
-    const dir = axisDirection(this.axisIndex);
+    const axisColor = this.theme.axisColor;
+    const tickLabelColor = this.theme.tickLabelColor;
 
-    // Main axis line — will be extended dynamically each frame (two rays from origin)
     const geo = new THREE.BufferGeometry();
-    // Initial: -20 to +20 along axis
     const positions = [0, 0, 0];
     positions[this.axisIndex] = -20;
     const positions2 = [...positions];
     positions2[this.axisIndex] = 20;
     geo.setAttribute('position', new THREE.Float32BufferAttribute([...positions, ...positions2], 3));
-    const mat = new THREE.LineBasicMaterial({ color: greyColor });
+    const mat = new THREE.LineBasicMaterial({ color: axisColor });
     this.line = new THREE.Line(geo, mat);
     scene.add(this.line);
 
-    // Tick marks container
     const tickGeo = new THREE.BufferGeometry();
     tickGeo.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
-    const tickMat = new THREE.LineBasicMaterial({ color: greyColor });
+    const tickMat = new THREE.LineBasicMaterial({ color: axisColor });
     this.tickLines = new THREE.LineSegments(tickGeo, tickMat);
     scene.add(this.tickLines);
 
-    // Axis name label — will be repositioned each frame
     const name = ['X', 'Y', 'Z'][this.axisIndex];
-    const texCanvas = createLabelTexture(name, '#888');
+    const texCanvas = createLabelTexture(name, tickLabelColor);
     const texture = new THREE.CanvasTexture(texCanvas);
     const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
     this.nameSprite = new THREE.Sprite(spriteMat);
     this.nameSprite.scale.set(1.5, 0.4, 1);
     scene.add(this.nameSprite);
 
-    // Origin "0" label — only on X axis
     if (this.axisIndex === 0) {
-      const zeroCanvas = createLabelTexture('0', '#888', 42);
+      const zeroCanvas = createLabelTexture('0', tickLabelColor, 42);
       const zeroTex = new THREE.CanvasTexture(zeroCanvas);
       const zeroMat = new THREE.SpriteMaterial({ map: zeroTex, transparent: true, depthTest: false });
       const zeroSprite = new THREE.Sprite(zeroMat);
@@ -217,11 +243,9 @@ class DynamicAxis {
     const mins = [extent.minX, extent.minY, extent.minZ];
     const maxs = [extent.maxX, extent.maxY, extent.maxZ];
 
-    // Clamp to reasonable range — axes extend at least 20 in each direction
     const minExtent = Math.max(Math.abs(mins[this.axisIndex]), 20) + 5;
     const maxExtent = Math.max(maxs[this.axisIndex], 20) + 5;
 
-    // Update main axis line (two rays: negative and positive from origin)
     const negPos = [0, 0, 0];
     negPos[this.axisIndex] = -minExtent;
     const posPos = [0, 0, 0];
@@ -230,37 +254,29 @@ class DynamicAxis {
     geo.setAttribute('position', new THREE.Float32BufferAttribute([...negPos, ...posPos], 3));
     geo.attributes.position.needsUpdate = true;
 
-    // Position axis name label beyond the positive end
     const labelPos = [0, 0, 0];
     labelPos[this.axisIndex] = maxExtent + 1.5;
     this.nameSprite.position.set(labelPos[0], labelPos[1], labelPos[2]);
 
-    // Numbered tick labels — adaptive step based on visible range
     const range = maxExtent + minExtent;
     const step = adaptiveStep(range);
     const tickLen = Math.max(0.15, step * 0.08);
 
-    // Offset direction (perpendicular to this axis) for label placement
     const offsetDir = getAxisOffset(this.axisIndex);
 
-    // Tick mark positions and label sprite creation
     const tickPositions: number[] = [];
     const startT = Math.floor(-minExtent / step) * step;
     const endT = Math.ceil(maxExtent / step) * step;
 
-    // Reuse or create label sprites as needed
-    // For simplicity, rebuild labels each frame (they're lightweight sprites)
-    // Clear old labels
     for (const sl of this.labelSprites) {
       sl.sprite.visible = false;
     }
 
     let spriteIdx = 0;
     for (let t = startT; t <= endT + step * 0.5; t += step) {
-      const rounded = Math.round(t / step) * step; // snap to avoid float drift
-      if (Math.abs(rounded) < 1e-9) continue; // skip origin
+      const rounded = Math.round(t / step) * step;
+      if (Math.abs(rounded) < 1e-9) continue;
 
-      // Tick mark perpendicular to axis
       const tickStart = [0, 0, 0];
       const tickEnd = [0, 0, 0];
       tickStart[this.axisIndex] = rounded;
@@ -273,7 +289,6 @@ class DynamicAxis {
       }
       tickPositions.push(...tickStart, ...tickEnd);
 
-      // Label sprite — reuse existing or create new
       if (spriteIdx < this.labelSprites.length) {
         const sl = this.labelSprites[spriteIdx];
         sl.sprite.visible = true;
@@ -285,19 +300,16 @@ class DynamicAxis {
           }
         }
         sl.sprite.position.set(labelPosArr[0], labelPosArr[1], labelPosArr[2]);
-        // Update texture with current number
         sl.updateText(THREE, String(Math.round(rounded)));
       }
 
       spriteIdx++;
     }
 
-    // Hide unused sprites
     for (let i = spriteIdx; i < this.labelSprites.length; i++) {
       this.labelSprites[i].sprite.visible = false;
     }
 
-    // Update tick lines geometry
     const tickGeo = this.tickLines.geometry;
     if (tickPositions.length > 0) {
       tickGeo.setAttribute('position', new THREE.Float32BufferAttribute(tickPositions, 3));
@@ -317,31 +329,32 @@ class DynamicAxis {
   ensureLabels(scene: any, THREE: typeof import('three'), count: number): void {
     while (this.labelSprites.length < count) {
       const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(createLabelTexture('0', '#666', 40)), transparent: true, depthTest: false })
+        new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(createLabelTexture('0', this.theme.tickLabelColor, 40)), transparent: true, depthTest: false })
       );
       sprite.scale.set(0.6, 0.25, 1);
       sprite.visible = false;
       scene.add(sprite);
-      this.labelSprites.push(new SpriteLabel(sprite));
+      this.labelSprites.push(new SpriteLabel(sprite, this.theme.tickLabelColor));
     }
   }
 
-  // Called after init to pre-populate label pool
   warmup(scene: any, THREE: typeof import('three')): void {
-    this.ensureLabels(scene, THREE, 60); // enough for typical view
+    this.ensureLabels(scene, THREE, 60);
   }
 }
 
 class SpriteLabel {
   sprite: any;
   currentText = '';
-  constructor(sprite: any) {
+  private color: string;
+  constructor(sprite: any, color: string) {
     this.sprite = sprite;
+    this.color = color;
   }
   updateText(THREE: typeof import('three'), text: string): void {
     if (text === this.currentText) return;
     this.currentText = text;
-    const canvas = createLabelTexture(text, '#666', 40);
+    const canvas = createLabelTexture(text, this.color, 40);
     const tex = new THREE.CanvasTexture(canvas);
     (this.sprite.material as any).map = tex;
     (this.sprite.material as any).needsUpdate = true;
@@ -355,10 +368,9 @@ function axisDirection(i: number): [number, number, number] {
 }
 
 function getAxisOffset(axisIndex: number): [number, number, number] {
-  // Perpendicular offset direction for tick marks and labels
-  if (axisIndex === 0) return [0, 0.35, 0];   // X axis → offset in +Y
-  if (axisIndex === 1) return [0, 0, 0.35];   // Y axis → offset in +Z
-  return [0, 0.35, 0];                        // Z axis → offset in +Y
+  if (axisIndex === 0) return [0, 0.35, 0];
+  if (axisIndex === 1) return [0, 0, 0.35];
+  return [0, 0.35, 0];
 }
 
 // ── Vector arrows ─────────────────────────────────────────────
@@ -377,6 +389,7 @@ export function createVectorArrow(
   THREE: typeof import('three'),
   manager: SceneManager,
   v: Vector3D | ComputedResult3D,
+  hoveredId?: string | null,
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
@@ -388,20 +401,22 @@ export function createVectorArrow(
   if (len < 1e-10) return;
 
   dir.normalize();
-const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.3, 0.15);
+  const headLen = hoveredId === v.id ? 0.4 : 0.3;
+  const headWidth = hoveredId === v.id ? 0.2 : 0.15;
+  const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, headLen, headWidth);
   scene.add(arrow);
+  arrow.userData = { vectorId: v.id };
   manager.track(arrow);
 
-  // Small interactive sphere at arrow tip for visual consistency with 2D drag ring
   const tipPos = dir.clone().multiplyScalar(len);
   const sphereGeo = new THREE.SphereGeometry(0.12, 8, 6);
   const sphereMat = new THREE.MeshPhongMaterial({ color: colorHex, transparent: true, opacity: 0.5 });
   const tipSphere = new THREE.Mesh(sphereGeo, sphereMat);
   tipSphere.position.copy(tipPos);
   scene.add(tipSphere);
+  tipSphere.userData = { vectorId: v.id };
   manager.track(tipSphere);
 
-  // Name label at arrow head
   const name = getName(v);
   const texCanvas = createLabelTexture(name, v.color);
   const texture = new THREE.CanvasTexture(texCanvas);
@@ -420,6 +435,7 @@ export function createBasisVectorsVisual(
   THREE: typeof import('three'),
   manager: SceneManager,
   m: Matrix3x3,
+  theme: Required<CanvasTheme>,
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
@@ -435,14 +451,14 @@ export function createBasisVectorsVisual(
     if (len < 1e-10) continue;
 
     dir.normalize();
-    const colorHex = 0x888888;
+    const colorHex = hexToThreeColor(theme.axisColor);
     const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.25, 0.12);
     (arrow.line as any).material.opacity = 0.3;
     (arrow.line as any).material.transparent = true;
     scene.add(arrow);
     manager.track(arrow);
 
-    const texCanvas = createLabelTexture(names[i], '#888888');
+    const texCanvas = createLabelTexture(names[i], theme.axisColor);
     const texture = new THREE.CanvasTexture(texCanvas);
     const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
     const sprite = new THREE.Sprite(spriteMat);
@@ -495,7 +511,6 @@ export function createEigenvectorsVisual(
 
 // ── Full scene update from state ──────────────────────────────
 
-/** Clear all tracked objects and rebuild the scene from RenderState3D. */
 export function updateScene(
   THREE: typeof import('three'),
   manager: SceneManager,
@@ -503,6 +518,11 @@ export function updateScene(
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
+
+  const theme = resolve3DTheme(state.canvasTheme);
+
+  // Update scene background to match theme
+  manager.setBackground(theme.canvasBg);
 
   // Remove all tracked objects from scene and dispose
   manager.clearTracked();
@@ -515,15 +535,15 @@ export function updateScene(
   ];
 
   for (const g of grids) {
-    g.init(THREE, scene);
+    g.init(THREE, scene, theme);
     for (const obj of g.getObjects()) manager.track(obj);
   }
 
   // ── Dynamic infinite axes with numbered ticks ──
   const axes: DynamicAxis[] = [
-    new DynamicAxis(0), // X
-    new DynamicAxis(1), // Y
-    new DynamicAxis(2), // Z
+    new DynamicAxis(0, theme), // X
+    new DynamicAxis(1, theme), // Y
+    new DynamicAxis(2, theme), // Z
   ];
 
   for (const ax of axes) {
@@ -543,24 +563,29 @@ export function updateScene(
     for (const ax of axes) ax.update(three, extent);
   });
 
-  // ── Grey axes with numbered ticks — static part done above ──
-
   // ── Vectors ──
   for (const v of state.vectors) {
-    createVectorArrow(THREE, manager, v);
+    createVectorArrow(THREE, manager, v, state.hoveredVectorId);
   }
 
   // ── Computed results ──
   for (const r of state.computedResults) {
-    createVectorArrow(THREE, manager, r);
+    createVectorArrow(THREE, manager, r, state.hoveredVectorId);
   }
 
   // ── Active matrix: basis vectors + eigenvectors ──
   if (state.activeMatrixId) {
     const active = state.matrices.find(m => m.id === state.activeMatrixId);
     if (active) {
-      createBasisVectorsVisual(THREE, manager, active);
-      createEigenvectorsVisual(THREE, manager, active);
+		if (state.visualizerStates?.basisVectors) {
+			createBasisVectorsVisual(THREE, manager, active, theme);
+		}
+      if (state.visualizerStates?.eigenvectors) {
+        createEigenvectorsVisual(THREE, manager, active);
+      }
     }
+  // ── 2D-only visualizers (no 3D implementation yet) ──
+  // determinant, spanShading, gramSchmidt, svd, kernelImage, leastSquares, projectionSnapper
+  // These toggles are respected in 2D Canvas mode but have no 3D rendering.
   }
 }

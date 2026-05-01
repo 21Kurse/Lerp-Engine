@@ -16,6 +16,14 @@ export interface Vector2D {
   color?: string;
 }
 
+export interface Vector3D {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  color?: string;
+}
+
 export interface Matrix3x3 {
   id: string;
   m00: number;
@@ -74,7 +82,7 @@ export class ExportLatex {
   /**
    * Export vectors as LaTeX.
    */
-  exportVectors(vectors: Vector2D[]): LatexExportResult {
+  exportVectors(vectors: (Vector2D | Vector3D)[]): LatexExportResult {
     if (!vectors || vectors.length === 0) {
       return { latex: '', preamble: [], packages: ['amsmath'] };
     }
@@ -91,16 +99,30 @@ export class ExportLatex {
     for (const vector of vectors) {
       const x = this.formatNumber(vector.x);
       const y = this.formatNumber(vector.y);
+      const is3D = 'z' in vector && vector.z !== undefined;
+      const z = is3D ? this.formatNumber((vector as Vector3D).z) : '';
       const comment = this.config.includeComments ? `\\quad \\text{// } ${vector.id}` : '';
 
       if (this.config.vectorFormat === 'column') {
-        lines.push(
-          `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} \\\\ ${y} \\end{${matrixEnv}}${comment}`
-        );
+        if (is3D) {
+          lines.push(
+            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} \\\\ ${y} \\\\ ${z} \\end{${matrixEnv}}${comment}`
+          );
+        } else {
+          lines.push(
+            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} \\\\ ${y} \\end{${matrixEnv}}${comment}`
+          );
+        }
       } else {
-        lines.push(
-          `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} & ${y} \\end{${matrixEnv}}${comment}`
-        );
+        if (is3D) {
+          lines.push(
+            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} & ${y} & ${z} \\end{${matrixEnv}}${comment}`
+          );
+        } else {
+          lines.push(
+            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} & ${y} \\end{${matrixEnv}}${comment}`
+          );
+        }
       }
     }
 
@@ -180,7 +202,7 @@ export class ExportLatex {
    * Export complete workspace state as LaTeX document section.
    */
   exportAll(options?: {
-    vectors?: Vector2D[];
+    vectors?: (Vector2D | Vector3D)[];
     matrices?: Matrix3x3[];
     transformations?: Transformation[];
     title?: string;

@@ -110,7 +110,7 @@ export default function VectorVisualizer() {
   // Visibility toggles
   const [visualizerStates, setVisualizerStates] = useState<Record<string, boolean>>({
     eigenvectors: false,
-    gammaVectors: false,
+basisVectors: false,
     determinant: false,
     svd: false,
     gramSchmidt: false,
@@ -123,6 +123,8 @@ export default function VectorVisualizer() {
   const toggleVisualizer = useCallback((id: string) => {
     setVisualizerStates(prev => ({ ...prev, [id]: !prev[id] }));
   }, []);
+
+  const [visualizerArgs, setVisualizerArgs] = useState<Record<string, string[]>>({});
 
   // Theme
   const { theme } = useTheme();
@@ -148,9 +150,20 @@ export default function VectorVisualizer() {
     return eigenDecomposition(activeMatrix);
   }, [activeMatrix]);
   const gramSchmidtBasis = useMemo(() => {
-    if (vectors.length < 2) return [];
-    return orthonormalize(vectors.map(v => ({ x: v.x, y: v.y })));
-  }, [vectors]);
+    const selectedIds = visualizerArgs['gramSchmidt'];
+    let basisVectors = vectors;
+    
+    if (selectedIds && selectedIds.length > 0) {
+      basisVectors = selectedIds
+        .map(id => vectors.find(v => v.id === id))
+        .filter((v): v is Vector2D => v !== undefined);
+    } else if (vectors.length >= 2) {
+      basisVectors = [vectors[0], vectors[1]];
+    }
+    
+    if (basisVectors.length < 1) return [];
+    return orthonormalize(basisVectors.map(v => ({ x: v.x, y: v.y })));
+  }, [vectors, visualizerArgs]);
   const svdResult = useMemo(() => {
     if (!activeMatrix) return null;
     return svd2x2(activeMatrix);
@@ -447,7 +460,7 @@ const handleClearResult3D = useCallback((id: string) => {
   const is3D = renderMode === '3d';
 
   return (
-    <div className="relative flex h-full w-full" style={{ overflow: 'hidden' }}>
+    <div className="relative flex h-full w-full items-stretch overflow-hidden" style={{ overflow: 'hidden' }}>
       {/* Top Navigation Bar - Global Controls */}
       <TopBar
         renderMode={renderMode}
@@ -507,6 +520,8 @@ onAddOperation3D={handleAddOperation3D}
         onMatrixTransform3D={handleMatrixTransformVector3D}
         visualizerStates={visualizerStates}
         onToggleVisualizer={toggleVisualizer}
+        visualizerArgs={visualizerArgs}
+        setVisualizerArgs={setVisualizerArgs}
       />
 
       <ExportBar 
@@ -514,10 +529,11 @@ onAddOperation3D={handleAddOperation3D}
         matrices={matrices} 
         vectors3D={vectors3D} 
         matrices3D={matrices3D} 
+			renderMode={renderMode}
       />
 
-      {/* Canvas area - with padding for TopBar */}
-      <div ref={canvasContainerRef} className="flex-1 h-full pt-14">
+      {/* Canvas area - fills entire space, renders behind the fixed TopBar */}
+      <div ref={canvasContainerRef} className="relative flex-1 min-h-0 w-full overflow-hidden" style={{ backgroundColor: theme.canvasBg }}>
         {!is3D ? (
           <CanvasRenderer
             vectors={vectors}
@@ -529,9 +545,8 @@ onAddOperation3D={handleAddOperation3D}
             onHoverChange={onHoverChange}
             canvasTheme={canvasTheme}
             visualizerStates={visualizerStates}
+            visualizerArgs={visualizerArgs}
             eigenResult={eigenResult}
-            gramSchmidtBasis={gramSchmidtBasis}
-            svdResult={svdResult}
           />
         ) : (
           <ThreeRenderer
@@ -542,6 +557,9 @@ onAddOperation3D={handleAddOperation3D}
             computedResults={computedResults3D}
             hoveredVectorId={hoveredVectorId3D}
             onHoverChange={onHoverChange3D}
+            canvasTheme={canvasTheme}
+            visualizerStates={visualizerStates}
+            visualizerArgs={visualizerArgs}
           />
         )}
       </div>

@@ -24,6 +24,9 @@ interface ThreeRendererProps {
   computedResults: ComputedResult3D[];
   hoveredVectorId: string | null;
   onHoverChange: (vectorId: string | null) => void;
+  canvasTheme?: any;
+  visualizerStates?: Record<string, boolean>;
+  visualizerArgs?: Record<string, string[]>;
 }
 
 // ── Component ────────────────────────────────────────────────────
@@ -35,6 +38,9 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   computedResults,
   hoveredVectorId,
   onHoverChange,
+  canvasTheme,
+  visualizerStates,
+  visualizerArgs,
 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,11 +70,20 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     resetCamera: () => { managerRef.current?.resetCamera(); },
   }));
 
+  const canvasThemeRef = useRef(canvasTheme);
+  const visualizerStatesRef = useRef(visualizerStates);
+  const visualizerArgsRef = useRef(visualizerArgs);
+  const hoveredVectorIdRef = useRef<string | null>(hoveredVectorId);
+
   // Sync props to refs
   useEffect(() => { vectorsRef.current = vectors; }, [vectors]);
   useEffect(() => { matricesRef.current = matrices; }, [matrices]);
   useEffect(() => { activeMatrixIdRef.current = activeMatrixId; }, [activeMatrixId]);
   useEffect(() => { computedResultsRef.current = computedResults; }, [computedResults]);
+  useEffect(() => { canvasThemeRef.current = canvasTheme; }, [canvasTheme]);
+  useEffect(() => { visualizerStatesRef.current = visualizerStates; }, [visualizerStates]);
+  useEffect(() => { visualizerArgsRef.current = visualizerArgs; }, [visualizerArgs]);
+  useEffect(() => { hoveredVectorIdRef.current = hoveredVectorId; }, [hoveredVectorId]);
 
   // ── Build callback (stable reference) ────────────────────────
 
@@ -81,10 +96,13 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       vectors: vectorsRef.current,
       matrices: matricesRef.current,
       activeMatrixId: activeMatrixIdRef.current,
-      hoveredVectorId: null,
+      hoveredVectorId: hoveredVectorIdRef.current,
       draggingVectorId: null,
       computedResults: computedResultsRef.current,
-    };
+      canvasTheme: canvasThemeRef.current,
+      visualizerStates: visualizerStatesRef.current,
+      visualizerArgs: visualizerArgsRef.current,
+    } satisfies import('../lib/renderer/types').RenderState3D;
     updateScene(THREE, manager, state);
   }, []);
 
@@ -178,6 +196,22 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
   }, [vectors, matrices, activeMatrixId]);
 
+  // ── Trigger rebuild on theme changes ──────────────────────────
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    c.dispatchEvent(new Event('rebuild-scene'));
+  }, [canvasTheme]);
+
+  // ── Trigger rebuild on visualizer toggle changes ────────────
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    c.dispatchEvent(new Event('rebuild-scene'));
+  }, [visualizerStates, visualizerArgs]);
+
   // ── ResizeObserver ────────────────────────────────────────────
 
   useEffect(() => {
@@ -239,13 +273,31 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       });
 
       const intersects = raycaster.intersectObjects(arrowObjects, false);
-      const isHovering = intersects.length > 0 && intersects[0].distance < 1;
-      _c.style.cursor = isHovering ? 'pointer' : 'grab';
+
+      // Identify which vector was hit by walking up to find userData.vectorId
+      let hitVectorId: string | null = null;
+      if (intersects.length > 0 && intersects[0].distance < 1) {
+        let obj: any = intersects[0].object;
+        while (obj) {
+          if (obj.userData?.vectorId) {
+            hitVectorId = obj.userData.vectorId;
+            break;
+          }
+          obj = obj.parent;
+        }
+      }
+
+      if (hitVectorId !== hoveredVectorIdRef.current) {
+        hoveredVectorIdRef.current = hitVectorId;
+        onHoverChange(hitVectorId);
+      }
+
+      _c.style.cursor = hitVectorId ? 'pointer' : 'grab';
     }
 
     _c.addEventListener('pointermove', onPointerMove);
     return () => { _c.removeEventListener('pointermove', onPointerMove); };
-  }, []);
+  }, [onHoverChange]);
 
   // ── Render ─────────────────────────────────────────────────────
 

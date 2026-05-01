@@ -32,6 +32,7 @@ onPointerInteraction: (type: 'drag' | 'pan', data: any) => void;
 onHoverChange: (vectorId: string | null) => void;
 canvasTheme?: CanvasTheme;
 visualizerStates?: Record<string, boolean>;
+visualizerArgs?: Record<string, string[]>;
 eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
 gramSchmidtBasis?: Array<{ x: number; y: number }>;
 svdResult?: SVDResult2x2 | null;
@@ -70,6 +71,7 @@ onPointerInteraction,
 onHoverChange,
 canvasTheme,
 visualizerStates = {},
+visualizerArgs = {},
 eigenResult,
 gramSchmidtBasis,
 svdResult,
@@ -85,6 +87,7 @@ const activeMatrixIdRef = useRef<string | null>(activeMatrixId);
 const computedResultsRef = useRef<ComputedResult[]>(computedResults);
 const canvasThemeRef = useRef<CanvasTheme | undefined>(canvasTheme);
 const visualizerStatesRef = useRef<Record<string, boolean>>(visualizerStates);
+const visualizerArgsRef = useRef<Record<string, string[]>>(visualizerArgs);
 const eigenResultRef = useRef(eigenResult);
 const gramSchmidtBasisRef = useRef(gramSchmidtBasis);
 const svdResultRef = useRef(svdResult);
@@ -103,9 +106,6 @@ const dirtyRef = useRef<boolean>(false);
 const canvasWidthRef = useRef<number>(0);
 const canvasHeightRef = useRef<number>(0);
 
-// Static vs dynamic layer dirty flags
-const staticDirtyRef = useRef<boolean>(true);
-const dynamicDirtyRef = useRef<boolean>(true);
 
 // Sync React props to refs so render loop and handlers always read fresh data
 useEffect(() => {
@@ -137,6 +137,10 @@ visualizerStatesRef.current = visualizerStates;
 }, [visualizerStates]);
 
 useEffect(() => {
+visualizerArgsRef.current = visualizerArgs;
+}, [visualizerArgs]);
+
+useEffect(() => {
 eigenResultRef.current = eigenResult;
 }, [eigenResult]);
 useEffect(() => {
@@ -158,10 +162,10 @@ for (const entry of entries) {
 const rect = entry.contentRect;
 const dpr = window.devicePixelRatio ?? 1;
 
-canvas.width = Math.round(rect.width * dpr);
-canvas.height = Math.round(rect.height * dpr);
-canvas.style.width = `${rect.width}px`;
-canvas.style.height = `${rect.height}px`;
+canvas.width = Math.floor(rect.width * dpr);
+canvas.height = Math.floor(rect.height * dpr);
+canvas.style.width = `${Math.floor(rect.width)}px`;
+canvas.style.height = `${Math.floor(rect.height)}px`;
 
 canvasWidthRef.current = canvas.width;
 canvasHeightRef.current = canvas.height;
@@ -176,7 +180,7 @@ scale: viewportRef.current.scale || 60,
 viewportRef.current = newVp;
 }
 
-markDirty(true); // Viewport changed
+markDirty(); // Viewport changed
 }
 });
 
@@ -186,19 +190,14 @@ return () => observer.disconnect();
 
 // ── Render loop ────────────────────────────────────────────────
 
-function markDirty(forceStatic = false): void {
+function markDirty(): void {
 if (!dirtyRef.current) {
 dirtyRef.current = true;
 rAFRef.current = requestAnimationFrame(renderFrame);
 }
-if (forceStatic) {
-staticDirtyRef.current = true;
-}
-dynamicDirtyRef.current = true;
 }
 
 function renderFrame(): void {
-console.log('[CanvasRenderer] renderFrame called');
 dirtyRef.current = false;
 
 const canvas = canvasRef.current;
@@ -228,6 +227,7 @@ canvasWidth: cssWidth,
 canvasHeight: cssHeight,
 canvasTheme: canvasThemeRef.current,
 visualizerStates: visualizerStatesRef.current,
+visualizerArgs: visualizerArgsRef.current,
 eigenResult: eigenResultRef.current,
 gramSchmidtBasis: gramSchmidtBasisRef.current,
 svdResult: svdResultRef.current,
@@ -243,12 +243,10 @@ ctx.clearRect(0, 0, cssWidth, cssHeight);
 ctx.fillStyle = canvasThemeRef.current?.canvasBg ?? '#1a1a2e';
 ctx.fillRect(0, 0, cssWidth, cssHeight);
 
-// Only redraw static layers (grid/axes) when needed
-if (staticDirtyRef.current) {
+// Always draw grid/axes since clearRect wipes the entire canvas
+// The dirty flag optimization applies to expensive computations, not canvas clearing
 drawGrid(ctx, state);
 drawAxes(ctx, state);
-staticDirtyRef.current = false;
-}
 drawTransformedGrid(ctx, state);
 drawDeterminant(ctx, state);
 drawSpanShading(ctx, state);
@@ -267,9 +265,9 @@ ctx.restore();
 
 // Mark dirty whenever props change (synced via refs above)
 useEffect(() => {
-markDirty(true); // Viewport changed
+markDirty(); // Viewport changed
 // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [vectors, matrices, activeMatrixId, viewport, computedResults, canvasTheme, visualizerStates]);
+}, [vectors, matrices, activeMatrixId, viewport, computedResults, canvasTheme, visualizerStates, visualizerArgs]);
 
 // Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)
 useEffect(() => {
@@ -332,7 +330,7 @@ onPointerInteraction('pan', {});
 }
 
 updateCursor();
-markDirty(true); // Viewport changed
+markDirty(); // Viewport changed
 }
 
 function onPointerMove(e: PointerEvent) {
@@ -348,7 +346,7 @@ vectorId: draggingVectorIdRef.current,
 x: world.x,
 y: world.y,
 });
-markDirty(true); // Viewport changed
+markDirty(); // Viewport changed
 }
 
 // Panning
@@ -362,7 +360,7 @@ originY: panViewportStartRef.current.originY + dy,
 scale: panViewportStartRef.current.scale,
 };
 onPointerInteraction('pan', { viewport: viewportRef.current });
-markDirty(true); // Viewport changed - need static redraw
+markDirty(); // Viewport changed - need static redraw
 }
 
 // Hover detection (always check)
@@ -399,7 +397,7 @@ const newVp = zoomToward(vp, factor, coords.x, coords.y);
 
 viewportRef.current = newVp;
 onPointerInteraction('pan', { type: 'zoom', viewport: newVp });
-markDirty(true); // Zoom changed - need static redraw
+markDirty(); // Zoom changed - need static redraw
 }
 
 _canvas.addEventListener('pointerdown', onPointerDown);
@@ -418,10 +416,10 @@ _canvas.removeEventListener('wheel', onWheel);
 // ── Render ─────────────────────────────────────────────────────
 
 return (
-<div ref={containerRef} style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+<div ref={containerRef} className="relative h-full w-full overflow-hidden">
 <canvas
 ref={canvasRef}
-style={{ cursor: cursorStyle, display: 'block' }}
+className="block w-full h-full" style={{ cursor: cursorStyle }}
 />
 </div>
 );

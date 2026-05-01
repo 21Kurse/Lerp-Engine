@@ -57,110 +57,9 @@ export function multiply(a: Matrix3x3, b: Matrix3x3): Matrix3x3 {
   };
 }
 
-// ── Eigen decomposition via Jacobi method ───────────────────
-// Iterative Givens rotations on the symmetric part of the matrix.
-// Converges in <=50 iterations for 3x3 with epsilon=1e-10.
 
-function toArray(m: Matrix3x3): number[][] {
-  return [
-    [m.m00, m.m01, m.m02],
-    [m.m10, m.m11, m.m12],
-    [m.m20, m.m21, m.m22],
-  ];
-}
+// ── Characteristic polynomial solver for general matrices
 
-function symmetrize(a: number[][]): number[][] {
-  const n = a.length;
-  const s: number[][] = Array.from({ length: n }, () => new Array(n).fill(0));
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) {
-      s[i][j] = (a[i][j] + a[j][i]) / 2;
-    }
-  }
-  return s;
-}
-
-function offDiagonalNorm(a: number[][]): number {
-  let sum = 0;
-  for (let i = 0; i < a.length; i++) {
-    for (let j = 0; j < a.length; j++) {
-      if (i !== j) sum += a[i][j] * a[i][j];
-    }
-  }
-  return Math.sqrt(sum);
-}
-
-function jacobiEigensolve(a: number[][]): { values: number[]; vectors: number[][] } {
-  const n = a.length;
-  // Working copy
-  const T: number[][] = a.map(row => [...row]);
-  // Accumulator for eigenvectors (identity start)
-  const V: number[][] = Array.from({ length: n }, (_, i) =>
-    Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))
-  );
-
-  const epsilon = 1e-10;
-  const maxIter = 50;
-
-  for (let iter = 0; iter < maxIter; iter++) {
-    // Find largest off-diagonal element
-    let maxVal = 0;
-    let p = 0, q = 1;
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        if (Math.abs(T[i][j]) > maxVal) {
-          maxVal = Math.abs(T[i][j]);
-          p = i;
-          q = j;
-        }
-      }
-    }
-
-    if (maxVal < epsilon) break;
-
-    // Compute Givens rotation
-    const diff = T[q][q] - T[p][p];
-    const theta = 0.5 * Math.atan2(2 * T[p][q], diff || 1e-30);
-    const c = Math.cos(theta);
-    const s = Math.sin(theta);
-
-    // Apply rotation to T
-    const T_new: number[][] = T.map(row => [...row]);
-    for (let i = 0; i < n; i++) {
-      if (i !== p && i !== q) {
-        const ti = T[i][p];
-        const tj = T[i][q];
-        T_new[i][p] = T_new[p][i] = c * ti + s * tj;
-        T_new[i][q] = T_new[q][i] = -s * ti + c * tj;
-      }
-    }
-    T_new[p][p] = c * c * T[p][p] + 2 * s * c * T[p][q] + s * s * T[q][q];
-    T_new[q][q] = s * s * T[p][p] - 2 * s * c * T[p][q] + c * c * T[q][q];
-    T_new[p][q] = T_new[q][p] = 0;
-
-    // Apply rotation to eigenvector accumulator
-    const V_new: number[][] = V.map(row => [...row]);
-    for (let i = 0; i < n; i++) {
-      V_new[i][p] = c * V[i][p] + s * V[i][q];
-      V_new[i][q] = -s * V[i][p] + c * V[i][q];
-    }
-
-    Object.assign(T, T_new.map(row => row));
-    // Must use saved values — reassign V after computing all columns
-    for (let i = 0; i < n; i++) {
-      V[i][p] = V_new[i][p];
-      V[i][q] = V_new[i][q];
-    }
-  }
-
-  const values: number[] = [];
-  for (let i = 0; i < n; i++) values.push(T[i][i]);
-
-  return { values, vectors: V };
-}
-
-// ── Characteristic polynomial solver for non-symmetric matrices
-// Falls back to cubic formula when Jacobi residual is high.
 
 function solveCubic(a: number, b: number, c: number, d: number): number[] {
   // Solve ax^3 + bx^2 + cx + d = 0, return real roots
@@ -213,8 +112,6 @@ export function eigenDecomposition(m: Matrix3x3): EigenResult3D {
   const result: EigenResult3D = { real: [], complex: [] };
 
   // Step 1: Try Jacobi on symmetric part
-  const sym = symmetrize(toArray(m));
-  const jacobiResidual = offDiagonalNorm(sym);
 
   // Compute characteristic polynomial coefficients
   // det(A - lambda*I) = -lambda^3 + tr(A)*lambda^2 - C*lambda + det(A) = 0
@@ -288,7 +185,7 @@ export function eigenDecomposition(m: Matrix3x3): EigenResult3D {
 
     // Complex pair: the two remaining eigenvalues are roots of a quadratic
     // From (lambda - real_root)(lambda^2 + BL*lambda + CL) = 0
-    const B = C / lambda - tr; // derived from coefficient matching
+    const B = lambda - tr; // derived from coefficient matching
     const CL = -det / lambda;
     const quadDisc = B * B - 4 * CL;
 

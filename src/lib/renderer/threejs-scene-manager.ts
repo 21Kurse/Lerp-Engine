@@ -23,7 +23,7 @@ export class SceneManager {
     const OC = OrbitControls as any;
 
     this._scene = new THREE.Scene();
-    (this._scene as any).background = new THREE.Color('#1a1a2e');
+    (this._scene as any).background = new THREE.Color('#333333');
 
     this._camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
     (this._camera as any).position.set(8, 6, 8);
@@ -39,6 +39,12 @@ export class SceneManager {
     (this._controls as any).rotateSpeed = 0.7;
     (this._controls as any).zoomSpeed = 1.2;
     (this._controls as any).panSpeed = 0.8;
+  }
+
+  /** Update the scene background color (for theme changes). */
+  setBackground(color: string): void {
+    if (!this._scene) return;
+    (this._scene as any).background = new (this._scene as any).background.constructor(color);
   }
 
   setSize(width: number, height: number): void {

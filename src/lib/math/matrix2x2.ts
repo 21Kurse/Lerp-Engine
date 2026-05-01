@@ -14,7 +14,7 @@ type Pt = { x: number; y: number };
 
 /** Compute the determinant of a 2x2 matrix. */
 export function determinant(m: Mat): number {
-return m.a * m.d - m.b * c;
+return m.a * m.d - m.b * m.c;
 }
 
 /** Return the two column basis vectors e1 and e2 of the matrix. */
@@ -64,9 +64,9 @@ function eigenvectorFor(lambda: number): Pt {
 	if (Math.abs(m.b) > eps) {
 	return normalize({ x: m.b, y: lambda - m.a });
 	}
-	// If c != 0, use v = { x: lambda - c, y: c }.
+	// If c != 0, use v = { x: lambda - d, y: c }.
 	if (Math.abs(m.c) > eps) {
-	return normalize({ x: lambda - m.c, y: m.c });
+	return normalize({ x: lambda - m.d, y: m.c });
 	}
 	// Diagonal matrix (b === 0 && c === 0):
 	// Check for repeated eigenvalue (e.g. identity or zero matrix).

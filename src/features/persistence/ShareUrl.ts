@@ -10,7 +10,7 @@
  */
 
 export interface ShareableState {
-  vectors?: Array<{ id: string; x: number; y: number; color?: string }>;
+  vectors?: Array<{ id: string; x: number; y: number; z?: number; color?: string }>;
   matrices?: Array<{
     id: string;
     m00: number;
@@ -36,11 +36,17 @@ export interface ShareableState {
     showMatrices: boolean;
     gridColor: string;
     axesColor: string;
+    renderMode?: '2d' | '3d';
   };
   viewState?: {
     zoom: number;
     panX: number;
     panY: number;
+  };
+  viewState3D?: {
+    azimuth: number;
+    elevation: number;
+    distance: number;
   };
 }
 
@@ -192,12 +198,12 @@ export class ShareUrl {
     const compact: Record<string, unknown> = {};
 
     if (state.vectors && state.vectors.length > 0) {
-      compact.v = state.vectors.map((v) => [
-        v.id,
-        this.round(v.x),
-        this.round(v.y),
-        v.color,
-      ].filter((val) => val !== undefined));
+      compact.v = state.vectors.map((v) => {
+        const arr: (string | number)[] = [v.id, this.round(v.x), this.round(v.y)];
+        if (v.z !== undefined) arr.push(this.round(v.z));
+        if (v.color) arr.push(v.color);
+        return arr;
+      });
     }
 
     if (state.matrices && state.matrices.length > 0) {
@@ -233,6 +239,7 @@ export class ShareUrl {
       if (s.showMatrices !== true) settings.matrices = s.showMatrices;
       if (s.gridColor !== '#374151') settings.gridColor = s.gridColor;
       if (s.axesColor !== '#6b7280') settings.axesColor = s.axesColor;
+      if (s.renderMode) settings.renderMode = s.renderMode;
       if (Object.keys(settings).length > 0) {
         compact.s = settings;
       }
@@ -246,6 +253,17 @@ export class ShareUrl {
       if (v.panY !== 0) view.panY = this.round(v.panY);
       if (Object.keys(view).length > 0) {
         compact.view = view;
+      }
+    }
+
+    if (state.viewState3D) {
+      const v3 = state.viewState3D;
+      const view3: Record<string, unknown> = {};
+      if (v3.azimuth !== 0) view3.az = this.round(v3.azimuth);
+      if (v3.elevation !== 0) view3.el = this.round(v3.elevation);
+      if (v3.distance !== 1) view3.dist = this.round(v3.distance);
+      if (Object.keys(view3).length > 0) {
+        compact.view3d = view3;
       }
     }
 

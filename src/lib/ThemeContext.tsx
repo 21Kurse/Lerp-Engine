@@ -77,34 +77,34 @@ export const LIGHT_THEME: ThemePalette = {
 };
 
 export const DARK_THEME: ThemePalette = {
-  sidebarBg: '#1a1a2e',
-  sidebarBorder: '#2a2a4a',
-  cardBg: '#252545',
-  controlBg: '#2a2a4a',
-  controlHoverBg: '#3a3a5a',
+  sidebarBg: '#121212',
+  sidebarBorder: '#2a2a2a',
+  cardBg: '#1e1e1e',
+  controlBg: '#252525',
+  controlHoverBg: '#333333',
 
-  textPrimary: '#c8c8d8',
-  textSecondary: '#888',
-  textMuted: '#666',
+  textPrimary: '#e0e0e0',
+  textSecondary: '#a0a0a0',
+  textMuted: '#707070',
 
-  inputBg: '#1a1a2e',
-  inputText: '#c8c8d8',
+  inputBg: '#121212',
+  inputText: '#e0e0e0',
 
-  canvasBg: '#1a1a2e',
-  gridMinor: '#2a2a4a',
-  gridMajor: '#3a3a5a',
-  axisColor: '#666',
-  tickLabelColor: '#aaa',
+  canvasBg: '#0f0f0f',
+  gridMinor: '#222222',
+  gridMajor: '#333333',
+  axisColor: '#555555',
+  tickLabelColor: '#888888',
 
-  tooltipBg: '#1a1a2e',
-  tooltipText: '#eee',
+  tooltipBg: '#1e1e1e',
+  tooltipText: '#e0e0e0',
 
   accentHighlight: '#4ecdc4',
 
-  tabActiveBg: '#252545',
-  tabBorder: '#2a2a4a',
+  tabActiveBg: '#2a2a2a',
+  tabBorder: '#333333',
 
-  resultBg: '#252545',
+  resultBg: '#1e1e1e',
 };
 
 // ── Context ────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 // ── Provider ───────────────────────────────────────────────────
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>('light');
+  const [mode, setMode] = useState<ThemeMode>('dark');
 
   const toggleTheme = useCallback(() => {
     setMode((prev) => (prev === 'light' ? 'dark' : 'light'));

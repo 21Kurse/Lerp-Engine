@@ -28,7 +28,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="h-screen overflow-hidden" style={{ backgroundColor: '#e8e8ec' }}>
+      <body className="h-screen overflow-hidden">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
