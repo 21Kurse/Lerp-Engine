@@ -420,8 +420,6 @@ const handleClearResult = useCallback((id: string) => {
         color: result.color,
       };
       setVectors(prev => [...prev, newVector]);
-      // Remove the result after promoting
-      setComputedResults(prev => prev.filter(r => r.id !== result.id));
     },
     [vectors.length],
   );
@@ -492,7 +490,6 @@ const handleClearResult3D = useCallback((id: string) => {
         color: result.color,
       };
       setVectors3D(prev => [...prev, newVector]);
-      setComputedResults3D(prev => prev.filter(r => r.id !== result.id));
     },
     [vectors3D.length],
   );
