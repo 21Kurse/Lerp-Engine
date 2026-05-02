@@ -47,7 +47,7 @@ export interface ProjectionConfig {
 }
 
 export interface Rotation4D {
-  plane: 'xy' | 'xz' | 'xw' | 'yz' | 'yw' | 'zw';
+  plane: "xy" | "xz" | "xw" | "yz" | "yw" | "zw";
   angle: number;
 }
 
@@ -79,7 +79,10 @@ export class FourthDimension {
   private rotations: Rotation4D[];
   private container: HTMLElement | null;
 
-  constructor(container?: HTMLElement | null, config?: Partial<ProjectionConfig>) {
+  constructor(
+    container?: HTMLElement | null,
+    config?: Partial<ProjectionConfig>,
+  ) {
     this.config = {
       distance4D: config?.distance4D ?? 2,
       distance3D: config?.distance3D ?? 3,
@@ -170,42 +173,42 @@ export class FourthDimension {
       const sin = Math.sin(rotation.angle);
 
       switch (rotation.plane) {
-        case 'xy': {
+        case "xy": {
           const newX = x * cos - y * sin;
           const newY = x * sin + y * cos;
           x = newX;
           y = newY;
           break;
         }
-        case 'xz': {
+        case "xz": {
           const newX = x * cos - z * sin;
           const newZ = x * sin + z * cos;
           x = newX;
           z = newZ;
           break;
         }
-        case 'xw': {
+        case "xw": {
           const newX = x * cos - w * sin;
           const newW = x * sin + w * cos;
           x = newX;
           w = newW;
           break;
         }
-        case 'yz': {
+        case "yz": {
           const newY = y * cos - z * sin;
           const newZ = y * sin + z * cos;
           y = newY;
           z = newZ;
           break;
         }
-        case 'yw': {
+        case "yw": {
           const newY = y * cos - w * sin;
           const newW = y * sin + w * cos;
           y = newY;
           w = newW;
           break;
         }
-        case 'zw': {
+        case "zw": {
           const newZ = z * cos - w * sin;
           const newW = z * sin + w * cos;
           z = newZ;
@@ -309,7 +312,7 @@ export class FourthDimension {
    */
   projectTesseract(
     size: number = 1,
-    options?: { rotate?: Rotation4D[] }
+    options?: { rotate?: Rotation4D[] },
   ): {
     projectedVertices: (ProjectedPoint & { original: Vector4D })[];
     edges: TesseractEdge[];
@@ -353,7 +356,7 @@ export class FourthDimension {
   /**
    * Remove rotation for a plane.
    */
-  removeRotation(plane: Rotation4D['plane']): void {
+  removeRotation(plane: Rotation4D["plane"]): void {
     this.rotations = this.rotations.filter((r) => r.plane !== plane);
   }
 
@@ -386,32 +389,32 @@ export class FourthDimension {
     const step = options?.step ?? 0.1;
     const container = options?.container || this.container;
 
-    const slider = document.createElement('input');
-    slider.type = 'range';
+    const slider = document.createElement("input");
+    slider.type = "range";
     slider.min = String(min);
     slider.max = String(max);
     slider.step = String(step);
     slider.value = String(this.config.wSlice);
 
-    const label = document.createElement('label');
+    const label = document.createElement("label");
     label.textContent = `W-slice: ${this.config.wSlice.toFixed(2)}`;
-    label.style.display = 'block';
-    label.style.marginBottom = '8px';
+    label.style.display = "block";
+    label.style.marginBottom = "8px";
 
-    const valueSpan = document.createElement('span');
+    const valueSpan = document.createElement("span");
     valueSpan.textContent = String(this.config.wSlice.toFixed(2));
 
-    slider.addEventListener('input', (e) => {
+    slider.addEventListener("input", (e) => {
       const value = parseFloat((e.target as HTMLInputElement).value);
       this.config.wSlice = value;
       valueSpan.textContent = value.toFixed(2);
       options?.onChange?.(value);
     });
 
-    const wrapper = document.createElement('div');
-    wrapper.style.display = 'flex';
-    wrapper.style.flexDirection = 'column';
-    wrapper.style.gap = '4px';
+    const wrapper = document.createElement("div");
+    wrapper.style.display = "flex";
+    wrapper.style.flexDirection = "column";
+    wrapper.style.gap = "4px";
     wrapper.appendChild(label);
     wrapper.appendChild(slider);
 
@@ -457,7 +460,7 @@ export class FourthDimension {
  */
 export function createFourthDimension(
   container?: HTMLElement | null,
-  config?: Partial<ProjectionConfig>
+  config?: Partial<ProjectionConfig>,
 ): FourthDimension {
   return new FourthDimension(container, config);
 }

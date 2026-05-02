@@ -9,9 +9,9 @@
  * - Step precision control
  */
 
-import type { Mat2x2 } from '../../lib/math/types';
-import type { Matrix3x3 } from '../../types/index';
-import { nextMatrixName, MATRIX_COLORS } from '../../types/index';
+import type { Mat2x2 } from "../../lib/math/types";
+import type { Matrix3x3 } from "../../types/index";
+import { nextMatrixName, MATRIX_COLORS } from "../../types/index";
 
 export interface MatrixSliderConfig {
   showLabels: boolean;
@@ -20,13 +20,13 @@ export interface MatrixSliderConfig {
   min: number;
   max: number;
   step: number;
-  orientation: 'horizontal' | 'vertical';
+  orientation: "horizontal" | "vertical";
   color: string;
 }
 
 export interface MatrixSliderState {
   matrix: Mat2x2 | Matrix3x3;
-  type: '2x2' | '3x3';
+  type: "2x2" | "3x3";
 }
 
 export interface SliderChange {
@@ -47,19 +47,19 @@ export class MatrixSliders {
   private config: Required<MatrixSliderConfig>;
   private onChange: SliderCallback | null;
   private matrix: Mat2x2 | Matrix3x3 | null;
-  private matrixType: '2x2' | '3x3';
+  private matrixType: "2x2" | "3x3";
 
   constructor(
     container: HTMLElement | null,
     config?: Partial<MatrixSliderConfig>,
-    onChange?: SliderCallback
+    onChange?: SliderCallback,
   ) {
     this.container = container ?? null;
     this.sliders = new Map();
     this.labels = new Map();
     this.onChange = onChange ?? null;
     this.matrix = null;
-    this.matrixType = '2x2';
+    this.matrixType = "2x2";
 
     this.config = {
       showLabels: config?.showLabels ?? true,
@@ -68,8 +68,8 @@ export class MatrixSliders {
       min: config?.min ?? -5,
       max: config?.max ?? 5,
       step: config?.step ?? 0.1,
-      orientation: config?.orientation ?? 'horizontal',
-      color: config?.color ?? '#3498db',
+      orientation: config?.orientation ?? "horizontal",
+      color: config?.color ?? "#3498db",
     };
   }
 
@@ -78,7 +78,7 @@ export class MatrixSliders {
    */
   setMatrix(matrix: Mat2x2 | Matrix3x3, autoRender: boolean = true): void {
     this.matrix = matrix;
-    this.matrixType = 'm00' in matrix ? '3x3' : '2x2';
+    this.matrixType = "m00" in matrix ? "3x3" : "2x2";
     if (autoRender) {
       this.render();
     }
@@ -124,21 +124,29 @@ export class MatrixSliders {
    * Reset all sliders to identity matrix values.
    */
   reset(): void {
-    if (this.matrixType === '2x2') {
+    if (this.matrixType === "2x2") {
       this.matrix = {
-        id: 'identity-2x2',
-        name: 'I',
-        a: 1, b: 0,
-        c: 0, d: 1,
+        id: "identity-2x2",
+        name: "I",
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
         color: this.config.color,
       };
     } else {
       this.matrix = {
-        id: 'identity-3x3',
-        name: 'I',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
+        id: "identity-3x3",
+        name: "I",
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
         color: this.config.color,
       };
     }
@@ -151,19 +159,19 @@ export class MatrixSliders {
   render(): void {
     if (!this.container || !this.matrix) return;
 
-    this.container.innerHTML = '';
+    this.container.innerHTML = "";
     this.sliders.clear();
     this.labels.clear();
 
-    const wrapper = document.createElement('div');
-    wrapper.className = 'matrix-sliders';
-    wrapper.style.display = 'grid';
-    wrapper.style.gap = '12px';
-    wrapper.style.padding = '16px';
-    wrapper.style.backgroundColor = '#f8f9fa';
-    wrapper.style.borderRadius = '8px';
+    const wrapper = document.createElement("div");
+    wrapper.className = "matrix-sliders";
+    wrapper.style.display = "grid";
+    wrapper.style.gap = "12px";
+    wrapper.style.padding = "16px";
+    wrapper.style.backgroundColor = "#f8f9fa";
+    wrapper.style.borderRadius = "8px";
 
-    if (this.matrixType === '2x2') {
+    if (this.matrixType === "2x2") {
       this.render2x2Sliders(wrapper);
     } else {
       this.render3x3Sliders(wrapper);
@@ -177,10 +185,10 @@ export class MatrixSliders {
    */
   private render2x2Sliders(container: HTMLElement): void {
     const matrix = this.matrix as Mat2x2;
-    const elements = ['a', 'b', 'c', 'd'] as const;
-    const labels = ['a (0,0)', 'b (0,1)', 'c (1,0)', 'd (1,1)'];
+    const elements = ["a", "b", "c", "d"] as const;
+    const labels = ["a (0,0)", "b (0,1)", "c (1,0)", "d (1,1)"];
 
-    container.style.gridTemplateColumns = 'repeat(2, 1fr)';
+    container.style.gridTemplateColumns = "repeat(2, 1fr)";
 
     elements.forEach((elem, index) => {
       const value = matrix[elem] as number;
@@ -188,7 +196,7 @@ export class MatrixSliders {
         elem,
         labels[index],
         value,
-        container
+        container,
       );
       container.appendChild(sliderGroup);
     });
@@ -200,17 +208,29 @@ export class MatrixSliders {
   private render3x3Sliders(container: HTMLElement): void {
     const matrix = this.matrix as Matrix3x3;
     const elements: Array<keyof Matrix3x3> = [
-      'm00', 'm01', 'm02',
-      'm10', 'm11', 'm12',
-      'm20', 'm21', 'm22'
+      "m00",
+      "m01",
+      "m02",
+      "m10",
+      "m11",
+      "m12",
+      "m20",
+      "m21",
+      "m22",
     ];
     const labels = [
-      'm₀₀ (0,0)', 'm₀₁ (0,1)', 'm₀₂ (0,2)',
-      'm₁₀ (1,0)', 'm₁₁ (1,1)', 'm₁₂ (1,2)',
-      'm₂₀ (2,0)', 'm₂₁ (2,1)', 'm₂₂ (2,2)'
+      "m₀₀ (0,0)",
+      "m₀₁ (0,1)",
+      "m₀₂ (0,2)",
+      "m₁₀ (1,0)",
+      "m₁₁ (1,1)",
+      "m₁₂ (1,2)",
+      "m₂₀ (2,0)",
+      "m₂₁ (2,1)",
+      "m₂₂ (2,2)",
     ];
 
-    container.style.gridTemplateColumns = 'repeat(3, 1fr)';
+    container.style.gridTemplateColumns = "repeat(3, 1fr)";
 
     elements.forEach((elem, index) => {
       const value = matrix[elem] as number;
@@ -218,7 +238,7 @@ export class MatrixSliders {
         elem,
         labels[index],
         value,
-        container
+        container,
       );
       container.appendChild(sliderGroup);
     });
@@ -231,38 +251,38 @@ export class MatrixSliders {
     element: string,
     label: string,
     value: number,
-    container: HTMLElement
+    container: HTMLElement,
   ): HTMLElement {
-    const group = document.createElement('div');
-    group.style.display = 'flex';
-    group.style.flexDirection = 'column';
-    group.style.gap = '4px';
-    group.style.padding = '8px';
-    group.style.backgroundColor = '#fff';
-    group.style.borderRadius = '4px';
-    group.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+    const group = document.createElement("div");
+    group.style.display = "flex";
+    group.style.flexDirection = "column";
+    group.style.gap = "4px";
+    group.style.padding = "8px";
+    group.style.backgroundColor = "#fff";
+    group.style.borderRadius = "4px";
+    group.style.boxShadow = "0 1px 3px rgba(0,0,0,0.1)";
 
     // Label
     if (this.config.showLabels) {
-      const labelEl = document.createElement('span');
+      const labelEl = document.createElement("span");
       labelEl.textContent = label;
-      labelEl.style.fontSize = '12px';
-      labelEl.style.color = '#666';
-      labelEl.style.fontWeight = '500';
+      labelEl.style.fontSize = "12px";
+      labelEl.style.color = "#666";
+      labelEl.style.fontWeight = "500";
       group.appendChild(labelEl);
     }
 
     // Slider
-    const slider = document.createElement('input');
-    slider.type = 'range';
+    const slider = document.createElement("input");
+    slider.type = "range";
     slider.min = String(this.config.min);
     slider.max = String(this.config.max);
     slider.step = String(this.config.step);
     slider.value = String(value);
-    slider.style.width = '100%';
+    slider.style.width = "100%";
     slider.style.accentColor = this.config.color;
 
-    slider.addEventListener('input', (e) => {
+    slider.addEventListener("input", (e) => {
       const newValue = parseFloat((e.target as HTMLInputElement).value);
       this.setElement(element, newValue);
     });
@@ -272,18 +292,20 @@ export class MatrixSliders {
 
     // Value display
     if (this.config.showValue) {
-      const valueEl = document.createElement('span');
+      const valueEl = document.createElement("span");
       valueEl.textContent = value.toFixed(2);
-      valueEl.style.fontSize = '14px';
-      valueEl.style.color = '#333';
-      valueEl.style.fontFamily = 'monospace';
-      valueEl.style.textAlign = 'center';
+      valueEl.style.fontSize = "14px";
+      valueEl.style.color = "#333";
+      valueEl.style.fontFamily = "monospace";
+      valueEl.style.textAlign = "center";
       this.labels.set(element, valueEl);
       group.appendChild(valueEl);
 
       // Update value display on change
-      slider.addEventListener('input', (e) => {
-        valueEl.textContent = parseFloat((e.target as HTMLInputElement).value).toFixed(2);
+      slider.addEventListener("input", (e) => {
+        valueEl.textContent = parseFloat(
+          (e.target as HTMLInputElement).value,
+        ).toFixed(2);
       });
     }
 
@@ -316,7 +338,7 @@ export class MatrixSliders {
    */
   destroy(): void {
     if (this.container) {
-      this.container.innerHTML = '';
+      this.container.innerHTML = "";
     }
     this.sliders.clear();
     this.labels.clear();
@@ -331,7 +353,7 @@ export class MatrixSliders {
 export function createMatrixSliders(
   container: HTMLElement | null,
   config?: Partial<MatrixSliderConfig>,
-  onChange?: SliderCallback
+  onChange?: SliderCallback,
 ): MatrixSliders {
   return new MatrixSliders(container, config, onChange);
 }
