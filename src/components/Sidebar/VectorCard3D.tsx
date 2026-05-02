@@ -151,7 +151,7 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
                   color: theme.inputText,
                   fontSize: '0.8rem',
                   fontFamily: 'monospace',
-                  borderColor: invalid ? '#ef4444' : 'transparent',
+                  borderColor: invalid ? '#712525' : 'transparent',
                   borderWidth: invalid ? '1px' : 0,
                   borderStyle: 'solid',
                 }}
