@@ -7,49 +7,15 @@ import {
   ProjectionConfig,
   ProjectionResult,
 } from '../../../src/features/visualizers/ProjectionSnapper';
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-  globalAlpha: number = 1;
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-  setLineDash() {}
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('ProjectionSnapper', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should create instance', () => {
@@ -57,18 +23,18 @@ describe('ProjectionSnapper', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryProj = createProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    const factoryProj = createProjectionSnapper(canvas);
     expect(factoryProj).toBeInstanceOf(ProjectionSnapper);
   });
 });
 
 describe('setVectors', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should set new vectors', () => {
@@ -80,12 +46,12 @@ describe('setVectors', () => {
 });
 
 describe('getResult', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should return result with all properties', () => {
@@ -133,12 +99,12 @@ describe('getResult', () => {
 });
 
 describe('computeProjection', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should project vector onto unit vector', () => {
@@ -176,12 +142,12 @@ describe('computeProjection', () => {
 });
 
 describe('scalar calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should compute scalar for unit vector', () => {
@@ -208,12 +174,12 @@ describe('scalar calculation', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should render without errors', () => {
@@ -242,12 +208,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should update configuration', () => {
@@ -272,12 +238,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should return current configuration', () => {
@@ -330,12 +296,12 @@ describe('ProjectionResult interface', () => {
 });
 
 describe('orthogonality verification', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should verify orthogonality for axis projection', () => {
@@ -358,12 +324,12 @@ describe('orthogonality verification', () => {
 });
 
 describe('special cases', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let proj: ProjectionSnapper;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    proj = new ProjectionSnapper(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    proj = new ProjectionSnapper(canvas);
   });
 
   test('should handle vector parallel to projection line', () => {

@@ -1,4 +1,14 @@
-import type { Vector2D, Matrix2x2, Viewport, ComputedResult, Vector3D, Matrix3x3, ComputedResult3D, EigenPair, ComplexEigenPair } from '../../types/index';
+import type {
+  Vector2D,
+  Matrix2x2,
+  Viewport,
+  ComputedResult,
+  Vector3D,
+  Matrix3x3,
+  ComputedResult3D,
+  EigenPair,
+  ComplexEigenPair,
+} from '../../types/index';
 import type { SVDResult2x2 } from '../math/svd';
 
 /** Canvas-relevant theme colors passed into the render loop. */

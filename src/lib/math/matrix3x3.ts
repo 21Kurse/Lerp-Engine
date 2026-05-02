@@ -17,9 +17,15 @@ export function identityMatrix(): Matrix3x3 {
   return {
     id: '__identity__',
     name: 'I',
-    m00: 1, m01: 0, m02: 0,
-    m10: 0, m11: 1, m12: 0,
-    m20: 0, m21: 0, m22: 1,
+    m00: 1,
+    m01: 0,
+    m02: 0,
+    m10: 0,
+    m11: 1,
+    m12: 0,
+    m20: 0,
+    m21: 0,
+    m22: 1,
     color: '#888',
   };
 }
@@ -57,9 +63,7 @@ export function multiply(a: Matrix3x3, b: Matrix3x3): Matrix3x3 {
   };
 }
 
-
 // ── Characteristic polynomial solver for general matrices
-
 
 function solveCubic(a: number, b: number, c: number, d: number): number[] {
   // Solve ax^3 + bx^2 + cx + d = 0, return real roots
@@ -74,7 +78,7 @@ function solveCubic(a: number, b: number, c: number, d: number): number[] {
   // Depressed cubic substitution: x = t - b/(3a)
   const p = (3 * a * c - b * b) / (3 * a * a);
   const q = (2 * b * b * b - 9 * a * b * c + 27 * a * a * d) / (27 * a * a * a);
-  const disc = (q * q / 4) + (p * p * p / 27);
+  const disc = (q * q) / 4 + (p * p * p) / 27;
 
   const shift = b / (3 * a);
   const roots: number[] = [];
@@ -90,10 +94,10 @@ function solveCubic(a: number, b: number, c: number, d: number): number[] {
   } else if (disc < -1e-15) {
     // Three real roots (trigonometric method)
     const m = 2 * Math.sqrt(-p / 3);
-    const theta = Math.acos((3 * q) / (2 * p) * Math.sqrt(-3 / p)) / 3;
+    const theta = Math.acos(((3 * q) / (2 * p)) * Math.sqrt(-3 / p)) / 3;
     roots.push(2 * m * Math.cos(theta) - shift);
-    roots.push(2 * m * Math.cos(theta - 2 * Math.PI / 3) - shift);
-    roots.push(2 * m * Math.cos(theta - 4 * Math.PI / 3) - shift);
+    roots.push(2 * m * Math.cos(theta - (2 * Math.PI) / 3) - shift);
+    roots.push(2 * m * Math.cos(theta - (4 * Math.PI) / 3) - shift);
   } else {
     // Multiple root
     if (Math.abs(p) < 1e-15 && Math.abs(q) < 1e-15) {
@@ -116,9 +120,11 @@ export function eigenDecomposition(m: Matrix3x3): EigenResult3D {
   // Compute characteristic polynomial coefficients
   // det(A - lambda*I) = -lambda^3 + tr(A)*lambda^2 - C*lambda + det(A) = 0
   const tr = m.m00 + m.m11 + m.m22;
-  const C = (m.m00 * m.m11 - m.m01 * m.m10) +
-            (m.m00 * m.m22 - m.m02 * m.m20) +
-            (m.m11 * m.m22 - m.m12 * m.m21);
+  const C =
+    m.m00 * m.m11 -
+    m.m01 * m.m10 +
+    (m.m00 * m.m22 - m.m02 * m.m20) +
+    (m.m11 * m.m22 - m.m12 * m.m21);
   const det = determinant(m);
 
   // Solve: lambda^3 - tr*lambda^2 + C*lambda - det = 0
@@ -137,7 +143,7 @@ export function eigenDecomposition(m: Matrix3x3): EigenResult3D {
       let v: Vec3 | null = null;
 
       // Try pairs of rows to find a non-zero cross product
-      const rows = mat.map(r => ({ x: r[0], y: r[1], z: r[2] }));
+      const rows = mat.map((r) => ({ x: r[0], y: r[1], z: r[2] }));
       for (let i = 0; i < 3 && !v; i++) {
         for (let j = i + 1; j < 3 && !v; j++) {
           const cx = rows[i].y * rows[j].z - rows[i].z * rows[j].y;
@@ -167,7 +173,7 @@ export function eigenDecomposition(m: Matrix3x3): EigenResult3D {
     ];
 
     let v: Vec3 = { x: 1, y: 0, z: 0 };
-    const rows = mat.map(r => ({ x: r[0], y: r[1], z: r[2] }));
+    const rows = mat.map((r) => ({ x: r[0], y: r[1], z: r[2] }));
     for (let i = 0; i < 3; i++) {
       for (let j = i + 1; j < 3; j++) {
         const cx = rows[i].y * rows[j].z - rows[i].z * rows[j].y;

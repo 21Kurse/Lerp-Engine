@@ -100,7 +100,10 @@ export class ExportMedia {
   /**
    * Export canvas to JPEG data URL.
    */
-  exportToJpeg(canvas: HTMLCanvasElement, options?: { quality?: number; scale?: number }): MediaExportResult {
+  exportToJpeg(
+    canvas: HTMLCanvasElement,
+    options?: { quality?: number; scale?: number }
+  ): MediaExportResult {
     const scale = options?.scale ?? this.config.scale;
     const quality = options?.quality ?? this.config.quality;
     const width = canvas.width * scale;
@@ -136,7 +139,10 @@ export class ExportMedia {
   /**
    * Export canvas to WebP data URL.
    */
-  exportToWebp(canvas: HTMLCanvasElement, options?: { quality?: number; scale?: number }): MediaExportResult {
+  exportToWebp(
+    canvas: HTMLCanvasElement,
+    options?: { quality?: number; scale?: number }
+  ): MediaExportResult {
     const scale = options?.scale ?? this.config.scale;
     const quality = options?.quality ?? this.config.quality;
     const width = canvas.width * scale;
@@ -172,7 +178,11 @@ export class ExportMedia {
   /**
    * Export canvas to configured format.
    */
-  export(canvas: HTMLCanvasElement, format?: 'png' | 'jpeg' | 'webp', options?: { scale?: number }): MediaExportResult {
+  export(
+    canvas: HTMLCanvasElement,
+    format?: 'png' | 'jpeg' | 'webp',
+    options?: { scale?: number }
+  ): MediaExportResult {
     const targetFormat = format ?? this.config.format;
 
     switch (targetFormat) {
@@ -315,7 +325,10 @@ export class ExportMedia {
   /**
    * Batch export multiple canvases.
    */
-  batchExport(canvases: HTMLCanvasElement[], format?: 'png' | 'jpeg' | 'webp'): MediaExportResult[] {
+  batchExport(
+    canvases: HTMLCanvasElement[],
+    format?: 'png' | 'jpeg' | 'webp'
+  ): MediaExportResult[] {
     return canvases.map((canvas) => this.export(canvas, format));
   }
 

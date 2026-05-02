@@ -116,13 +116,7 @@ export class PostProcessingLayer {
     ];
 
     for (const offset of offsets) {
-      this.ctx.drawImage(
-        this.canvas,
-        offset.x,
-        offset.y,
-        width,
-        height
-      );
+      this.ctx.drawImage(this.canvas, offset.x, offset.y, width, height);
     }
 
     this.ctx.restore();

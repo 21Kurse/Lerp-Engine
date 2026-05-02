@@ -134,9 +134,12 @@ export class SnapToMath {
    * Calculate distance from point to line segment.
    */
   private distanceToLine(
-    px: number, py: number,
-    x1: number, y1: number,
-    x2: number, y2: number
+    px: number,
+    py: number,
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number
   ): number {
     const A = px - x1;
     const B = py - y1;
@@ -173,7 +176,8 @@ export class SnapToMath {
    * Find snap targets for a given position.
    */
   findSnapTargets(
-    x: number, y: number,
+    x: number,
+    y: number,
     vectors?: Array<{ id: string; x: number; y: number }>,
     matrices?: Array<{ id: string; x: number; y: number }>
   ): SnapTarget[] {
@@ -292,7 +296,12 @@ export class SnapToMath {
   /**
    * Snap a position to the nearest snap target.
    */
-  snap(x: number, y: number, vectors?: Array<{ id: string; x: number; y: number }>, matrices?: Array<{ id: string; x: number; y: number }>): SnapResult {
+  snap(
+    x: number,
+    y: number,
+    vectors?: Array<{ id: string; x: number; y: number }>,
+    matrices?: Array<{ id: string; x: number; y: number }>
+  ): SnapResult {
     if (!this.config.enabled) {
       return {
         originalX: x,

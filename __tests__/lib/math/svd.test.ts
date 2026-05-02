@@ -92,7 +92,6 @@ describe('svd2x2', () => {
   });
 });
 
-
 // Helper: Convert singular values to diagonal matrix
 function sigmaToMatrix(sigma: [number, number]): Mat2x2 {
   return {

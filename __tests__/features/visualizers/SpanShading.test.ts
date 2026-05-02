@@ -7,47 +7,15 @@ import {
   SpanConfig,
   SpanResult,
 } from '../../../src/features/visualizers/SpanShading';
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('SpanShading', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should create instance', () => {
@@ -55,7 +23,7 @@ describe('SpanShading', () => {
   });
 
   test('should create via factory function', () => {
-    const factorySpan = createSpanShading(canvas as unknown as HTMLCanvasElement);
+    const factorySpan = createSpanShading(canvas);
     expect(factorySpan).toBeInstanceOf(SpanShading);
   });
 
@@ -67,12 +35,12 @@ describe('SpanShading', () => {
 });
 
 describe('setVectors', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should set new vectors', () => {
@@ -86,12 +54,12 @@ describe('setVectors', () => {
 });
 
 describe('getResult', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should return span result with all properties', () => {
@@ -130,12 +98,12 @@ describe('getResult', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should render without errors', () => {
@@ -159,12 +127,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should update configuration', () => {
@@ -190,12 +158,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should return current configuration', () => {
@@ -245,12 +213,12 @@ describe('SpanResult interface', () => {
 });
 
 describe('area calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should calculate area for unit square', () => {
@@ -275,12 +243,12 @@ describe('area calculation', () => {
 });
 
 describe('linear independence', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let span: SpanShading;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    span = new SpanShading(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    span = new SpanShading(canvas);
   });
 
   test('should detect orthogonal vectors as independent', () => {

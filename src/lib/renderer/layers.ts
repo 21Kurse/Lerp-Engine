@@ -1,7 +1,12 @@
 import type { RenderState } from './types';
 import { worldToCanvas, canvasToWorld } from '../math/viewport';
 import { magnitude, angleDeg, normalize } from '../math/vector2d';
-import { basisVectors, eigenDecomposition, transformPoint, determinant as matrixDeterminant } from '../math/matrix2x2';
+import {
+  basisVectors,
+  eigenDecomposition,
+  transformPoint,
+  determinant as matrixDeterminant,
+} from '../math/matrix2x2';
 import { orthonormalize } from '../math/gram-schmidt';
 import { svd2x2 } from '../math/svd';
 import { fitLine } from '../math/least-squares';
@@ -42,14 +47,8 @@ function drawArrow(
 
   ctx.beginPath();
   ctx.moveTo(toX, toY);
-  ctx.lineTo(
-    toX - headLen * Math.cos(angle + 0.4),
-    toY - headLen * Math.sin(angle + 0.4)
-  );
-  ctx.lineTo(
-    toX - headLen * Math.cos(angle - 0.4),
-    toY - headLen * Math.sin(angle - 0.4)
-  );
+  ctx.lineTo(toX - headLen * Math.cos(angle + 0.4), toY - headLen * Math.sin(angle + 0.4));
+  ctx.lineTo(toX - headLen * Math.cos(angle - 0.4), toY - headLen * Math.sin(angle - 0.4));
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
@@ -85,15 +84,9 @@ function roundRect(
 // ── Draw layers (exported) ─────────────────────────────────────
 
 /** Infinite grid clipped to viewport. */
-export function drawGrid(
-  ctx: CanvasRenderingContext2D,
-  state: RenderState
-): void {
+export function drawGrid(ctx: CanvasRenderingContext2D, state: RenderState): void {
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
-  const br = canvasToWorld(
-    { x: state.canvasWidth, y: state.canvasHeight },
-    state.viewport
-  );
+  const br = canvasToWorld({ x: state.canvasWidth, y: state.canvasHeight }, state.viewport);
 
   const minX = Math.min(tl.x, br.x);
   const maxX = Math.max(tl.x, br.x);
@@ -136,15 +129,9 @@ export function drawGrid(
 }
 
 /** X/Y axes with numbered ticks. */
-export function drawAxes(
-  ctx: CanvasRenderingContext2D,
-  state: RenderState
-): void {
+export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): void {
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
-  const br = canvasToWorld(
-    { x: state.canvasWidth, y: state.canvasHeight },
-    state.viewport
-  );
+  const br = canvasToWorld({ x: state.canvasWidth, y: state.canvasHeight }, state.viewport);
 
   const minX = Math.min(tl.x, br.x);
   const maxX = Math.max(tl.x, br.x);
@@ -214,23 +201,22 @@ export function drawAxes(
 }
 
 /** Semi-transparent transformed grid overlay when a matrix is active. */
-export function drawTransformedGrid(
-  ctx: CanvasRenderingContext2D,
-  state: RenderState
-): void {
+export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.activeMatrixId) return;
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
 
   // Hide at extreme zoom or when matrix values are very large — transformed grid becomes visual noise
-  const maxVal = Math.max(Math.abs(matrix.a), Math.abs(matrix.b), Math.abs(matrix.c), Math.abs(matrix.d));
+  const maxVal = Math.max(
+    Math.abs(matrix.a),
+    Math.abs(matrix.b),
+    Math.abs(matrix.c),
+    Math.abs(matrix.d)
+  );
   if (state.viewport.scale > 200 || maxVal > 10) return;
 
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
-  const br = canvasToWorld(
-    { x: state.canvasWidth, y: state.canvasHeight },
-    state.viewport
-  );
+  const br = canvasToWorld({ x: state.canvasWidth, y: state.canvasHeight }, state.viewport);
   const minX = Math.min(tl.x, br.x) - 1;
   const maxX = Math.max(tl.x, br.x) + 1;
   const minY = Math.min(tl.y, br.y) - 1;
@@ -278,10 +264,7 @@ export function drawTransformedGrid(
 }
 
 /** Draw basis vectors e1', e2' from origin. */
-export function drawBasisVectors(
-  ctx: CanvasRenderingContext2D,
-  state: RenderState
-): void {
+export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.basisVectors) return;
   if (!state.activeMatrixId) return;
   const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
@@ -293,31 +276,12 @@ export function drawBasisVectors(
   const e1C = worldToCanvas(e1, state.viewport);
   const e2C = worldToCanvas(e2, state.viewport);
 
-  drawArrow(
-    ctx,
-    originC.x,
-    originC.y,
-    e1C.x,
-    e1C.y,
-    'rgba(150, 150, 150, 0.4)',
-    "e1'"
-  );
-  drawArrow(
-    ctx,
-    originC.x,
-    originC.y,
-    e2C.x,
-    e2C.y,
-    'rgba(150, 150, 150, 0.4)',
-    "e2'"
-  );
+  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, 'rgba(150, 150, 150, 0.4)', "e1'");
+  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, 'rgba(150, 150, 150, 0.4)', "e2'");
 }
 
 /** Draw eigenvectors as dashed arrows for real eigenpairs. */
-export function drawEigenvectors(
-  ctx: CanvasRenderingContext2D,
-  state: RenderState
-): void {
+export function drawEigenvectors(ctx: CanvasRenderingContext2D, state: RenderState): void {
   // Respect visibility toggle — hide eigenvectors when toggled off
   if (!state.visualizerStates?.eigenvectors) return;
   if (!state.activeMatrixId) return;
@@ -350,10 +314,7 @@ export function drawEigenvectors(
 }
 
 /** Draw user vectors and computed result vectors. */
-export function drawVectors(
-  ctx: CanvasRenderingContext2D,
-  state: RenderState
-): void {
+export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): void {
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
   const arrowLen = 10;
 
@@ -361,15 +322,7 @@ export function drawVectors(
   for (const v of state.vectors) {
     const headC = worldToCanvas({ x: v.x, y: v.y }, state.viewport);
 
-    drawArrow(
-      ctx,
-      originC.x,
-      originC.y,
-      headC.x,
-      headC.y,
-      v.color,
-      v.name
-    );
+    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, v.color, v.name);
 
     // Drag ring at the vector head
     const isDragging = state.draggingVectorId === v.id;
@@ -400,23 +353,12 @@ export function drawVectors(
     const headC = worldToCanvas(cr.vector, state.viewport);
     const alphaColor = cr.color + 'aa';
 
-    drawArrow(
-      ctx,
-      originC.x,
-      originC.y,
-      headC.x,
-      headC.y,
-      alphaColor,
-      cr.label
-    );
+    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, alphaColor, cr.label);
   }
 }
 
 /** Draw tooltip info box for hovered vector. */
-export function drawTooltips(
-  ctx: CanvasRenderingContext2D,
-  state: RenderState
-): void {
+export function drawTooltips(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.hoveredVectorId) return;
   const v = state.vectors.find((vec) => vec.id === state.hoveredVectorId);
   if (!v) return;
@@ -443,7 +385,7 @@ export function drawTooltips(
   const boxH = lineHeight * 3 + padding * 2;
 
   // Position: default is to the right of the arrowhead
-  let headC = worldToCanvas(vec, state.viewport);
+  const headC = worldToCanvas(vec, state.viewport);
   let boxX = headC.x + 14;
   let boxY = headC.y - 14;
 
@@ -485,7 +427,7 @@ export function drawTooltips(
 export function drawDeterminant(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.determinant) return;
   if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find(m => m.id === state.activeMatrixId);
+  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
 
   const origin = worldToCanvas({ x: 0, y: 0 }, state.viewport);
@@ -513,8 +455,12 @@ export function drawSpanShading(ctx: CanvasRenderingContext2D, state: RenderStat
   if (state.vectors.length < 2) return;
 
   const args = state.visualizerArgs?.['spanShading'];
-  const v1 = args?.[0] ? state.vectors.find(v => v.id === args[0]) || state.vectors[0] : state.vectors[0];
-  const v2 = args?.[1] ? state.vectors.find(v => v.id === args[1]) || state.vectors[1] || state.vectors[0] : state.vectors[1] || state.vectors[0];
+  const v1 = args?.[0]
+    ? state.vectors.find((v) => v.id === args[0]) || state.vectors[0]
+    : state.vectors[0];
+  const v2 = args?.[1]
+    ? state.vectors.find((v) => v.id === args[1]) || state.vectors[1] || state.vectors[0]
+    : state.vectors[1] || state.vectors[0];
   if (!v1 || !v2) return;
 
   const origin = worldToCanvas({ x: 0, y: 0 }, state.viewport);
@@ -542,10 +488,12 @@ export function drawGramSchmidt(ctx: CanvasRenderingContext2D, state: RenderStat
   if (state.vectors.length < 2) return;
 
   // Use pre-computed basis if available
-  const basis = state.gramSchmidtBasis ?? orthonormalize([
-    { x: state.vectors[0].x, y: state.vectors[0].y },
-    { x: state.vectors[1].x, y: state.vectors[1].y }
-  ]);
+  const basis =
+    state.gramSchmidtBasis ??
+    orthonormalize([
+      { x: state.vectors[0].x, y: state.vectors[0].y },
+      { x: state.vectors[1].x, y: state.vectors[1].y },
+    ]);
 
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
 
@@ -559,7 +507,7 @@ export function drawGramSchmidt(ctx: CanvasRenderingContext2D, state: RenderStat
 export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.svd) return;
   if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find(m => m.id === state.activeMatrixId);
+  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
 
   // Use pre-computed SVD if available
@@ -585,7 +533,7 @@ export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void
 export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.kernelImage) return;
   if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find(m => m.id === state.activeMatrixId);
+  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
   if (!matrix) return;
 
   const det = matrixDeterminant(matrix);
@@ -623,8 +571,14 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
   // Draw kernel line (null space) - vectors that map to zero
   if (kernelDir) {
     const kernelScale = 2.5;
-    const kernelStart = worldToCanvas({ x: -kernelDir.x * kernelScale, y: -kernelDir.y * kernelScale }, state.viewport);
-    const kernelEnd = worldToCanvas({ x: kernelDir.x * kernelScale, y: kernelDir.y * kernelScale }, state.viewport);
+    const kernelStart = worldToCanvas(
+      { x: -kernelDir.x * kernelScale, y: -kernelDir.y * kernelScale },
+      state.viewport
+    );
+    const kernelEnd = worldToCanvas(
+      { x: kernelDir.x * kernelScale, y: kernelDir.y * kernelScale },
+      state.viewport
+    );
 
     ctx.beginPath();
     ctx.moveTo(kernelStart.x, kernelStart.y);
@@ -650,8 +604,14 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
   // Draw image line (range) - where outputs live
   if (imageDir) {
     const imageScale = 2.5;
-    const imageStart = worldToCanvas({ x: -imageDir.x * imageScale, y: -imageDir.y * imageScale }, state.viewport);
-    const imageEnd = worldToCanvas({ x: imageDir.x * imageScale, y: imageDir.y * imageScale }, state.viewport);
+    const imageStart = worldToCanvas(
+      { x: -imageDir.x * imageScale, y: -imageDir.y * imageScale },
+      state.viewport
+    );
+    const imageEnd = worldToCanvas(
+      { x: imageDir.x * imageScale, y: imageDir.y * imageScale },
+      state.viewport
+    );
 
     ctx.beginPath();
     ctx.moveTo(imageStart.x, imageStart.y);
@@ -690,14 +650,13 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
 export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.leastSquares) return;
   const args = state.visualizerArgs?.['leastSquares'];
-  const dataVectors = args && args.length > 0 
-    ? state.vectors.filter(v => args.includes(v.id))
-    : state.vectors;
-    
+  const dataVectors =
+    args && args.length > 0 ? state.vectors.filter((v) => args.includes(v.id)) : state.vectors;
+
   if (dataVectors.length < 2) return;
 
   // Treat vectors as data points for regression
-  const points = dataVectors.map(v => ({ x: v.x, y: v.y }));
+  const points = dataVectors.map((v) => ({ x: v.x, y: v.y }));
 
   // Compute least squares fit
   let slope = 0;
@@ -707,7 +666,7 @@ export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderSta
 
   if (points.length >= 2) {
     try {
-      const fit = fitLine(points.map(p => [p.x, p.y] as [number, number]));
+      const fit = fitLine(points.map((p) => [p.x, p.y] as [number, number]));
       slope = fit.slope;
       intercept = fit.intercept;
       r2 = fit.r2;
@@ -771,7 +730,11 @@ export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderSta
     ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`, 10, state.canvasHeight - 62);
+    ctx.fillText(
+      `y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`,
+      10,
+      state.canvasHeight - 62
+    );
     ctx.fillText(`R² = ${r2.toFixed(4)}`, 10, state.canvasHeight - 46);
   }
 }
@@ -784,8 +747,12 @@ export function drawProjectionSnapper(ctx: CanvasRenderingContext2D, state: Rend
   if (state.vectors.length < 2) return;
 
   const args = state.visualizerArgs?.['projectionSnapper'];
-  const v1 = args?.[0] ? state.vectors.find(v => v.id === args[0]) || state.vectors[0] : state.vectors[0];
-  const v2 = args?.[1] ? state.vectors.find(v => v.id === args[1]) || state.vectors[1] || state.vectors[0] : state.vectors[1] || state.vectors[0];
+  const v1 = args?.[0]
+    ? state.vectors.find((v) => v.id === args[0]) || state.vectors[0]
+    : state.vectors[0];
+  const v2 = args?.[1]
+    ? state.vectors.find((v) => v.id === args[1]) || state.vectors[1] || state.vectors[0]
+    : state.vectors[1] || state.vectors[0];
   if (!v1 || !v2) return;
 
   const origin = { x: 0, y: 0 };
@@ -875,7 +842,13 @@ export function drawProjectionSnapper(ctx: CanvasRenderingContext2D, state: Rend
 
 // ── Helper ──────────────────────────────────────────────────────
 
-function drawArrowhead(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, color: string): void {
+function drawArrowhead(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  angle: number,
+  color: string
+): void {
   const headLen = 10;
   ctx.beginPath();
   ctx.moveTo(x, y);

@@ -12,7 +12,13 @@ interface VectorCardProps {
   isHovered: boolean;
 }
 
-export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovered }: VectorCardProps) {
+export function VectorCard({
+  vector,
+  onDelete,
+  onUpdate,
+  onUpdateColor,
+  isHovered,
+}: VectorCardProps) {
   const { theme } = useTheme();
   const [xDisplay, setXDisplay] = useState(vector.x.toFixed(2));
   const [yDisplay, setYDisplay] = useState(vector.y.toFixed(2));
@@ -30,10 +36,18 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
   const [angleDisplay, setAngleDisplay] = useState(angle.toFixed(1));
 
   // Keep display in sync when the vector value changes externally (not while editing)
-  useEffect(() => { if (!isEditingX) setXDisplay(vector.x.toFixed(2)); }, [vector.x, isEditingX]);
-  useEffect(() => { if (!isEditingY) setYDisplay(vector.y.toFixed(2)); }, [vector.y, isEditingY]);
-  useEffect(() => { if (!isEditingMag) setMagDisplay(mag.toFixed(2)); }, [mag, isEditingMag]);
-  useEffect(() => { if (!isEditingAngle) setAngleDisplay(angle.toFixed(1)); }, [angle, isEditingAngle]);
+  useEffect(() => {
+    if (!isEditingX) setXDisplay(vector.x.toFixed(2));
+  }, [vector.x, isEditingX]);
+  useEffect(() => {
+    if (!isEditingY) setYDisplay(vector.y.toFixed(2));
+  }, [vector.y, isEditingY]);
+  useEffect(() => {
+    if (!isEditingMag) setMagDisplay(mag.toFixed(2));
+  }, [mag, isEditingMag]);
+  useEffect(() => {
+    if (!isEditingAngle) setAngleDisplay(angle.toFixed(1));
+  }, [angle, isEditingAngle]);
 
   // Debounce timers per input
   const xTimer = useRef<number | null>(null);
@@ -79,7 +93,7 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
     setMagDisplay(value);
     const parsedMag = parseFloat(value);
     if (!isNaN(parsedMag) && parsedMag >= 0) {
-      const currentAngle = angle * Math.PI / 180;
+      const currentAngle = (angle * Math.PI) / 180;
       onUpdate(vector.id, parsedMag * Math.cos(currentAngle), parsedMag * Math.sin(currentAngle));
     }
   };
@@ -89,7 +103,11 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
     const parsedAngle = parseFloat(value);
     if (!isNaN(parsedAngle)) {
       const currentMag = mag;
-      onUpdate(vector.id, currentMag * Math.cos(parsedAngle * Math.PI / 180), currentMag * Math.sin(parsedAngle * Math.PI / 180));
+      onUpdate(
+        vector.id,
+        currentMag * Math.cos((parsedAngle * Math.PI) / 180),
+        currentMag * Math.sin((parsedAngle * Math.PI) / 180)
+      );
     }
   };
 
@@ -103,10 +121,7 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
     >
       {/* Header row */}
       <div className="flex items-center justify-between mb-2">
-        <span
-          className="font-bold text-sm"
-          style={{ color: vector.color }}
-        >
+        <span className="font-bold text-sm" style={{ color: vector.color }}>
           Vector {vector.name}
         </span>
         <div className="flex items-center gap-1.5">
@@ -153,7 +168,7 @@ export function VectorCard({ vector, onDelete, onUpdate, onUpdateColor, isHovere
               <input
                 type="text"
                 value={display}
-                onFocus={() => axis === 'x' ? setIsEditingX(true) : setIsEditingY(true)}
+                onFocus={() => (axis === 'x' ? setIsEditingX(true) : setIsEditingY(true))}
                 onChange={(e) => handleChange(e.target.value)}
                 onBlur={() => {
                   axis === 'x' ? setIsEditingX(false) : setIsEditingY(false);

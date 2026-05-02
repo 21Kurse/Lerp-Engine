@@ -573,7 +573,8 @@ export class ExportCode {
   // ==================== Helper Methods ====================
 
   private formatNumber(num: number): string {
-    const rounded = Math.round(num * Math.pow(10, this.config.precision)) / Math.pow(10, this.config.precision);
+    const rounded =
+      Math.round(num * Math.pow(10, this.config.precision)) / Math.pow(10, this.config.precision);
     return rounded.toString();
   }
 

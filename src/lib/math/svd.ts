@@ -72,7 +72,7 @@ export function svd2x2(M: Mat2x2): SVDResult2x2 {
 
   // Step 4: Compute U = M * V * Σ^(-1)
   const maxSigma = Math.max(sigma1, sigma2, 1);
-const invSigma1 = sigma1 > 1e-10 * maxSigma ? 1 / sigma1 : 0;
+  const invSigma1 = sigma1 > 1e-10 * maxSigma ? 1 / sigma1 : 0;
   const invSigma2 = sigma2 > 1e-10 * maxSigma ? 1 / sigma2 : 0;
 
   // U = M * V * diag(1/σ1, 1/σ2)
@@ -167,4 +167,3 @@ function computeEigenvector(
   }
   return { x: 0, y: 1 };
 }
-

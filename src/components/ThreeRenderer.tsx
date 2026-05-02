@@ -31,17 +31,20 @@ interface ThreeRendererProps {
 
 // ── Component ────────────────────────────────────────────────────
 
-export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function ThreeRenderer({
-  vectors,
-  matrices,
-  activeMatrixId,
-  computedResults,
-  hoveredVectorId,
-  onHoverChange,
-  canvasTheme,
-  visualizerStates,
-  visualizerArgs,
-}, ref) {
+export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function ThreeRenderer(
+  {
+    vectors,
+    matrices,
+    activeMatrixId,
+    computedResults,
+    hoveredVectorId,
+    onHoverChange,
+    canvasTheme,
+    visualizerStates,
+    visualizerArgs,
+  },
+  ref
+) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -57,17 +60,23 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   const prevVectorsRef = useRef<Vector3D[]>([]);
   const prevMatricesRef = useRef<Matrix3x3[]>([]);
 
-// Debounce ref for ResizeObserver to prevent excessive resize events
-const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Debounce ref for ResizeObserver to prevent excessive resize events
+  const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Three.js module refs (set on mount via dynamic import)
   const THREERef = useRef<any>(null);
 
   // Expose zoom controls to parent via ref
   useImperativeHandle(ref, () => ({
-    zoomIn: () => { managerRef.current?.zoom(1.3); },
-    zoomOut: () => { managerRef.current?.zoom(1 / 1.3); },
-    resetCamera: () => { managerRef.current?.resetCamera(); },
+    zoomIn: () => {
+      managerRef.current?.zoom(1.3);
+    },
+    zoomOut: () => {
+      managerRef.current?.zoom(1 / 1.3);
+    },
+    resetCamera: () => {
+      managerRef.current?.resetCamera();
+    },
   }));
 
   const canvasThemeRef = useRef(canvasTheme);
@@ -76,14 +85,30 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoveredVectorIdRef = useRef<string | null>(hoveredVectorId);
 
   // Sync props to refs
-  useEffect(() => { vectorsRef.current = vectors; }, [vectors]);
-  useEffect(() => { matricesRef.current = matrices; }, [matrices]);
-  useEffect(() => { activeMatrixIdRef.current = activeMatrixId; }, [activeMatrixId]);
-  useEffect(() => { computedResultsRef.current = computedResults; }, [computedResults]);
-  useEffect(() => { canvasThemeRef.current = canvasTheme; }, [canvasTheme]);
-  useEffect(() => { visualizerStatesRef.current = visualizerStates; }, [visualizerStates]);
-  useEffect(() => { visualizerArgsRef.current = visualizerArgs; }, [visualizerArgs]);
-  useEffect(() => { hoveredVectorIdRef.current = hoveredVectorId; }, [hoveredVectorId]);
+  useEffect(() => {
+    vectorsRef.current = vectors;
+  }, [vectors]);
+  useEffect(() => {
+    matricesRef.current = matrices;
+  }, [matrices]);
+  useEffect(() => {
+    activeMatrixIdRef.current = activeMatrixId;
+  }, [activeMatrixId]);
+  useEffect(() => {
+    computedResultsRef.current = computedResults;
+  }, [computedResults]);
+  useEffect(() => {
+    canvasThemeRef.current = canvasTheme;
+  }, [canvasTheme]);
+  useEffect(() => {
+    visualizerStatesRef.current = visualizerStates;
+  }, [visualizerStates]);
+  useEffect(() => {
+    visualizerArgsRef.current = visualizerArgs;
+  }, [visualizerArgs]);
+  useEffect(() => {
+    hoveredVectorIdRef.current = hoveredVectorId;
+  }, [hoveredVectorId]);
 
   // ── Build callback (stable reference) ────────────────────────
 
@@ -134,7 +159,9 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       // ResizeObserver will keep size in sync after this initial set.
       const container = containerRef.current;
       const width = container ? container.clientWidth : canvas.getBoundingClientRect().width || 800;
-      const height = container ? container.clientHeight : canvas.getBoundingClientRect().height || 600;
+      const height = container
+        ? container.clientHeight
+        : canvas.getBoundingClientRect().height || 600;
       manager.init(THREE, OC, canvas, width, height);
 
       // Initial scene build
@@ -161,9 +188,13 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       animate();
 
       // Listen for external rebuild requests via custom event
-      function rebuild() { buildScene(); }
+      function rebuild() {
+        buildScene();
+      }
       canvas.addEventListener('rebuild-scene', rebuild);
-      return () => { canvas.removeEventListener('rebuild-scene', rebuild); };
+      return () => {
+        canvas.removeEventListener('rebuild-scene', rebuild);
+      };
     });
 
     return () => {
@@ -181,11 +212,13 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     if (!c) return;
 
     // Check if vectors actually changed (shallow comparison)
-    const vectorsChanged = vectors.length !== prevVectorsRef.current.length ||
+    const vectorsChanged =
+      vectors.length !== prevVectorsRef.current.length ||
       vectors.some((v, i) => v !== prevVectorsRef.current[i]);
 
     // Check if matrices actually changed
-    const matricesChanged = matrices.length !== prevMatricesRef.current.length ||
+    const matricesChanged =
+      matrices.length !== prevMatricesRef.current.length ||
       matrices.some((m, i) => m !== prevMatricesRef.current[i]);
 
     if (vectorsChanged || matricesChanged || activeMatrixId !== activeMatrixIdRef.current) {
@@ -254,7 +287,7 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       const rect = _c.getBoundingClientRect();
       const mouse = new (THREE as any).Vector2(
         ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
       );
 
       const camera = manager.getCamera() as any;
@@ -296,17 +329,16 @@ const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
 
     _c.addEventListener('pointermove', onPointerMove);
-    return () => { _c.removeEventListener('pointermove', onPointerMove); };
+    return () => {
+      _c.removeEventListener('pointermove', onPointerMove);
+    };
   }, [onHoverChange]);
 
   // ── Render ─────────────────────────────────────────────────────
 
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
-      <canvas
-        ref={canvasRef}
-        style={{ display: 'block', cursor: 'grab' }}
-      />
+      <canvas ref={canvasRef} style={{ display: 'block', cursor: 'grab' }} />
     </div>
   );
 });

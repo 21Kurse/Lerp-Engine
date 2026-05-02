@@ -72,7 +72,8 @@ export class ShareUrl {
 
   constructor(config?: Partial<ShareUrlConfig>) {
     this.config = {
-      baseUrl: config?.baseUrl ?? (typeof window !== 'undefined' ? window.location?.origin || '' : ''),
+      baseUrl:
+        config?.baseUrl ?? (typeof window !== 'undefined' ? window.location?.origin || '' : ''),
       paramKey: config?.paramKey ?? 'state',
       useHash: config?.useHash ?? false,
       minify: config?.minify ?? true,
@@ -207,27 +208,25 @@ export class ShareUrl {
     }
 
     if (state.matrices && state.matrices.length > 0) {
-      compact.m = state.matrices.map((m) => [
-        m.id,
-        this.round(m.m00),
-        this.round(m.m01),
-        this.round(m.m02),
-        this.round(m.m10),
-        this.round(m.m11),
-        this.round(m.m12),
-        this.round(m.m20),
-        this.round(m.m21),
-        this.round(m.m22),
-        m.color,
-      ].filter((val) => val !== undefined));
+      compact.m = state.matrices.map((m) =>
+        [
+          m.id,
+          this.round(m.m00),
+          this.round(m.m01),
+          this.round(m.m02),
+          this.round(m.m10),
+          this.round(m.m11),
+          this.round(m.m12),
+          this.round(m.m20),
+          this.round(m.m21),
+          this.round(m.m22),
+          m.color,
+        ].filter((val) => val !== undefined)
+      );
     }
 
     if (state.transformations && state.transformations.length > 0) {
-      compact.t = state.transformations.map((t) => [
-        t.id,
-        t.type,
-        t.params,
-      ]);
+      compact.t = state.transformations.map((t) => [t.id, t.type, t.params]);
     }
 
     if (state.settings) {
@@ -312,21 +311,21 @@ export class ShareUrl {
     if (compact.s) {
       const s = compact.s as Record<string, unknown>;
       state.settings = {
-        showGrid: s.grid as boolean ?? true,
-        showAxes: s.axes as boolean ?? true,
-        showVectors: s.vectors as boolean ?? true,
-        showMatrices: s.matrices as boolean ?? true,
-        gridColor: s.gridColor as string ?? '#374151',
-        axesColor: s.axesColor as string ?? '#6b7280',
+        showGrid: (s.grid as boolean) ?? true,
+        showAxes: (s.axes as boolean) ?? true,
+        showVectors: (s.vectors as boolean) ?? true,
+        showMatrices: (s.matrices as boolean) ?? true,
+        gridColor: (s.gridColor as string) ?? '#374151',
+        axesColor: (s.axesColor as string) ?? '#6b7280',
       };
     }
 
     if (compact.view) {
       const v = compact.view as Record<string, unknown>;
       state.viewState = {
-        zoom: v.zoom as number ?? 1,
-        panX: v.panX as number ?? 0,
-        panY: v.panY as number ?? 0,
+        zoom: (v.zoom as number) ?? 1,
+        panX: (v.panX as number) ?? 0,
+        panY: (v.panY as number) ?? 0,
       };
     }
 
@@ -347,8 +346,8 @@ export class ShareUrl {
   private safeBase64Encode(str: string): string {
     if (typeof window !== 'undefined') {
       // Browser: encode UTF-8 string to base64
-      const utf8Bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
-        (match, p1) => String.fromCharCode(parseInt(p1, 16))
+      const utf8Bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (match, p1) =>
+        String.fromCharCode(parseInt(p1, 16))
       );
       return btoa(utf8Bytes);
     }

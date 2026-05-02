@@ -11,13 +11,13 @@ Interactive linear algebra visualizer for exploring vectors, matrices, eigenvalu
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js 16 (App Router) |
-| UI | React 19 + Tailwind CSS 4 |
+| Layer        | Technology                               |
+| ------------ | ---------------------------------------- |
+| Framework    | Next.js 16 (App Router)                  |
+| UI           | React 19 + Tailwind CSS 4                |
 | 2D Rendering | HTML Canvas API with dirty-flag rAF loop |
-| 3D Rendering | Three.js with OrbitControls |
-| Icons | Lucide React |
+| 3D Rendering | Three.js with OrbitControls              |
+| Icons        | Lucide React                             |
 
 ## Getting Started
 

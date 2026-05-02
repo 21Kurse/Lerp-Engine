@@ -46,7 +46,10 @@ describe('solveLeastSquares', () => {
   });
 
   test('should throw on singular matrix', () => {
-    const A = [[1, 1], [2, 2]]; // Column 2 = Column 1
+    const A = [
+      [1, 1],
+      [2, 2],
+    ]; // Column 2 = Column 1
     const b = [1, 2];
     expect(() => solveLeastSquares(A, b)).toThrow('singular');
   });

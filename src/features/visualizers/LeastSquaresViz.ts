@@ -115,7 +115,7 @@ export class LeastSquaresViz {
 
     if (this.points.length >= 2) {
       try {
-        fit = fitLine(this.points.map(p => [p.x, p.y] as [number, number]));
+        fit = fitLine(this.points.map((p) => [p.x, p.y] as [number, number]));
         slope = fit.slope;
         intercept = fit.intercept;
         r2 = fit.r2;
@@ -298,7 +298,9 @@ export class LeastSquaresViz {
 
     if (this.config.showEquation && result.hasFit) {
       const sign = result.intercept >= 0 ? '+' : '-';
-      lines.push(`y = ${result.slope.toFixed(3)}x ${sign} ${Math.abs(result.intercept).toFixed(3)}`);
+      lines.push(
+        `y = ${result.slope.toFixed(3)}x ${sign} ${Math.abs(result.intercept).toFixed(3)}`
+      );
     } else if (!result.hasFit && this.points.length > 0) {
       lines.push('Need ≥2 points for fit');
     }

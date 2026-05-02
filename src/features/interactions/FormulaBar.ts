@@ -106,7 +106,10 @@ function tokenize(input: string): Token[] {
     }
 
     // Cross product symbol
-    if (char === '×' || (char === 'x' && input[pos + 1] === ' ' && /[a-zA-Z]/.test(input[pos + 2]))) {
+    if (
+      char === '×' ||
+      (char === 'x' && input[pos + 1] === ' ' && /[a-zA-Z]/.test(input[pos + 2]))
+    ) {
       tokens.push({ type: TokenType.OPERATOR, value: '×' });
       pos++;
       continue;
@@ -212,10 +215,7 @@ class FormulaParser {
   private parseMultiplicative(): ASTNode {
     let left = this.parseUnary();
 
-    while (
-      this.match(TokenType.OPERATOR) &&
-      ['*', '/', '×', '·'].includes(this.current()!.value)
-    ) {
+    while (this.match(TokenType.OPERATOR) && ['*', '/', '×', '·'].includes(this.current()!.value)) {
       const op = this.consume().value;
       const right = this.parseUnary();
       left = { type: 'binary', op, left, right };
@@ -362,7 +362,10 @@ class FormulaEvaluator {
       if (leftResult.type === 'vector2' && rightResult.type === 'vector2') {
         return {
           type: 'vector2',
-          value: { x: leftResult.value.x + rightResult.value.x, y: leftResult.value.y + rightResult.value.y }
+          value: {
+            x: leftResult.value.x + rightResult.value.x,
+            y: leftResult.value.y + rightResult.value.y,
+          },
         };
       }
       if (leftResult.type === 'vector3' && rightResult.type === 'vector3') {
@@ -371,8 +374,8 @@ class FormulaEvaluator {
           value: {
             x: leftResult.value.x + rightResult.value.x,
             y: leftResult.value.y + rightResult.value.y,
-            z: leftResult.value.z + rightResult.value.z
-          }
+            z: leftResult.value.z + rightResult.value.z,
+          },
         };
       }
       if (leftResult.type === 'scalar' && rightResult.type === 'scalar') {
@@ -386,7 +389,10 @@ class FormulaEvaluator {
       if (leftResult.type === 'vector2' && rightResult.type === 'vector2') {
         return {
           type: 'vector2',
-          value: { x: leftResult.value.x - rightResult.value.x, y: leftResult.value.y - rightResult.value.y }
+          value: {
+            x: leftResult.value.x - rightResult.value.x,
+            y: leftResult.value.y - rightResult.value.y,
+          },
         };
       }
       if (leftResult.type === 'vector3' && rightResult.type === 'vector3') {
@@ -395,14 +401,17 @@ class FormulaEvaluator {
           value: {
             x: leftResult.value.x - rightResult.value.x,
             y: leftResult.value.y - rightResult.value.y,
-            z: leftResult.value.z - rightResult.value.z
-          }
+            z: leftResult.value.z - rightResult.value.z,
+          },
         };
       }
       if (leftResult.type === 'scalar' && rightResult.type === 'scalar') {
         return { type: 'scalar', value: leftResult.value - rightResult.value };
       }
-      return { type: 'error', error: `Cannot subtract ${rightResult.type} from ${leftResult.type}` };
+      return {
+        type: 'error',
+        error: `Cannot subtract ${rightResult.type} from ${leftResult.type}`,
+      };
     }
 
     // Multiplication
@@ -411,7 +420,8 @@ class FormulaEvaluator {
       if (op === '·' && leftResult.type === 'vector2' && rightResult.type === 'vector2') {
         return {
           type: 'scalar',
-          value: leftResult.value.x * rightResult.value.x + leftResult.value.y * rightResult.value.y
+          value:
+            leftResult.value.x * rightResult.value.x + leftResult.value.y * rightResult.value.y,
         };
       }
 
@@ -419,9 +429,10 @@ class FormulaEvaluator {
       if (op === '·' && leftResult.type === 'vector3' && rightResult.type === 'vector3') {
         return {
           type: 'scalar',
-          value: leftResult.value.x * rightResult.value.x +
-                 leftResult.value.y * rightResult.value.y +
-                 leftResult.value.z * rightResult.value.z
+          value:
+            leftResult.value.x * rightResult.value.x +
+            leftResult.value.y * rightResult.value.y +
+            leftResult.value.z * rightResult.value.z,
         };
       }
 
@@ -432,8 +443,8 @@ class FormulaEvaluator {
           value: {
             x: leftResult.value.y * rightResult.value.z - leftResult.value.z * rightResult.value.y,
             y: leftResult.value.z * rightResult.value.x - leftResult.value.x * rightResult.value.z,
-            z: leftResult.value.x * rightResult.value.y - leftResult.value.y * rightResult.value.x
-          }
+            z: leftResult.value.x * rightResult.value.y - leftResult.value.y * rightResult.value.x,
+          },
         };
       }
 
@@ -446,13 +457,19 @@ class FormulaEvaluator {
       if (leftResult.type === 'scalar' && rightResult.type === 'vector2') {
         return {
           type: 'vector2',
-          value: { x: leftResult.value * rightResult.value.x, y: leftResult.value * rightResult.value.y }
+          value: {
+            x: leftResult.value * rightResult.value.x,
+            y: leftResult.value * rightResult.value.y,
+          },
         };
       }
       if (leftResult.type === 'vector2' && rightResult.type === 'scalar') {
         return {
           type: 'vector2',
-          value: { x: leftResult.value.x * rightResult.value, y: leftResult.value.y * rightResult.value }
+          value: {
+            x: leftResult.value.x * rightResult.value,
+            y: leftResult.value.y * rightResult.value,
+          },
         };
       }
 
@@ -463,8 +480,8 @@ class FormulaEvaluator {
           value: {
             x: leftResult.value * rightResult.value.x,
             y: leftResult.value * rightResult.value.y,
-            z: leftResult.value * rightResult.value.z
-          }
+            z: leftResult.value * rightResult.value.z,
+          },
         };
       }
       if (leftResult.type === 'vector3' && rightResult.type === 'scalar') {
@@ -473,12 +490,15 @@ class FormulaEvaluator {
           value: {
             x: leftResult.value.x * rightResult.value,
             y: leftResult.value.y * rightResult.value,
-            z: leftResult.value.z * rightResult.value
-          }
+            z: leftResult.value.z * rightResult.value,
+          },
         };
       }
 
-      return { type: 'error', error: `Cannot multiply ${leftResult.type} ${op} ${rightResult.type}` };
+      return {
+        type: 'error',
+        error: `Cannot multiply ${leftResult.type} ${op} ${rightResult.type}`,
+      };
     }
 
     // Division
@@ -495,7 +515,10 @@ class FormulaEvaluator {
         }
         return {
           type: 'vector2',
-          value: { x: leftResult.value.x / rightResult.value, y: leftResult.value.y / rightResult.value }
+          value: {
+            x: leftResult.value.x / rightResult.value,
+            y: leftResult.value.y / rightResult.value,
+          },
         };
       }
       if (leftResult.type === 'vector3' && rightResult.type === 'scalar') {
@@ -507,8 +530,8 @@ class FormulaEvaluator {
           value: {
             x: leftResult.value.x / rightResult.value,
             y: leftResult.value.y / rightResult.value,
-            z: leftResult.value.z / rightResult.value
-          }
+            z: leftResult.value.z / rightResult.value,
+          },
         };
       }
       return { type: 'error', error: `Cannot divide ${leftResult.type} by ${rightResult.type}` };
@@ -529,7 +552,10 @@ class FormulaEvaluator {
         return { type: 'vector2', value: { x: -result.value.x, y: -result.value.y } };
       }
       if (result.type === 'vector3') {
-        return { type: 'vector3', value: { x: -result.value.x, y: -result.value.y, z: -result.value.z } };
+        return {
+          type: 'vector3',
+          value: { x: -result.value.x, y: -result.value.y, z: -result.value.z },
+        };
       }
       return { type: 'error', error: `Cannot negate ${result.type}` };
     }
@@ -538,7 +564,7 @@ class FormulaEvaluator {
   }
 
   private evaluateFunction(name: string, args: ASTNode[]): FormulaResult {
-    const argResults = args.map(arg => this.evaluate(arg));
+    const argResults = args.map((arg) => this.evaluate(arg));
 
     // Check for errors in arguments
     for (const arg of argResults) {
@@ -573,7 +599,8 @@ class FormulaEvaluator {
         return { type: 'error', error: 'dot() requires two vectors' };
 
       case 'cross':
-        if (argResults.length !== 2) return { type: 'error', error: 'cross() requires 2 arguments' };
+        if (argResults.length !== 2)
+          return { type: 'error', error: 'cross() requires 2 arguments' };
         if (argResults[0].type === 'vector3' && argResults[1].type === 'vector3') {
           const a = argResults[0].value as Vec3;
           const b = argResults[1].value as Vec3;
@@ -582,8 +609,8 @@ class FormulaEvaluator {
             value: {
               x: a.y * b.z - a.z * b.y,
               y: a.z * b.x - a.x * b.z,
-              z: a.x * b.y - a.y * b.x
-            }
+              z: a.x * b.y - a.y * b.x,
+            },
           };
         }
         return { type: 'error', error: 'cross() requires two 3D vectors' };
@@ -596,7 +623,9 @@ class FormulaEvaluator {
         // Check user-defined functions
         if (this.context.functions[name]) {
           try {
-            const result = this.context.functions[name](...argResults.map(r => r.type === 'scalar' ? r.value : r));
+            const result = this.context.functions[name](
+              ...argResults.map((r) => (r.type === 'scalar' ? r.value : r))
+            );
             return { type: 'scalar', value: result };
           } catch (e) {
             return { type: 'error', error: `Function ${name} failed: ${e}` };
@@ -658,7 +687,7 @@ export class FormulaBar {
       const parser = new FormulaParser(expression, this.context);
       const ast = parser.parse();
       const evaluator = new FormulaEvaluator(this.context);
-      let result = evaluator.evaluate(ast);
+      const result = evaluator.evaluate(ast);
 
       // Add to history if not empty and not duplicate of last
       if (expression.trim()) {

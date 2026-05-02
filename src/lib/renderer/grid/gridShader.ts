@@ -13,7 +13,7 @@ export const vertexShaderSource = [
   'void main() {',
   '  gl_Position = vec4(a_position, 0.0, 1.0);',
   '  v_texCoord = a_texCoord;',
-  '}'
+  '}',
 ].join('\n');
 
 /**
@@ -76,10 +76,14 @@ export const fragmentShaderSource = [
   '  color.rgb = mix(color.rgb, u_lineColor.rgb, finalIntensity);',
   '',
   '  fragColor = color;',
-  '}'
+  '}',
 ].join('\n');
 
-export function createShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
+export function createShader(
+  gl: WebGL2RenderingContext,
+  type: number,
+  source: string
+): WebGLShader {
   const shader = gl.createShader(type);
   if (!shader) throw new Error('Failed to create shader');
   gl.shaderSource(shader, source);
@@ -92,7 +96,11 @@ export function createShader(gl: WebGL2RenderingContext, type: number, source: s
   return shader;
 }
 
-export function createProgram(gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: string): WebGLProgram {
+export function createProgram(
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string
+): WebGLProgram {
   const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexSource);
   const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();

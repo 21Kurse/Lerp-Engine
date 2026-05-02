@@ -22,7 +22,10 @@ const SUPERSCRIPT_MAP: Record<string, string> = {
  */
 export function toSuperscript(exp: number): string {
   const str = exp.toString();
-  return str.split('').map(c => SUPERSCRIPT_MAP[c] ?? c).join('');
+  return str
+    .split('')
+    .map((c) => SUPERSCRIPT_MAP[c] ?? c)
+    .join('');
 }
 
 /**
@@ -48,7 +51,7 @@ export function formatGridLabel(value: number): string {
     const mantissa = absValue / Math.pow(10, exp);
 
     // Format mantissa (1-3 significant digits, trim trailing zeros)
-    let mantissaStr = mantissa.toFixed(3).replace(/\.?0+$/, '');
+    const mantissaStr = mantissa.toFixed(3).replace(/\.?0+$/, '');
 
     // Handle edge case where rounding pushes mantissa to 10
     if (mantissaStr === '10') {

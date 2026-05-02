@@ -205,12 +205,20 @@ describe('compactState', () => {
 
   test('should handle matrices', () => {
     const state: ShareableState = {
-      matrices: [{
-        id: 'm1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
-      }],
+      matrices: [
+        {
+          id: 'm1',
+          m00: 1,
+          m01: 0,
+          m02: 0,
+          m10: 0,
+          m11: 1,
+          m12: 0,
+          m20: 0,
+          m21: 0,
+          m22: 1,
+        },
+      ],
     };
 
     const encoded = shareUrl.encodeState(state);
@@ -223,11 +231,13 @@ describe('compactState', () => {
 
   test('should handle transformations', () => {
     const state: ShareableState = {
-      transformations: [{
-        id: 't1',
-        type: 'rotate',
-        params: { angle: Math.PI / 2 },
-      }],
+      transformations: [
+        {
+          id: 't1',
+          type: 'rotate',
+          params: { angle: Math.PI / 2 },
+        },
+      ],
     };
 
     const encoded = shareUrl.encodeState(state);
@@ -414,8 +424,16 @@ describe('precision', () => {
   });
 
   test('should handle different precision values', () => {
-    const highPrecision = new ShareUrl({ precision: 6, baseUrl: 'http://localhost:3000', minify: true });
-    const lowPrecision = new ShareUrl({ precision: 1, baseUrl: 'http://localhost:3000', minify: true });
+    const highPrecision = new ShareUrl({
+      precision: 6,
+      baseUrl: 'http://localhost:3000',
+      minify: true,
+    });
+    const lowPrecision = new ShareUrl({
+      precision: 1,
+      baseUrl: 'http://localhost:3000',
+      minify: true,
+    });
 
     const state: ShareableState = {
       vectors: [{ id: 'v1', x: 10.123456, y: 20.987654 }],
@@ -498,18 +516,28 @@ describe('round trip', () => {
         { id: 'v1', x: 10, y: 20, color: '#ff0000' },
         { id: 'v2', x: -5, y: 15, color: '#00ff00' },
       ],
-      matrices: [{
-        id: 'm1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
-        color: '#0000ff',
-      }],
-      transformations: [{
-        id: 't1',
-        type: 'rotate',
-        params: { angle: 1.5708 },
-      }],
+      matrices: [
+        {
+          id: 'm1',
+          m00: 1,
+          m01: 0,
+          m02: 0,
+          m10: 0,
+          m11: 1,
+          m12: 0,
+          m20: 0,
+          m21: 0,
+          m22: 1,
+          color: '#0000ff',
+        },
+      ],
+      transformations: [
+        {
+          id: 't1',
+          type: 'rotate',
+          params: { angle: 1.5708 },
+        },
+      ],
       settings: {
         showGrid: true,
         showAxes: true,

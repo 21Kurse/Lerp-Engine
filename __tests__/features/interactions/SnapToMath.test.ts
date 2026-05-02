@@ -112,7 +112,12 @@ describe('snap to origin', () => {
   beforeEach(() => {
     container = document.createElement('div');
     document.body.appendChild(container);
-    snapToMath = new SnapToMath(container, { snapToOrigin: true, snapToAxes: false, snapToGrid: false, snapToVectors: false });
+    snapToMath = new SnapToMath(container, {
+      snapToOrigin: true,
+      snapToAxes: false,
+      snapToGrid: false,
+      snapToVectors: false,
+    });
   });
 
   afterEach(() => {
@@ -155,7 +160,12 @@ describe('snap to axes', () => {
   beforeEach(() => {
     container = document.createElement('div');
     document.body.appendChild(container);
-    snapToMath = new SnapToMath(container, { snapToOrigin: false, snapToAxes: true, snapToGrid: false, snapToVectors: false });
+    snapToMath = new SnapToMath(container, {
+      snapToOrigin: false,
+      snapToAxes: true,
+      snapToGrid: false,
+      snapToVectors: false,
+    });
   });
 
   afterEach(() => {
@@ -373,8 +383,8 @@ describe('findSnapTargets', () => {
 
     expect(targets.length).toBeGreaterThan(0);
     // Should include origin and nearby vector
-    expect(targets.some(t => t.type === 'origin')).toBe(true);
-    expect(targets.some(t => t.type === 'vector')).toBe(true);
+    expect(targets.some((t) => t.type === 'origin')).toBe(true);
+    expect(targets.some((t) => t.type === 'vector')).toBe(true);
   });
 
   test('should sort targets by distance', () => {
@@ -504,7 +514,12 @@ describe('snap result structure', () => {
 
   beforeEach(() => {
     container = document.createElement('div');
-    snapToMath = new SnapToMath(container, { snapToOrigin: true, snapToAxes: false, snapToGrid: false, snapToVectors: false });
+    snapToMath = new SnapToMath(container, {
+      snapToOrigin: true,
+      snapToAxes: false,
+      snapToGrid: false,
+      snapToVectors: false,
+    });
   });
 
   afterEach(() => {

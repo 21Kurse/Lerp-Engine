@@ -10,55 +10,27 @@ import {
 
 // Mock requestAnimationFrame for Node environment
 if (typeof requestAnimationFrame === 'undefined') {
-  global.requestAnimationFrame = (callback: any) => {
-    return setTimeout(callback, 0);
+  global.requestAnimationFrame = (callback: FrameRequestCallback): number => {
+    return setTimeout(callback, 0) as unknown as number;
   };
-  global.cancelAnimationFrame = (id: any) => {
+  global.cancelAnimationFrame = (id: number): void => {
     return clearTimeout(id);
   };
 }
 
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-  globalAlpha: number = 1;
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-}
+// Mock canvas for Node environment - satisfies HTMLCanvasElement interface
+const createMockCanvas = (): HTMLCanvasElement => {
+  const canvas = document.createElement('canvas');
+  return canvas;
+};
 
 describe('GramSchmidt', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should create instance', () => {
@@ -66,7 +38,7 @@ describe('GramSchmidt', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryGs = createGramSchmidt(canvas as unknown as HTMLCanvasElement);
+    const factoryGs = createGramSchmidt(canvas);
     expect(factoryGs).toBeInstanceOf(GramSchmidt);
   });
 
@@ -77,34 +49,40 @@ describe('GramSchmidt', () => {
 });
 
 describe('setVectors', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should set new vectors', () => {
-    gs.setVectors([{ x: 2, y: 0 }, { x: 1, y: 1 }]);
+    gs.setVectors([
+      { x: 2, y: 0 },
+      { x: 1, y: 1 },
+    ]);
     const state = gs.getState();
     expect(state.totalVectors).toBe(2);
   });
 
   test('should reset on vector change', () => {
-    gs.setVectors([{ x: 1, y: 0 }, { x: 0, y: 1 }]);
+    gs.setVectors([
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+    ]);
     const result = gs.getResult();
     expect(result.step).toBe(0);
   });
 });
 
 describe('reset', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should reset state to initial', () => {
@@ -124,12 +102,12 @@ describe('reset', () => {
 });
 
 describe('getState', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should return current state', () => {
@@ -153,12 +131,12 @@ describe('getState', () => {
 });
 
 describe('getResult', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should return result with all properties', () => {
@@ -178,12 +156,12 @@ describe('getResult', () => {
 });
 
 describe('nextStep', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should advance through steps', () => {
@@ -201,12 +179,12 @@ describe('nextStep', () => {
 });
 
 describe('startAnimation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should start animation', () => {
@@ -216,12 +194,12 @@ describe('startAnimation', () => {
 });
 
 describe('stopAnimation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should stop animation', () => {
@@ -232,12 +210,12 @@ describe('stopAnimation', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should render without errors', () => {
@@ -256,12 +234,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should update configuration', () => {
@@ -284,12 +262,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should return current configuration', () => {
@@ -344,21 +322,27 @@ describe('GramSchmidtState interface', () => {
 });
 
 describe('orthonormalization process', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should handle orthogonal input vectors', () => {
-    gs.setVectors([{ x: 1, y: 0 }, { x: 0, y: 1 }]);
+    gs.setVectors([
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+    ]);
     expect(() => gs.render()).not.toThrow();
   });
 
   test('should handle non-orthogonal input', () => {
-    gs.setVectors([{ x: 1, y: 0 }, { x: 1, y: 1 }]);
+    gs.setVectors([
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+    ]);
     expect(() => gs.render()).not.toThrow();
   });
 
@@ -374,12 +358,12 @@ describe('orthonormalization process', () => {
 });
 
 describe('step progression', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should progress through all steps', () => {
@@ -403,12 +387,12 @@ describe('step progression', () => {
 });
 
 describe('vector processing', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let gs: GramSchmidt;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    gs = new GramSchmidt(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    gs = new GramSchmidt(canvas);
   });
 
   test('should track current vector index', () => {

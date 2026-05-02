@@ -18,7 +18,7 @@ export class SceneManager {
     OrbitControls: unknown, // from three/examples/jsm/controls/OrbitControls
     canvas: HTMLCanvasElement,
     width: number,
-    height: number,
+    height: number
   ): void {
     const OC = OrbitControls as any;
 
@@ -54,10 +54,18 @@ export class SceneManager {
     (this._renderer as any).setSize(width, height);
   }
 
-  getScene(): unknown { return this._scene; }
-  getCamera(): unknown { return this._camera; }
-  getRenderer(): unknown { return this._renderer; }
-  getControls(): unknown { return this._controls; }
+  getScene(): unknown {
+    return this._scene;
+  }
+  getCamera(): unknown {
+    return this._camera;
+  }
+  getRenderer(): unknown {
+    return this._renderer;
+  }
+  getControls(): unknown {
+    return this._controls;
+  }
 
   /** Zoom camera toward target by a factor (>1 zooms in, <1 zooms out). */
   zoom(factor: number): void {
@@ -101,10 +109,18 @@ export class SceneManager {
     const scene = this._scene as any;
     for (const obj of this._tracked) {
       if (scene && typeof scene.remove === 'function') {
-        try { scene.remove(obj); } catch { /* ignore */ }
+        try {
+          scene.remove(obj);
+        } catch {
+          /* ignore */
+        }
       }
       if ('dispose' in obj && typeof (obj as any).dispose === 'function') {
-        try { (obj as any).dispose(); } catch { /* ignore */ }
+        try {
+          (obj as any).dispose();
+        } catch {
+          /* ignore */
+        }
       }
     }
     this._tracked.clear();

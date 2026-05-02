@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { X, ArrowUpRight } from 'lucide-react';
-import type { Vector2D, Matrix2x2, ComputedResult, NumericResult, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
+import type {
+  Vector2D,
+  Matrix2x2,
+  ComputedResult,
+  NumericResult,
+  Vector3D,
+  Matrix3x3,
+  ComputedResult3D,
+} from '../../types/index';
 import { useTheme } from '../../lib/ThemeContext';
 
 interface OperationsPanelProps {
@@ -112,10 +120,7 @@ export function OperationsPanel({
           ))}
         </select>
 
-        <span
-          className="flex items-center text-xs"
-          style={{ color: theme.textSecondary }}
-        >
+        <span className="flex items-center text-xs" style={{ color: theme.textSecondary }}>
           &nbsp;with&nbsp;
         </span>
 
@@ -263,8 +268,14 @@ export function OperationsPanel({
                 className="flex items-center justify-between px-2 py-1 rounded text-xs"
                 style={{ backgroundColor: theme.resultBg }}
               >
-                <span className="font-mono truncate mr-2 flex items-center gap-1.5" style={{ color: theme.textPrimary }}>
-                  <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: r.color, opacity: 0.8 }} />
+                <span
+                  className="font-mono truncate mr-2 flex items-center gap-1.5"
+                  style={{ color: theme.textPrimary }}
+                >
+                  <div
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: r.color, opacity: 0.8 }}
+                  />
                   {is3D
                     ? `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)}, ${(r as ComputedResult3D).vector.z?.toFixed(1) ?? '0.0'})`
                     : `${r.label} = (${r.vector.x.toFixed(1)}, ${r.vector.y.toFixed(1)})`}
@@ -277,13 +288,13 @@ export function OperationsPanel({
                       aria-label={`Promote ${r.label} to vector`}
                       title="Add as vector"
                     >
-                      <ArrowUpRight size={12} style={{ color: theme.accentHighlight ?? '#4ecdc4' }} />
+                      <ArrowUpRight
+                        size={12}
+                        style={{ color: theme.accentHighlight ?? '#4ecdc4' }}
+                      />
                     </button>
                   )}
-                  <button
-                    onClick={() => onClearResult(r.id)}
-                    aria-label={`Clear ${r.label}`}
-                  >
+                  <button onClick={() => onClearResult(r.id)} aria-label={`Clear ${r.label}`}>
                     <X size={12} style={{ color: theme.textMuted }} />
                   </button>
                 </div>
@@ -312,10 +323,7 @@ export function OperationsPanel({
                 <span className="font-mono truncate mr-2" style={{ color: theme.textPrimary }}>
                   {r.label} = {r.value.toFixed(2)}
                 </span>
-                <button
-                  onClick={() => onClearResult(r.id)}
-                  aria-label={`Clear ${r.label}`}
-                >
+                <button onClick={() => onClearResult(r.id)} aria-label={`Clear ${r.label}`}>
                   <X size={12} style={{ color: theme.textMuted }} />
                 </button>
               </div>

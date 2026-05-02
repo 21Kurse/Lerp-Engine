@@ -64,7 +64,7 @@ describe('getAllPresets', () => {
 
   test('should include identity matrices', () => {
     const all = presets.getAllPresets();
-    const identities = all.filter(p => p.type.includes('identity'));
+    const identities = all.filter((p) => p.type.includes('identity'));
     expect(identities.length).toBeGreaterThanOrEqual(2);
   });
 });
@@ -79,7 +79,7 @@ describe('getByCategory', () => {
   test('should return rotation presets', () => {
     const rotations = presets.getByCategory('rotation');
     expect(rotations.length).toBeGreaterThan(0);
-    rotations.forEach(r => expect(r.category).toBe('rotation'));
+    rotations.forEach((r) => expect(r.category).toBe('rotation'));
   });
 
   test('should return reflection presets', () => {
@@ -113,7 +113,7 @@ describe('search', () => {
   test('should search by name', () => {
     const results = presets.search('identity');
     expect(results.length).toBeGreaterThan(0);
-    results.forEach(r => {
+    results.forEach((r) => {
       expect(r.name.toLowerCase()).toContain('identity');
     });
   });
@@ -289,13 +289,10 @@ describe('custom presets', () => {
 
   test('should add custom preset', () => {
     const matrix = presets.createScale2D(2, 2);
-    const id = presets.addCustomPreset(
-      'Double Scale',
-      'Scales by factor of 2',
-      matrix,
-      'scaling',
-      ['double', 'scale']
-    );
+    const id = presets.addCustomPreset('Double Scale', 'Scales by factor of 2', matrix, 'scaling', [
+      'double',
+      'scale',
+    ]);
 
     expect(id).toBeDefined();
     const preset = presets.getPreset(id);

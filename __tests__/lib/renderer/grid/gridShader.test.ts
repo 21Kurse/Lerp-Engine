@@ -1,7 +1,12 @@
 /**
  * Tests for gridShader module
  */
-import { createShader, createProgram, vertexShaderSource, fragmentShaderSource } from '../../../../src/lib/renderer/grid/gridShader';
+import {
+  createShader,
+  createProgram,
+  vertexShaderSource,
+  fragmentShaderSource,
+} from '../../../../src/lib/renderer/grid/gridShader';
 
 // Mock WebGL2 context for jsdom
 function createMockWebGL2Context(): WebGL2RenderingContext {
@@ -10,44 +15,44 @@ function createMockWebGL2Context(): WebGL2RenderingContext {
   let shaderId = 0;
   let programId = 0;
 
-  const COMPILE_STATUS = 0x8B81;
-  const LINK_STATUS = 0x8B82;
+  const COMPILE_STATUS = 0x8b81;
+  const LINK_STATUS = 0x8b82;
 
   return {
-    VERTEX_SHADER: 0x8B31,
-    FRAGMENT_SHADER: 0x8B30,
+    VERTEX_SHADER: 0x8b31,
+    FRAGMENT_SHADER: 0x8b30,
     COMPILE_STATUS,
     LINK_STATUS,
-    createShader: function() {
+    createShader: function () {
       const id = shaderId++;
       shaders.set(id, { source: '', compiled: false });
       return { __id: id } as unknown as WebGLShader;
     },
-    shaderSource: function(_shader: WebGLShader, _source: string) {
+    shaderSource: function (_shader: WebGLShader, _source: string) {
       const s = shaders.get((_shader as any).__id);
       if (s) s.source = _source;
     },
-    compileShader: function(_shader: WebGLShader) {
+    compileShader: function (_shader: WebGLShader) {
       const s = shaders.get((_shader as any).__id);
       if (s) s.compiled = true;
     },
-    getShaderParameter: function(_shader: WebGLShader, param: number) {
+    getShaderParameter: function (_shader: WebGLShader, param: number) {
       const s = shaders.get((_shader as any).__id);
       if (param === COMPILE_STATUS) return s?.compiled;
       return true;
     },
     getShaderInfoLog: () => '',
-    createProgram: function() {
+    createProgram: function () {
       const id = programId++;
       programs.set(id, { linked: false });
       return { __id: id } as unknown as WebGLProgram;
     },
     attachShader: () => {},
-    linkProgram: function(_program: WebGLProgram) {
+    linkProgram: function (_program: WebGLProgram) {
       const p = programs.get((_program as any).__id);
       if (p) p.linked = true;
     },
-    getProgramParameter: function(_program: WebGLProgram, param: number) {
+    getProgramParameter: function (_program: WebGLProgram, param: number) {
       const p = programs.get((_program as any).__id);
       if (param === LINK_STATUS) return p?.linked;
       return true;

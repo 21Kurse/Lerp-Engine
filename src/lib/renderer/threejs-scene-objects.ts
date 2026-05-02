@@ -35,9 +35,11 @@ function resolve3DTheme(t?: CanvasTheme): Required<CanvasTheme> {
   if (!t) return DARK_3D;
   // If canvasBg is light-ish, assume light theme for 3D defaults
   const bg = t.canvasBg ?? '';
-  const isLight = bg.startsWith('#') && parseInt(bg.slice(1, 3), 16) > 0x99
-    && parseInt(bg.slice(3, 5), 16) > 0x99
-    && parseInt(bg.slice(5, 7), 16) > 0x99;
+  const isLight =
+    bg.startsWith('#') &&
+    parseInt(bg.slice(1, 3), 16) > 0x99 &&
+    parseInt(bg.slice(3, 5), 16) > 0x99 &&
+    parseInt(bg.slice(5, 7), 16) > 0x99;
   const base = isLight ? LIGHT_3D : DARK_3D;
   return { ...base, ...t };
 }
@@ -66,7 +68,14 @@ function createLabelTexture(text: string, color: string, fontSize = 48): HTMLCan
 
 // ── Compute visible world extent from camera ──────────────────
 
-function getVisibleExtent(camera: any): { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number } {
+function getVisibleExtent(camera: any): {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+} {
   const fov = camera.fov * (Math.PI / 180);
   const aspect = camera.aspect;
   const dist = camera.position.length();
@@ -81,9 +90,12 @@ function getVisibleExtent(camera: any): { minX: number; maxX: number; minY: numb
   const cz = camera.position.z;
 
   return {
-    minX: cx - halfX, maxX: cx + halfX,
-    minY: cy - halfY, maxY: cy + halfY,
-    minZ: cz - halfX, maxZ: cz + halfX,
+    minX: cx - halfX,
+    maxX: cx + halfX,
+    minY: cy - halfY,
+    maxY: cy + halfY,
+    minZ: cz - halfX,
+    maxZ: cz + halfX,
   };
 }
 
@@ -114,8 +126,16 @@ class SimpleGridPlane {
   }
 
   init(THREE: typeof import('three'), scene: any, theme: Required<CanvasTheme>): void {
-    const majorMat = new THREE.LineBasicMaterial({ color: theme.gridMajor, transparent: true, opacity: 0.25 });
-    const minorMat = new THREE.LineBasicMaterial({ color: theme.gridMinor, transparent: true, opacity: 0.1 });
+    const majorMat = new THREE.LineBasicMaterial({
+      color: theme.gridMajor,
+      transparent: true,
+      opacity: 0.25,
+    });
+    const minorMat = new THREE.LineBasicMaterial({
+      color: theme.gridMinor,
+      transparent: true,
+      opacity: 0.1,
+    });
 
     this.majorLines = new THREE.LineSegments(new THREE.BufferGeometry(), majorMat);
     scene.add(this.majorLines);
@@ -123,7 +143,10 @@ class SimpleGridPlane {
     scene.add(this.minorLines);
   }
 
-  update(THREE: typeof import('three'), extent: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }): void {
+  update(
+    THREE: typeof import('three'),
+    extent: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }
+  ): void {
     const mins = [extent.minX, extent.minY, extent.minZ];
     const maxs = [extent.maxX, extent.maxY, extent.maxZ];
 
@@ -141,25 +164,41 @@ class SimpleGridPlane {
     };
 
     const majorPos: number[] = [];
-    for (let g = Math.floor(mins[this.axisB] / majorStep) * majorStep; g <= maxs[this.axisB] + majorStep; g += majorStep) {
+    for (
+      let g = Math.floor(mins[this.axisB] / majorStep) * majorStep;
+      g <= maxs[this.axisB] + majorStep;
+      g += majorStep
+    ) {
       const start = tri(mins[this.axisA] - majorStep, g);
       const end = tri(maxs[this.axisA] + majorStep, g);
       majorPos.push(...start, ...end);
     }
-    for (let g = Math.floor(mins[this.axisA] / majorStep) * majorStep; g <= maxs[this.axisA] + majorStep; g += majorStep) {
+    for (
+      let g = Math.floor(mins[this.axisA] / majorStep) * majorStep;
+      g <= maxs[this.axisA] + majorStep;
+      g += majorStep
+    ) {
       const start = tri(g, mins[this.axisB] - majorStep);
       const end = tri(g, maxs[this.axisB] + majorStep);
       majorPos.push(...start, ...end);
     }
 
     const minorPos: number[] = [];
-    for (let g = Math.floor(mins[this.axisB] / minorStep) * minorStep; g <= maxs[this.axisB] + minorStep; g += minorStep) {
+    for (
+      let g = Math.floor(mins[this.axisB] / minorStep) * minorStep;
+      g <= maxs[this.axisB] + minorStep;
+      g += minorStep
+    ) {
       if (Math.abs(g - Math.round(g / majorStep) * majorStep) < 1e-9) continue;
       const start = tri(mins[this.axisA] - minorStep, g);
       const end = tri(maxs[this.axisA] + minorStep, g);
       minorPos.push(...start, ...end);
     }
-    for (let g = Math.floor(mins[this.axisA] / minorStep) * minorStep; g <= maxs[this.axisA] + minorStep; g += minorStep) {
+    for (
+      let g = Math.floor(mins[this.axisA] / minorStep) * minorStep;
+      g <= maxs[this.axisA] + minorStep;
+      g += minorStep
+    ) {
       if (Math.abs(g - Math.round(g / majorStep) * majorStep) < 1e-9) continue;
       const start = tri(g, mins[this.axisB] - minorStep);
       const end = tri(g, maxs[this.axisB] + minorStep);
@@ -177,7 +216,10 @@ class SimpleGridPlane {
 
 function setLines(lines: any, THREE: typeof import('three'), positions: number[]): void {
   const geo = lines.geometry as any;
-  if (positions.length === 0) { lines.visible = false; return; }
+  if (positions.length === 0) {
+    lines.visible = false;
+    return;
+  }
   lines.visible = true;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.attributes.position.needsUpdate = true;
@@ -209,7 +251,10 @@ class DynamicAxis {
     positions[this.axisIndex] = -20;
     const positions2 = [...positions];
     positions2[this.axisIndex] = 20;
-    geo.setAttribute('position', new THREE.Float32BufferAttribute([...positions, ...positions2], 3));
+    geo.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([...positions, ...positions2], 3)
+    );
     const mat = new THREE.LineBasicMaterial({ color: axisColor });
     this.line = new THREE.Line(geo, mat);
     scene.add(this.line);
@@ -223,7 +268,11 @@ class DynamicAxis {
     const name = ['X', 'Y', 'Z'][this.axisIndex];
     const texCanvas = createLabelTexture(name, tickLabelColor);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     this.nameSprite = new THREE.Sprite(spriteMat);
     this.nameSprite.scale.set(1.5, 0.4, 1);
     scene.add(this.nameSprite);
@@ -231,7 +280,11 @@ class DynamicAxis {
     if (this.axisIndex === 0) {
       const zeroCanvas = createLabelTexture('0', tickLabelColor, 42);
       const zeroTex = new THREE.CanvasTexture(zeroCanvas);
-      const zeroMat = new THREE.SpriteMaterial({ map: zeroTex, transparent: true, depthTest: false });
+      const zeroMat = new THREE.SpriteMaterial({
+        map: zeroTex,
+        transparent: true,
+        depthTest: false,
+      });
       const zeroSprite = new THREE.Sprite(zeroMat);
       zeroSprite.position.set(-0.6, -0.35, 0.2);
       zeroSprite.scale.set(0.7, 0.3, 1);
@@ -239,7 +292,10 @@ class DynamicAxis {
     }
   }
 
-  update(THREE: typeof import('three'), extent: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }): void {
+  update(
+    THREE: typeof import('three'),
+    extent: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }
+  ): void {
     const mins = [extent.minX, extent.minY, extent.minZ];
     const maxs = [extent.maxX, extent.maxY, extent.maxZ];
 
@@ -329,7 +385,11 @@ class DynamicAxis {
   ensureLabels(scene: any, THREE: typeof import('three'), count: number): void {
     while (this.labelSprites.length < count) {
       const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(createLabelTexture('0', this.theme.tickLabelColor, 40)), transparent: true, depthTest: false })
+        new THREE.SpriteMaterial({
+          map: new THREE.CanvasTexture(createLabelTexture('0', this.theme.tickLabelColor, 40)),
+          transparent: true,
+          depthTest: false,
+        })
       );
       sprite.scale.set(0.6, 0.25, 1);
       sprite.visible = false;
@@ -389,7 +449,7 @@ export function createVectorArrow(
   THREE: typeof import('three'),
   manager: SceneManager,
   v: Vector3D | ComputedResult3D,
-  hoveredId?: string | null,
+  hoveredId?: string | null
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
@@ -403,14 +463,25 @@ export function createVectorArrow(
   dir.normalize();
   const headLen = hoveredId === v.id ? 0.4 : 0.3;
   const headWidth = hoveredId === v.id ? 0.2 : 0.15;
-  const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, headLen, headWidth);
+  const arrow = new THREE.ArrowHelper(
+    dir,
+    new THREE.Vector3(0, 0, 0),
+    len,
+    colorHex,
+    headLen,
+    headWidth
+  );
   scene.add(arrow);
   arrow.userData = { vectorId: v.id };
   manager.track(arrow);
 
   const tipPos = dir.clone().multiplyScalar(len);
   const sphereGeo = new THREE.SphereGeometry(0.12, 8, 6);
-  const sphereMat = new THREE.MeshPhongMaterial({ color: colorHex, transparent: true, opacity: 0.5 });
+  const sphereMat = new THREE.MeshPhongMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: 0.5,
+  });
   const tipSphere = new THREE.Mesh(sphereGeo, sphereMat);
   tipSphere.position.copy(tipPos);
   scene.add(tipSphere);
@@ -435,7 +506,7 @@ export function createBasisVectorsVisual(
   THREE: typeof import('three'),
   manager: SceneManager,
   m: Matrix3x3,
-  theme: Required<CanvasTheme>,
+  theme: Required<CanvasTheme>
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
@@ -460,7 +531,11 @@ export function createBasisVectorsVisual(
 
     const texCanvas = createLabelTexture(names[i], theme.axisColor);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     const sprite = new THREE.Sprite(spriteMat);
     sprite.position.copy(dir).multiplyScalar(len + 0.5);
     sprite.scale.set(1.2, 0.35, 1);
@@ -475,7 +550,7 @@ export function createBasisVectorsVisual(
 export function createEigenvectorsVisual(
   THREE: typeof import('three'),
   manager: SceneManager,
-  m: Matrix3x3,
+  m: Matrix3x3
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
@@ -490,7 +565,14 @@ export function createEigenvectorsVisual(
 
     dir.normalize();
     const eigLen = Math.abs(ep.value) * len;
-    const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), Math.min(eigLen, 8), 0xffaa00, 0.2, 0.1);
+    const arrow = new THREE.ArrowHelper(
+      dir,
+      new THREE.Vector3(0, 0, 0),
+      Math.min(eigLen, 8),
+      0xffaa00,
+      0.2,
+      0.1
+    );
     (arrow.line as any).material.opacity = 0.7;
     (arrow.line as any).material.transparent = true;
     scene.add(arrow);
@@ -499,7 +581,11 @@ export function createEigenvectorsVisual(
     const label = `λ${i + 1}=${ep.value.toFixed(1)}`;
     const texCanvas = createLabelTexture(label, '#ffaa00', 36);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     const sprite = new THREE.Sprite(spriteMat);
     sprite.position.copy(dir).multiplyScalar(Math.min(eigLen, 8) + 0.5);
     sprite.scale.set(1.5, 0.4, 1);
@@ -514,7 +600,7 @@ export function createEigenvectorsVisual(
 export function updateScene(
   THREE: typeof import('three'),
   manager: SceneManager,
-  state: RenderState3D,
+  state: RenderState3D
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
@@ -575,17 +661,17 @@ export function updateScene(
 
   // ── Active matrix: basis vectors + eigenvectors ──
   if (state.activeMatrixId) {
-    const active = state.matrices.find(m => m.id === state.activeMatrixId);
+    const active = state.matrices.find((m) => m.id === state.activeMatrixId);
     if (active) {
-		if (state.visualizerStates?.basisVectors) {
-			createBasisVectorsVisual(THREE, manager, active, theme);
-		}
+      if (state.visualizerStates?.basisVectors) {
+        createBasisVectorsVisual(THREE, manager, active, theme);
+      }
       if (state.visualizerStates?.eigenvectors) {
         createEigenvectorsVisual(THREE, manager, active);
       }
     }
-  // ── 2D-only visualizers (no 3D implementation yet) ──
-  // determinant, spanShading, gramSchmidt, svd, kernelImage, leastSquares, projectionSnapper
-  // These toggles are respected in 2D Canvas mode but have no 3D rendering.
+    // ── 2D-only visualizers (no 3D implementation yet) ──
+    // determinant, spanShading, gramSchmidt, svd, kernelImage, leastSquares, projectionSnapper
+    // These toggles are respected in 2D Canvas mode but have no 3D rendering.
   }
 }

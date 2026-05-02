@@ -64,7 +64,10 @@ export class GramSchmidt {
   constructor(canvas: HTMLCanvasElement, config?: Partial<GramSchmidtConfig>) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
-    this.vectors = [{ x: 1, y: 0 }, { x: 1, y: 1 }];
+    this.vectors = [
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+    ];
     this.orthogonal = [];
     this.normalized = [];
     this.projections = [];
@@ -133,7 +136,7 @@ export class GramSchmidt {
       original: this.vectors,
       orthogonal: [...this.orthogonal],
       normalized: [...this.normalized],
-      projections: this.projections.map(p => [...p]),
+      projections: this.projections.map((p) => [...p]),
       step: this.getCurrentStepIndex(),
     };
   }
@@ -395,7 +398,8 @@ export class GramSchmidt {
 
     steps.forEach((step, i) => {
       const x = i * stepWidth + stepWidth / 2;
-      const isActive = this.state.currentStep === step.toLowerCase() as GSStep ||
+      const isActive =
+        this.state.currentStep === (step.toLowerCase() as GSStep) ||
         (step === 'Complete' && this.state.currentStep === 'complete');
 
       this.ctx.fillStyle = isActive ? '#333' : '#999';

@@ -135,9 +135,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = mode === 'light' ? LIGHT_THEME : DARK_THEME;
 
   return (
-    <ThemeContext.Provider value={{ mode, theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={{ mode, theme, toggleTheme }}>{children}</ThemeContext.Provider>
   );
 }
 

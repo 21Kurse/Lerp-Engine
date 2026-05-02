@@ -50,10 +50,7 @@ export function TopBar({
           <Menu size={18} />
         </button>
 
-        <h1
-          className="text-sm font-bold tracking-tight"
-          style={{ color: theme.textPrimary }}
-        >
+        <h1 className="text-sm font-bold tracking-tight" style={{ color: theme.textPrimary }}>
           Demon-Lakha Vectors
         </h1>
       </div>

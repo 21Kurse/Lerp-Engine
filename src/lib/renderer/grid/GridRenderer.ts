@@ -1,8 +1,4 @@
-import {
-  createGridProgram,
-  vertexShaderSource,
-  fragmentShaderSource,
-} from './gridShader';
+import { createGridProgram, vertexShaderSource, fragmentShaderSource } from './gridShader';
 import { hexToVec4 } from './hexToVec4';
 import { niceStep } from './niceStep';
 
@@ -76,12 +72,7 @@ export class GridRenderer {
     // Create full-screen quad vertices
     const vertices = new Float32Array([
       // Position   // TexCoord
-      -1, -1, 0, 0,
-       1, -1, 1, 0,
-      -1,  1, 0, 1,
-      -1,  1, 0, 1,
-       1, -1, 1, 0,
-       1,  1, 1, 1,
+      -1, -1, 0, 0, 1, -1, 1, 0, -1, 1, 0, 1, -1, 1, 0, 1, 1, -1, 1, 0, 1, 1, 1, 1,
     ]);
 
     const buffer = gl.createBuffer();
@@ -142,7 +133,7 @@ export class GridRenderer {
     // Set uniforms
     gl.uniform2f(uniforms.resolution, this.config.canvas.width, this.config.canvas.height);
     gl.uniform2f(uniforms.offset, viewport.originX * dpr, viewport.originY * dpr);
-    
+
     gl.uniform1f(uniforms.scale, viewport.scale * dpr);
     gl.uniform1f(uniforms.lineWidth, this.config.lineWidth);
 

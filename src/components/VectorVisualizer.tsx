@@ -23,10 +23,31 @@ import type {
   Matrix3x3,
   ComputedResult3D,
 } from '../types/index';
-import { VECTOR_COLORS, MATRIX_COLORS, nextVectorName, nextMatrixName, MAX_VECTORS, MAX_MATRICES, MAX_RESULTS } from '../types/index';
-import { add as vec2dAdd, sub as vec2dSub, scalarMul as vec2dScalarMul, dot as vec2dDot, cross as vec2dCross } from '../lib/math/vector2d';
+import {
+  VECTOR_COLORS,
+  MATRIX_COLORS,
+  nextVectorName,
+  nextMatrixName,
+  MAX_VECTORS,
+  MAX_MATRICES,
+  MAX_RESULTS,
+} from '../types/index';
+import {
+  add as vec2dAdd,
+  sub as vec2dSub,
+  scalarMul as vec2dScalarMul,
+  dot as vec2dDot,
+  cross as vec2dCross,
+} from '../lib/math/vector2d';
 import { transformPoint as transformPoint2D } from '../lib/math/matrix2x2';
-import { add as vec3dAdd, sub as vec3dSub, scalarMul as vec3dScalarMul, dot as vec3dDot, cross as vec3dCross, magnitude as vec3dMagnitude } from '../lib/math/vector3d';
+import {
+  add as vec3dAdd,
+  sub as vec3dSub,
+  scalarMul as vec3dScalarMul,
+  dot as vec3dDot,
+  cross as vec3dCross,
+  magnitude as vec3dMagnitude,
+} from '../lib/math/vector3d';
 import { transformPoint as transformPoint3D } from '../lib/math/matrix3x3';
 import { zoomToward } from '../lib/math/viewport';
 
@@ -37,29 +58,45 @@ const ThreeRenderer = dynamic(() => import('./ThreeRenderer'), { ssr: false });
 // ── Projection helpers ────────────────────────────────────────
 
 function project2Dto3D(vectors: Vector2D[]): Vector3D[] {
-  return vectors.map(v => ({ ...v, z: 0 }));
+  return vectors.map((v) => ({ ...v, z: 0 }));
 }
 
 function projectMatrix2Dto3D(matrices: Matrix2x2[]): Matrix3x3[] {
-  return matrices.map(m => ({
+  return matrices.map((m) => ({
     id: m.id,
     name: m.name,
-    m00: m.a, m01: m.b, m02: 0,
-    m10: m.c, m11: m.d, m12: 0,
-    m20: 0, m21: 0, m22: 1,
+    m00: m.a,
+    m01: m.b,
+    m02: 0,
+    m10: m.c,
+    m11: m.d,
+    m12: 0,
+    m20: 0,
+    m21: 0,
+    m22: 1,
     color: m.color,
   }));
 }
 
 function project3Dto2D(vectors3D: Vector3D[]): Vector2D[] {
-  return vectors3D.map(v => ({
-    id: v.id, name: v.name, x: v.x, y: v.y, color: v.color,
+  return vectors3D.map((v) => ({
+    id: v.id,
+    name: v.name,
+    x: v.x,
+    y: v.y,
+    color: v.color,
   }));
 }
 
 function projectMatrix3Dto2D(matrices3D: Matrix3x3[]): Matrix2x2[] {
-  return matrices3D.map(m => ({
-    id: m.id, name: m.name, a: m.m00, b: m.m01, c: m.m10, d: m.m11, color: m.color,
+  return matrices3D.map((m) => ({
+    id: m.id,
+    name: m.name,
+    a: m.m00,
+    b: m.m01,
+    c: m.m10,
+    d: m.m11,
+    color: m.color,
   }));
 }
 
@@ -110,7 +147,7 @@ export default function VectorVisualizer() {
   // Visibility toggles
   const [visualizerStates, setVisualizerStates] = useState<Record<string, boolean>>({
     eigenvectors: false,
-basisVectors: false,
+    basisVectors: false,
     determinant: false,
     svd: false,
     gramSchmidt: false,
@@ -121,7 +158,7 @@ basisVectors: false,
   });
 
   const toggleVisualizer = useCallback((id: string) => {
-    setVisualizerStates(prev => ({ ...prev, [id]: !prev[id] }));
+    setVisualizerStates((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
   const [visualizerArgs, setVisualizerArgs] = useState<Record<string, string[]>>({});
@@ -130,20 +167,23 @@ basisVectors: false,
   const { theme } = useTheme();
 
   // Memoize canvas theme to avoid unnecessary re-renders
-  const canvasTheme = useMemo<CanvasTheme>(() => ({
-    canvasBg: theme.canvasBg,
-    gridMinor: theme.gridMinor,
-    gridMajor: theme.gridMajor,
-    axisColor: theme.axisColor,
-    tickLabelColor: theme.tickLabelColor,
-    tooltipBg: theme.tooltipBg,
-    tooltipText: theme.tooltipText,
-  }), [theme]);
+  const canvasTheme = useMemo<CanvasTheme>(
+    () => ({
+      canvasBg: theme.canvasBg,
+      gridMinor: theme.gridMinor,
+      gridMajor: theme.gridMajor,
+      axisColor: theme.axisColor,
+      tickLabelColor: theme.tickLabelColor,
+      tooltipBg: theme.tooltipBg,
+      tooltipText: theme.tooltipText,
+    }),
+    [theme]
+  );
 
   // Memoized mathematical computations - computed once per dependency change, not per frame
   const activeMatrix = useMemo(() => {
     if (!activeMatrixId) return null;
-    return matrices.find(m => m.id === activeMatrixId) ?? null;
+    return matrices.find((m) => m.id === activeMatrixId) ?? null;
   }, [matrices, activeMatrixId]);
   const eigenResult = useMemo(() => {
     if (!activeMatrix) return null;
@@ -152,17 +192,17 @@ basisVectors: false,
   const gramSchmidtBasis = useMemo(() => {
     const selectedIds = visualizerArgs['gramSchmidt'];
     let basisVectors = vectors;
-    
+
     if (selectedIds && selectedIds.length > 0) {
       basisVectors = selectedIds
-        .map(id => vectors.find(v => v.id === id))
+        .map((id) => vectors.find((v) => v.id === id))
         .filter((v): v is Vector2D => v !== undefined);
     } else if (vectors.length >= 2) {
       basisVectors = [vectors[0], vectors[1]];
     }
-    
+
     if (basisVectors.length < 1) return [];
-    return orthonormalize(basisVectors.map(v => ({ x: v.x, y: v.y })));
+    return orthonormalize(basisVectors.map((v) => ({ x: v.x, y: v.y })));
   }, [vectors, visualizerArgs]);
   const svdResult = useMemo(() => {
     if (!activeMatrix) return null;
@@ -175,7 +215,7 @@ basisVectors: false,
   // ── Mode toggle with data projection ───────────────────────
 
   const toggleRenderMode = useCallback(() => {
-    setRenderMode(prev => {
+    setRenderMode((prev) => {
       if (prev === '2d') {
         // Project current 2D state → 3D on first switch
         setVectors3D(project2Dto3D(vectors));
@@ -194,109 +234,159 @@ basisVectors: false,
   // ── 2D Vector CRUD ────────────────────────────────────────
 
   const addVector = useCallback(() => {
-  if (vectors.length >= MAX_VECTORS) {
-    console.warn('Maximum vector limit reached (20)');
-    return;
-  }
+    if (vectors.length >= MAX_VECTORS) {
+      console.warn('Maximum vector limit reached (20)');
+      return;
+    }
     const idx = vectors.length;
-    setVectors(prev => [
+    setVectors((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), name: nextVectorName(idx), x: 0, y: 0, color: VECTOR_COLORS[idx % VECTOR_COLORS.length] },
+      {
+        id: crypto.randomUUID(),
+        name: nextVectorName(idx),
+        x: 0,
+        y: 0,
+        color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
+      },
     ]);
   }, [vectors.length]);
 
   const deleteVector = useCallback((id: string) => {
-    setVectors(prev => prev.filter(v => v.id !== id));
-    setComputedResults(prev => prev.filter(r => !r.label.includes(id)));
+    setVectors((prev) => prev.filter((v) => v.id !== id));
+    setComputedResults((prev) => prev.filter((r) => !r.label.includes(id)));
   }, []);
 
-const updateVector = useCallback((id: string, x: number, y: number) => {
-    setVectors(prev => prev.map(v => (v.id === id ? { ...v, x, y } : v)));
+  const updateVector = useCallback((id: string, x: number, y: number) => {
+    setVectors((prev) => prev.map((v) => (v.id === id ? { ...v, x, y } : v)));
   }, []);
 
   const updateVectorColor = useCallback((id: string, color: string) => {
-    setVectors(prev => prev.map(v => (v.id === id ? { ...v, color } : v)));
+    setVectors((prev) => prev.map((v) => (v.id === id ? { ...v, color } : v)));
   }, []);
 
   // ── 2D Matrix CRUD ────────────────────────────────────────
 
   const addMatrix = useCallback(() => {
     const idx = matrices.length;
-    setMatrices(prev => [
+    setMatrices((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), name: nextMatrixName(idx), a: 1, b: 0, c: 0, d: 1, color: MATRIX_COLORS[idx % MATRIX_COLORS.length] },
+      {
+        id: crypto.randomUUID(),
+        name: nextMatrixName(idx),
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        color: MATRIX_COLORS[idx % MATRIX_COLORS.length],
+      },
     ]);
   }, [matrices.length]);
 
   const deleteMatrix = useCallback((id: string) => {
-    setMatrices(prev => prev.filter(m => m.id !== id));
-    setActiveMatrixId(prevId => {
-      if (prevId === id) { setComputedResults([]); return null; }
+    setMatrices((prev) => prev.filter((m) => m.id !== id));
+    setActiveMatrixId((prevId) => {
+      if (prevId === id) {
+        setComputedResults([]);
+        return null;
+      }
       return prevId;
     });
   }, []);
 
   const updateMatrix = useCallback((id: string, a: number, b: number, c: number, d: number) => {
-    setMatrices(prev => prev.map(m => (m.id === id ? { ...m, a, b, c, d } : m)));
+    setMatrices((prev) => prev.map((m) => (m.id === id ? { ...m, a, b, c, d } : m)));
   }, []);
 
   const toggleMatrixActive = useCallback((id: string) => {
-    setActiveMatrixId(prev => (prev === id ? null : id));
+    setActiveMatrixId((prev) => (prev === id ? null : id));
   }, []);
 
   // ── 3D Vector CRUD ────────────────────────────────────────
 
   const addVector3D = useCallback(() => {
     const idx = vectors3D.length;
-    setVectors3D(prev => [
+    setVectors3D((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), name: nextVectorName(idx), x: 0, y: 0, z: 0, color: VECTOR_COLORS[idx % VECTOR_COLORS.length] },
+      {
+        id: crypto.randomUUID(),
+        name: nextVectorName(idx),
+        x: 0,
+        y: 0,
+        z: 0,
+        color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
+      },
     ]);
   }, [vectors3D.length]);
 
   const deleteVector3D = useCallback((id: string) => {
-    setVectors3D(prev => prev.filter(v => v.id !== id));
-    setComputedResults3D(prev => prev.filter(r => !r.label.includes(id)));
+    setVectors3D((prev) => prev.filter((v) => v.id !== id));
+    setComputedResults3D((prev) => prev.filter((r) => !r.label.includes(id)));
   }, []);
 
-const updateVector3D = useCallback((id: string, x: number, y: number, z: number) => {
-    setVectors3D(prev => prev.map(v => (v.id === id ? { ...v, x, y, z } : v)));
+  const updateVector3D = useCallback((id: string, x: number, y: number, z: number) => {
+    setVectors3D((prev) => prev.map((v) => (v.id === id ? { ...v, x, y, z } : v)));
   }, []);
 
   const updateVectorColor3D = useCallback((id: string, color: string) => {
-    setVectors3D(prev => prev.map(v => (v.id === id ? { ...v, color } : v)));
+    setVectors3D((prev) => prev.map((v) => (v.id === id ? { ...v, color } : v)));
   }, []);
 
   // ── 3D Matrix CRUD ────────────────────────────────────────
 
   const addMatrix3D = useCallback(() => {
     const idx = matrices3D.length;
-    setMatrices3D(prev => [
+    setMatrices3D((prev) => [
       ...prev,
       {
-        id: crypto.randomUUID(), name: nextMatrixName(idx),
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
+        id: crypto.randomUUID(),
+        name: nextMatrixName(idx),
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
         color: MATRIX_COLORS[idx % MATRIX_COLORS.length],
       },
     ]);
   }, [matrices3D.length]);
 
   const deleteMatrix3D = useCallback((id: string) => {
-    setMatrices3D(prev => prev.filter(m => m.id !== id));
-    setActiveMatrixId3D(prevId => {
-      if (prevId === id) { setComputedResults3D([]); return null; }
+    setMatrices3D((prev) => prev.filter((m) => m.id !== id));
+    setActiveMatrixId3D((prevId) => {
+      if (prevId === id) {
+        setComputedResults3D([]);
+        return null;
+      }
       return prevId;
     });
   }, []);
 
-  const updateMatrix3D = useCallback((id: string, m00: number, m01: number, m02: number, m10: number, m11: number, m12: number, m20: number, m21: number, m22: number) => {
-    setMatrices3D(prev => prev.map(m => (m.id === id ? { ...m, m00, m01, m02, m10, m11, m12, m20, m21, m22 } : m)));
-  }, []);
+  const updateMatrix3D = useCallback(
+    (
+      id: string,
+      m00: number,
+      m01: number,
+      m02: number,
+      m10: number,
+      m11: number,
+      m12: number,
+      m20: number,
+      m21: number,
+      m22: number
+    ) => {
+      setMatrices3D((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, m00, m01, m02, m10, m11, m12, m20, m21, m22 } : m))
+      );
+    },
+    []
+  );
 
   const toggleMatrixActive3D = useCallback((id: string) => {
-    setActiveMatrixId3D(prev => (prev === id ? null : id));
+    setActiveMatrixId3D((prev) => (prev === id ? null : id));
   }, []);
 
   // ── Pointer interaction (2D only — 3D handles drag internally) ──
@@ -305,7 +395,7 @@ const updateVector3D = useCallback((id: string, x: number, y: number, z: number)
     if (type === 'drag') {
       const { vectorId, x, y } = data;
       if (vectorId !== undefined && x !== undefined && y !== undefined) {
-        setVectors(prev => prev.map(v => v.id === vectorId ? { ...v, x, y } : v));
+        setVectors((prev) => prev.map((v) => (v.id === vectorId ? { ...v, x, y } : v)));
       }
     } else if (type === 'pan') {
       const vp = data.viewport;
@@ -319,7 +409,7 @@ const updateVector3D = useCallback((id: string, x: number, y: number, z: number)
     if (renderMode === '3d') {
       threeRendererRef.current?.zoomIn();
     } else {
-      setViewport(prev => zoomToward(prev, 1.3, prev.originX, prev.originY));
+      setViewport((prev) => zoomToward(prev, 1.3, prev.originX, prev.originY));
     }
   }, [renderMode]);
 
@@ -327,7 +417,7 @@ const updateVector3D = useCallback((id: string, x: number, y: number, z: number)
     if (renderMode === '3d') {
       threeRendererRef.current?.zoomOut();
     } else {
-      setViewport(prev => zoomToward(prev, 1 / 1.3, prev.originX, prev.originY));
+      setViewport((prev) => zoomToward(prev, 1 / 1.3, prev.originX, prev.originY));
     }
   }, [renderMode]);
 
@@ -356,51 +446,93 @@ const updateVector3D = useCallback((id: string, x: number, y: number, z: number)
 
   const handleAddOperation = useCallback(
     (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => {
-      const v1 = vectors.find(v => v.id === v1Id);
-      const v2 = vectors.find(v => v.id === v2Id);
+      const v1 = vectors.find((v) => v.id === v1Id);
+      const v2 = vectors.find((v) => v.id === v2Id);
       if (!v1 || !v2) return;
 
       if (op === 'add') {
         const result = vec2dAdd(v1, v2);
-        setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} + ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'add' }]);
+        setComputedResults((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            label: `${v1.name} + ${v2.name}`,
+            vector: result,
+            color: getRandomColor(),
+            operationType: 'add',
+          },
+        ]);
       } else if (op === 'sub') {
         const result = vec2dSub(v1, v2);
-        setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} - ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'sub' }]);
+        setComputedResults((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            label: `${v1.name} - ${v2.name}`,
+            vector: result,
+            color: getRandomColor(),
+            operationType: 'sub',
+          },
+        ]);
       } else if (op === 'dot') {
         const value = vec2dDot(v1, v2);
-        setNumericResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} · ${v2.name}`, value }]);
+        setNumericResults((prev) => [
+          ...prev,
+          { id: crypto.randomUUID(), label: `${v1.name} · ${v2.name}`, value },
+        ]);
       } else if (op === 'cross') {
         const value = vec2dCross(v1, v2);
-        setNumericResults(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} × ${v2.name}`, value }]);
+        setNumericResults((prev) => [
+          ...prev,
+          { id: crypto.randomUUID(), label: `${v1.name} × ${v2.name}`, value },
+        ]);
       }
     },
-    [vectors],
+    [vectors]
   );
 
   const handleScalarMultiply = useCallback(
     (vId: string, scalar: number) => {
-      const v = vectors.find(vec => vec.id === vId);
+      const v = vectors.find((vec) => vec.id === vId);
       if (!v) return;
       const result = vec2dScalarMul(v, scalar);
-      setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${scalar} · ${v.name}`, vector: result, color: '#1d4ed8', operationType: 'scalarMul' }]);
+      setComputedResults((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          label: `${scalar} · ${v.name}`,
+          vector: result,
+          color: '#1d4ed8',
+          operationType: 'scalarMul',
+        },
+      ]);
     },
-    [vectors],
+    [vectors]
   );
 
-const handleClearResult = useCallback((id: string) => {
-    setComputedResults(prev => prev.filter(r => r.id !== id));
-    setNumericResults(prev => prev.filter(r => r.id !== id));
+  const handleClearResult = useCallback((id: string) => {
+    setComputedResults((prev) => prev.filter((r) => r.id !== id));
+    setNumericResults((prev) => prev.filter((r) => r.id !== id));
   }, []);
 
   const handleMatrixTransformVector = useCallback(
     (matrixId: string, vectorId: string) => {
-      const matrix = matrices.find(m => m.id === matrixId);
-      const v = vectors.find(v => v.id === vectorId);
+      const matrix = matrices.find((m) => m.id === matrixId);
+      const v = vectors.find((v) => v.id === vectorId);
       if (!matrix || !v) return;
       const result = transformPoint2D(matrix, { x: v.x, y: v.y });
-      setComputedResults(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: getRandomColor(), operationType: 'matMulVec' }]);
+      setComputedResults((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          label: `${matrix.name} · ${v.name}`,
+          vector: result,
+          color: getRandomColor(),
+          operationType: 'matMulVec',
+        },
+      ]);
     },
-    [matrices, vectors],
+    [matrices, vectors]
   );
 
   // ── Promote computed result → real vector (2D) ─────────────
@@ -419,61 +551,109 @@ const handleClearResult = useCallback((id: string) => {
         y: result.vector.y,
         color: result.color,
       };
-      setVectors(prev => [...prev, newVector]);
+      setVectors((prev) => [...prev, newVector]);
     },
-    [vectors.length],
+    [vectors.length]
   );
 
   // ── 3D Operation handlers ──────────────────────────────────
 
   const handleAddOperation3D = useCallback(
     (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => {
-      const v1 = vectors3D.find(v => v.id === v1Id);
-      const v2 = vectors3D.find(v => v.id === v2Id);
+      const v1 = vectors3D.find((v) => v.id === v1Id);
+      const v2 = vectors3D.find((v) => v.id === v2Id);
       if (!v1 || !v2) return;
 
       if (op === 'add') {
         const result = vec3dAdd(v1, v2);
-        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} + ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'add' }]);
+        setComputedResults3D((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            label: `${v1.name} + ${v2.name}`,
+            vector: result,
+            color: getRandomColor(),
+            operationType: 'add',
+          },
+        ]);
       } else if (op === 'sub') {
         const result = vec3dSub(v1, v2);
-        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} - ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'sub' }]);
+        setComputedResults3D((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            label: `${v1.name} - ${v2.name}`,
+            vector: result,
+            color: getRandomColor(),
+            operationType: 'sub',
+          },
+        ]);
       } else if (op === 'dot') {
         const value = vec3dDot(v1, v2);
-        setNumericResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} · ${v2.name}`, value }]);
+        setNumericResults3D((prev) => [
+          ...prev,
+          { id: crypto.randomUUID(), label: `${v1.name} · ${v2.name}`, value },
+        ]);
       } else if (op === 'cross') {
         // In 3D, cross product returns a VECTOR (not scalar)
         const result = vec3dCross(v1, v2);
-        setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${v1.name} × ${v2.name}`, vector: result, color: getRandomColor(), operationType: 'cross3d' }]);
+        setComputedResults3D((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            label: `${v1.name} × ${v2.name}`,
+            vector: result,
+            color: getRandomColor(),
+            operationType: 'cross3d',
+          },
+        ]);
       }
     },
-    [vectors3D],
+    [vectors3D]
   );
 
   const handleScalarMultiply3D = useCallback(
     (vId: string, scalar: number) => {
-      const v = vectors3D.find(vec => vec.id === vId);
+      const v = vectors3D.find((vec) => vec.id === vId);
       if (!v) return;
       const result = vec3dScalarMul(v, scalar);
-      setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${scalar} · ${v.name}`, vector: result, color: '#1d4ed8', operationType: 'scalarMul' }]);
+      setComputedResults3D((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          label: `${scalar} · ${v.name}`,
+          vector: result,
+          color: '#1d4ed8',
+          operationType: 'scalarMul',
+        },
+      ]);
     },
-    [vectors3D],
+    [vectors3D]
   );
 
-const handleClearResult3D = useCallback((id: string) => {
-    setComputedResults3D(prev => prev.filter(r => r.id !== id));
-    setNumericResults3D(prev => prev.filter(r => r.id !== id));
+  const handleClearResult3D = useCallback((id: string) => {
+    setComputedResults3D((prev) => prev.filter((r) => r.id !== id));
+    setNumericResults3D((prev) => prev.filter((r) => r.id !== id));
   }, []);
 
   const handleMatrixTransformVector3D = useCallback(
     (matrixId: string, vectorId: string) => {
-      const matrix = matrices3D.find(m => m.id === matrixId);
-      const v = vectors3D.find(v => v.id === vectorId);
+      const matrix = matrices3D.find((m) => m.id === matrixId);
+      const v = vectors3D.find((v) => v.id === vectorId);
       if (!matrix || !v) return;
       const result = transformPoint3D(matrix, { x: v.x, y: v.y, z: v.z });
-      setComputedResults3D(prev => [...prev, { id: crypto.randomUUID(), label: `${matrix.name} · ${v.name}`, vector: result, color: getRandomColor(), operationType: 'matMulVec3d' }]);
+      setComputedResults3D((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          label: `${matrix.name} · ${v.name}`,
+          vector: result,
+          color: getRandomColor(),
+          operationType: 'matMulVec3d',
+        },
+      ]);
     },
-    [matrices3D, vectors3D],
+    [matrices3D, vectors3D]
   );
 
   // ── Promote computed result → real vector (3D) ─────────────
@@ -489,9 +669,9 @@ const handleClearResult3D = useCallback((id: string) => {
         z: result.vector.z,
         color: result.color,
       };
-      setVectors3D(prev => [...prev, newVector]);
+      setVectors3D((prev) => [...prev, newVector]);
     },
-    [vectors3D.length],
+    [vectors3D.length]
   );
 
   // ── Render ────────────────────────────────────────────────
@@ -499,7 +679,10 @@ const handleClearResult3D = useCallback((id: string) => {
   const is3D = renderMode === '3d';
 
   return (
-    <div className="relative flex h-full w-full items-stretch overflow-hidden" style={{ overflow: 'hidden' }}>
+    <div
+      className="relative flex h-full w-full items-stretch overflow-hidden"
+      style={{ overflow: 'hidden' }}
+    >
       {/* Top Navigation Bar - Global Controls */}
       <TopBar
         renderMode={renderMode}
@@ -528,13 +711,13 @@ const handleClearResult3D = useCallback((id: string) => {
         viewport={viewport}
         onAddVector={addVector}
         onDeleteVector={deleteVector}
-onUpdateVector={updateVector}
+        onUpdateVector={updateVector}
         onUpdateVectorColor={updateVectorColor}
         onAddMatrix={addMatrix}
         onDeleteMatrix={deleteMatrix}
         onUpdateMatrix={updateMatrix}
         onToggleMatrixActive={toggleMatrixActive}
-onAddOperation={handleAddOperation}
+        onAddOperation={handleAddOperation}
         onScalarMultiply={handleScalarMultiply}
         onClearResult={handleClearResult}
         onMatrixTransform={handleMatrixTransformVector}
@@ -548,13 +731,13 @@ onAddOperation={handleAddOperation}
         numericResults3D={numericResults3D}
         onAddVector3D={addVector3D}
         onDeleteVector3D={deleteVector3D}
-onUpdateVector3D={updateVector3D}
+        onUpdateVector3D={updateVector3D}
         onUpdateVectorColor3D={updateVectorColor3D}
         onAddMatrix3D={addMatrix3D}
         onDeleteMatrix3D={deleteMatrix3D}
         onUpdateMatrix3D={updateMatrix3D}
         onToggleMatrixActive3D={toggleMatrixActive3D}
-onAddOperation3D={handleAddOperation3D}
+        onAddOperation3D={handleAddOperation3D}
         onScalarMultiply3D={handleScalarMultiply3D}
         onClearResult3D={handleClearResult3D}
         onMatrixTransform3D={handleMatrixTransformVector3D}
@@ -565,16 +748,20 @@ onAddOperation3D={handleAddOperation3D}
         setVisualizerArgs={setVisualizerArgs}
       />
 
-      <ExportBar 
-        vectors={vectors} 
-        matrices={matrices} 
-        vectors3D={vectors3D} 
-        matrices3D={matrices3D} 
-			renderMode={renderMode}
+      <ExportBar
+        vectors={vectors}
+        matrices={matrices}
+        vectors3D={vectors3D}
+        matrices3D={matrices3D}
+        renderMode={renderMode}
       />
 
       {/* Canvas area - fills entire space, renders behind the fixed TopBar */}
-      <div ref={canvasContainerRef} className="relative flex-1 min-h-0 w-full overflow-hidden" style={{ backgroundColor: theme.canvasBg }}>
+      <div
+        ref={canvasContainerRef}
+        className="relative flex-1 min-h-0 w-full overflow-hidden"
+        style={{ backgroundColor: theme.canvasBg }}
+      >
         {!is3D ? (
           <CanvasRenderer
             vectors={vectors}

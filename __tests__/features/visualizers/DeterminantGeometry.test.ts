@@ -6,46 +6,15 @@ import {
   createDeterminantGeometry,
   DeterminantConfig,
 } from '../../../src/features/visualizers/DeterminantGeometry';
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('DeterminantGeometry2D', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let geometry: DeterminantGeometry2D;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    geometry = new DeterminantGeometry2D(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    geometry = new DeterminantGeometry2D(canvas);
   });
 
   test('should create instance', () => {
@@ -53,7 +22,7 @@ describe('DeterminantGeometry2D', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryGeometry = createDeterminantGeometry(canvas as unknown as HTMLCanvasElement);
+    const factoryGeometry = createDeterminantGeometry(canvas);
     expect(factoryGeometry).toBeInstanceOf(DeterminantGeometry2D);
   });
 
@@ -64,12 +33,12 @@ describe('DeterminantGeometry2D', () => {
 });
 
 describe('determinant calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let geometry: DeterminantGeometry2D;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    geometry = new DeterminantGeometry2D(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    geometry = new DeterminantGeometry2D(canvas);
   });
 
   test('should calculate determinant for identity matrix', () => {
@@ -108,12 +77,12 @@ describe('determinant calculation', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let geometry: DeterminantGeometry2D;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    geometry = new DeterminantGeometry2D(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    geometry = new DeterminantGeometry2D(canvas);
   });
 
   test('should render without errors', () => {
@@ -146,12 +115,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let geometry: DeterminantGeometry2D;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    geometry = new DeterminantGeometry2D(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    geometry = new DeterminantGeometry2D(canvas);
   });
 
   test('should update configuration', () => {
@@ -176,12 +145,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let geometry: DeterminantGeometry2D;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    geometry = new DeterminantGeometry2D(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    geometry = new DeterminantGeometry2D(canvas);
   });
 
   test('should return current configuration', () => {
@@ -223,12 +192,12 @@ describe('DeterminantConfig interface', () => {
 });
 
 describe('geometric interpretations', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let geometry: DeterminantGeometry2D;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    geometry = new DeterminantGeometry2D(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    geometry = new DeterminantGeometry2D(canvas);
   });
 
   test('should show area scaling for 2x scale', () => {
@@ -255,12 +224,12 @@ describe('geometric interpretations', () => {
 });
 
 describe('matrix transformations', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let geometry: DeterminantGeometry2D;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    geometry = new DeterminantGeometry2D(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    geometry = new DeterminantGeometry2D(canvas);
   });
 
   test('should handle identity transformation', () => {

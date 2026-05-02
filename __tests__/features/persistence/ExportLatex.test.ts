@@ -150,7 +150,7 @@ describe('exportVectors', () => {
     const result = inlineExporter.exportVectors([{ id: 'v1', x: 1, y: 2 }]);
 
     // Should start and end with $ for inline math
-    expect(result.latex).toMatch(/\$.*\$/s);
+    expect(result.latex).toMatch(/\$[\s\S]*\$/);
   });
 });
 
@@ -318,9 +318,7 @@ describe('exportTransformations', () => {
   });
 
   test('should export reflection transformation', () => {
-    const transformations: Transformation[] = [
-      { id: 't1', type: 'reflect', params: { axis: 1 } },
-    ];
+    const transformations: Transformation[] = [{ id: 't1', type: 'reflect', params: { axis: 1 } }];
     const result = exporter.exportTransformations(transformations);
 
     expect(result.latex).toContain('Reflect');

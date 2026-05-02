@@ -72,10 +72,7 @@ export class LocalStorageSync {
   private config: Required<
     Omit<LocalStorageSyncConfig, 'onStateChange' | 'onRestore' | 'onError'>
   > &
-    Pick<
-      LocalStorageSyncConfig,
-      'onStateChange' | 'onRestore' | 'onError'
-    >;
+    Pick<LocalStorageSyncConfig, 'onStateChange' | 'onRestore' | 'onError'>;
   private currentState: WorkspaceState | null;
   private saveTimerId: ReturnType<typeof setTimeout> | null;
   private migrations: Map<number, MigrationFn>;
@@ -165,9 +162,7 @@ export class LocalStorageSync {
         this.config.onStateChange?.(state);
       } catch (error) {
         const err =
-          error instanceof Error
-            ? error
-            : new Error('Failed to save state to localStorage');
+          error instanceof Error ? error : new Error('Failed to save state to localStorage');
         this.config.onError?.(err);
       }
     }, this.config.debounceMs);
@@ -201,9 +196,7 @@ export class LocalStorageSync {
       return this.currentState;
     } catch (error) {
       const err =
-        error instanceof Error
-          ? error
-          : new Error('Failed to restore state from localStorage');
+        error instanceof Error ? error : new Error('Failed to restore state from localStorage');
       this.config.onError?.(err);
       return null;
     }
@@ -227,9 +220,7 @@ export class LocalStorageSync {
           currentVersion++;
         } catch (error) {
           const err =
-            error instanceof Error
-              ? error
-              : new Error(`Migration from ${fromVersion} failed`);
+            error instanceof Error ? error : new Error(`Migration from ${fromVersion} failed`);
           this.config.onError?.(err);
           break;
         }
@@ -255,9 +246,7 @@ export class LocalStorageSync {
       this.currentState = null;
     } catch (error) {
       const err =
-        error instanceof Error
-          ? error
-          : new Error('Failed to clear state from localStorage');
+        error instanceof Error ? error : new Error('Failed to clear state from localStorage');
       this.config.onError?.(err);
     }
   }
@@ -337,10 +326,7 @@ export class LocalStorageSync {
       this.currentState = state;
       this.config.onStateChange?.(state);
     } catch (error) {
-      const err =
-        error instanceof Error
-          ? error
-          : new Error('Failed to force save state');
+      const err = error instanceof Error ? error : new Error('Failed to force save state');
       this.config.onError?.(err);
     }
   }
@@ -396,8 +382,6 @@ export class LocalStorageSync {
 /**
  * Create LocalStorageSync instance.
  */
-export function createLocalStorageSync(
-  config?: Partial<LocalStorageSyncConfig>
-): LocalStorageSync {
+export function createLocalStorageSync(config?: Partial<LocalStorageSyncConfig>): LocalStorageSync {
   return new LocalStorageSync(config);
 }

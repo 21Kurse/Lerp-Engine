@@ -7,57 +7,15 @@ import {
   SVDConfig,
   SVDStep,
 } from '../../../src/features/visualizers/SVDExplorer';
-
-// Mock requestAnimationFrame for Node environment
-if (typeof requestAnimationFrame === 'undefined') {
-  global.requestAnimationFrame = (callback: any) => {
-    return setTimeout(callback, 0);
-  };
-  global.cancelAnimationFrame = (id: any) => {
-    return clearTimeout(id);
-  };
-}
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('SVDExplorer', () => {
-  let canvas: MockCanvas;
-  explorer: SVDExplorer;
+  let canvas: HTMLCanvasElement;
+  let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should create instance', () => {
@@ -65,7 +23,7 @@ describe('SVDExplorer', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryExplorer = createSVDExplorer(canvas as unknown as HTMLCanvasElement);
+    const factoryExplorer = createSVDExplorer(canvas);
     expect(factoryExplorer).toBeInstanceOf(SVDExplorer);
   });
 
@@ -77,12 +35,12 @@ describe('SVDExplorer', () => {
 });
 
 describe('setMatrix', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should compute SVD for scaling matrix', () => {
@@ -107,12 +65,12 @@ describe('setMatrix', () => {
 });
 
 describe('getState', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should return current state', () => {
@@ -134,12 +92,12 @@ describe('getState', () => {
 });
 
 describe('startAnimation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should start animation', () => {
@@ -156,12 +114,12 @@ describe('startAnimation', () => {
 });
 
 describe('stopAnimation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should stop animation', () => {
@@ -172,12 +130,12 @@ describe('stopAnimation', () => {
 });
 
 describe('nextStep', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should advance to next step', () => {
@@ -196,12 +154,12 @@ describe('nextStep', () => {
 });
 
 describe('prevStep', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should go to previous step', () => {
@@ -217,12 +175,12 @@ describe('prevStep', () => {
 });
 
 describe('goToStep', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should go to specific step', () => {
@@ -237,12 +195,12 @@ describe('goToStep', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should render without errors', () => {
@@ -266,12 +224,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should update configuration', () => {
@@ -296,12 +254,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should return current configuration', () => {
@@ -343,12 +301,12 @@ describe('SVDStep type', () => {
 });
 
 describe('matrix transformations', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should handle identity matrix', () => {
@@ -371,12 +329,12 @@ describe('matrix transformations', () => {
 });
 
 describe('animation flow', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let explorer: SVDExplorer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    explorer = new SVDExplorer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    explorer = new SVDExplorer(canvas);
   });
 
   test('should progress through steps', () => {

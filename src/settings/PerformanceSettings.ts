@@ -302,9 +302,7 @@ export class PerformanceSettings {
 
     // Update FPS every second
     if (elapsed >= 1000) {
-      this.fpsCounter.currentFPS = Math.round(
-        (this.fpsCounter.frames * 1000) / elapsed
-      );
+      this.fpsCounter.currentFPS = Math.round((this.fpsCounter.frames * 1000) / elapsed);
       this.fpsCounter.frames = 0;
       this.fpsCounter.lastTime = now;
     }
@@ -389,8 +387,6 @@ export class PerformanceSettings {
 /**
  * Create performance settings instance.
  */
-export function createPerformanceSettings(
-  config?: PerformanceSettingsConfig
-): PerformanceSettings {
+export function createPerformanceSettings(config?: PerformanceSettingsConfig): PerformanceSettings {
   return new PerformanceSettings(config);
 }
