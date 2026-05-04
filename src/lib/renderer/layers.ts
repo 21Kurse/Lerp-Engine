@@ -98,10 +98,12 @@ export function drawGrid(ctx: CanvasRenderingContext2D, state: RenderState): voi
   ctx.strokeStyle = state.canvasTheme?.gridMinor ?? '#222';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  
+
   const majorStep = niceStep(state.viewport.scale, 100);
-  const minorStep = majorStep / (Math.round(majorStep / Math.pow(10, Math.floor(Math.log10(majorStep)))) === 2 ? 4 : 5);
-  
+  const minorStep =
+    majorStep /
+    (Math.round(majorStep / Math.pow(10, Math.floor(Math.log10(majorStep)))) === 2 ? 4 : 5);
+
   for (let g = Math.floor(minX / minorStep) * minorStep; g <= maxX + minorStep; g += minorStep) {
     if (Math.abs(g - Math.round(g / majorStep) * majorStep) < 1e-9) continue;
     const canvasX = worldToCanvas({ x: g, y: 0 }, state.viewport).x;
@@ -160,7 +162,7 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
     // Ticks along x axis
     for (let g = Math.floor(minX / step) * step; g <= maxX + step; g += step) {
       if (Math.abs(g) < 1e-9) continue; // Skip 0
-      
+
       const canvasPos = worldToCanvas({ x: g, y: 0 }, state.viewport);
       ctx.beginPath();
       ctx.moveTo(canvasPos.x, xAxisCanvasY - tickLen / 2);
@@ -170,7 +172,7 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
       ctx.font = '10px monospace';
       ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
       ctx.textAlign = 'center';
-      
+
       // Format number to avoid long decimals
       const label = parseFloat(g.toPrecision(10)).toString();
       ctx.fillText(label, canvasPos.x, xAxisCanvasY + 14);
@@ -188,7 +190,7 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
     // Ticks along y axis
     for (let g = Math.floor(minY / step) * step; g <= maxY + step; g += step) {
       if (Math.abs(g) < 1e-9) continue; // Skip 0
-      
+
       const canvasPos = worldToCanvas({ x: 0, y: g }, state.viewport);
       ctx.beginPath();
       ctx.moveTo(yAxisCanvasX - tickLen / 2, canvasPos.y);
@@ -198,7 +200,7 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
       ctx.font = '10px monospace';
       ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
       ctx.textAlign = 'right';
-      
+
       const label = parseFloat(g.toPrecision(10)).toString();
       ctx.fillText(label, yAxisCanvasX - 6, canvasPos.y + 3);
     }

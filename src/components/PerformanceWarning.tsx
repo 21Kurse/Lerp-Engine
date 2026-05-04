@@ -41,9 +41,7 @@ export function PerformanceWarning({
   const handleConfirm = (remember: boolean) => {
     if (remember) {
       const stored = localStorage.getItem(DANGER_MODE_KEY);
-      const state: DangerModeState = stored
-        ? JSON.parse(stored)
-        : { accepted: [], dismissed: [] };
+      const state: DangerModeState = stored ? JSON.parse(stored) : { accepted: [], dismissed: [] };
       if (!state.accepted.includes(visualizerId)) {
         state.accepted.push(visualizerId);
         localStorage.setItem(DANGER_MODE_KEY, JSON.stringify(state));
@@ -55,9 +53,7 @@ export function PerformanceWarning({
   const handleDismiss = (remember: boolean) => {
     if (remember) {
       const stored = localStorage.getItem(DANGER_MODE_KEY);
-      const state: DangerModeState = stored
-        ? JSON.parse(stored)
-        : { accepted: [], dismissed: [] };
+      const state: DangerModeState = stored ? JSON.parse(stored) : { accepted: [], dismissed: [] };
       if (!state.dismissed.includes(visualizerId)) {
         state.dismissed.push(visualizerId);
         localStorage.setItem(DANGER_MODE_KEY, JSON.stringify(state));
@@ -90,10 +86,7 @@ export function PerformanceWarning({
               style={{ color: theme.accentHighlight }}
               className="text-yellow-500"
             />
-            <h3
-              className="font-semibold text-sm"
-              style={{ color: theme.textPrimary }}
-            >
+            <h3 className="font-semibold text-sm" style={{ color: theme.textPrimary }}>
               Performance Warning
             </h3>
           </div>
@@ -173,7 +166,7 @@ export function PerformanceWarning({
               className="rounded"
             />
             <span style={{ color: theme.textSecondary }}>
-              {showAlways ? "Don't show again" : "Remember my choice"}
+              {showAlways ? "Don't show again" : 'Remember my choice'}
             </span>
           </label>
         </div>

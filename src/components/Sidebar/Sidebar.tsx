@@ -681,26 +681,26 @@ function SidebarContent(props: SidebarProps) {
           </VisibilitySection>
         </div>
       </div>
-{/* Performance Warning Dialog */}
-{pendingVisualizer && (
-<PerformanceWarning
-visualizerId={pendingVisualizer}
-visualizerLabel={
-geometricItems.find((item) => item.id === pendingVisualizer)?.label ||
-advancedItems.find((item) => item.id === pendingVisualizer)?.label ||
-pendingVisualizer
-}
-warning={
-getPerformanceWarning(pendingVisualizer, true) ||
-'This feature uses advanced 3D rendering which may reduce performance on some devices.'
-}
-onConfirm={() => {
-setPendingVisualizer(null);
-onToggleVisualizer(pendingVisualizer);
-}}
-onCancel={() => setPendingVisualizer(null)}
-/>
-)}
+      {/* Performance Warning Dialog */}
+      {pendingVisualizer && (
+        <PerformanceWarning
+          visualizerId={pendingVisualizer}
+          visualizerLabel={
+            geometricItems.find((item) => item.id === pendingVisualizer)?.label ||
+            advancedItems.find((item) => item.id === pendingVisualizer)?.label ||
+            pendingVisualizer
+          }
+          warning={
+            getPerformanceWarning(pendingVisualizer, true) ||
+            'This feature uses advanced 3D rendering which may reduce performance on some devices.'
+          }
+          onConfirm={() => {
+            setPendingVisualizer(null);
+            onToggleVisualizer(pendingVisualizer);
+          }}
+          onCancel={() => setPendingVisualizer(null)}
+        />
+      )}
     </div>
   );
 }

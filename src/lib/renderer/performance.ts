@@ -51,7 +51,8 @@ export const VISUALIZER_PERFORMANCE: Record<string, VisualizerPerformance> = {
     tier2D: 'low',
     tier3D: 'high',
     description: 'Shows the span region of selected vectors',
-    warning: '3D span shading requires alpha blending and depth sorting which may reduce framerates.',
+    warning:
+      '3D span shading requires alpha blending and depth sorting which may reduce framerates.',
   },
   kernelImage: {
     id: 'kernelImage',
@@ -98,7 +99,10 @@ export const VISUALIZER_PERFORMANCE: Record<string, VisualizerPerformance> = {
 /**
  * Get performance info for a visualizer
  */
-export function getVisualizerPerformance(id: string, is3D: boolean): VisualizerPerformance | undefined {
+export function getVisualizerPerformance(
+  id: string,
+  is3D: boolean
+): VisualizerPerformance | undefined {
   const perf = VISUALIZER_PERFORMANCE[id];
   if (!perf) return undefined;
   return { ...perf, tier2D: is3D ? perf.tier3D : perf.tier2D } as any;

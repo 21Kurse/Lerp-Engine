@@ -7,7 +7,11 @@ import type { Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 import type { RenderState3D } from './types';
 import type { CanvasTheme } from './types';
 import { SceneManager } from './threejs-scene-manager';
-import { basisVectors as getBasisVectors, eigenDecomposition, determinant as mat3Determinant } from '../math/matrix3x3';
+import {
+  basisVectors as getBasisVectors,
+  eigenDecomposition,
+  determinant as mat3Determinant,
+} from '../math/matrix3x3';
 import { orthonormalize3D } from '../math/gram-schmidt';
 import { fitLine } from '../math/least-squares';
 
@@ -643,12 +647,12 @@ export function createDeterminantVolume3D(
 
   // 6 faces as 2 triangles each (12 triangles total)
   const faces = [
-    [0,1,3, 0,3,2], // bottom
-    [4,6,7, 4,7,5], // top
-    [0,1,5, 0,5,4], // front
-    [2,3,7, 2,7,6], // back
-    [0,2,6, 0,6,4], // left
-    [1,3,7, 1,7,5], // right
+    [0, 1, 3, 0, 3, 2], // bottom
+    [4, 6, 7, 4, 7, 5], // top
+    [0, 1, 5, 0, 5, 4], // front
+    [2, 3, 7, 2, 7, 6], // back
+    [0, 2, 6, 0, 6, 4], // left
+    [1, 3, 7, 1, 7, 5], // right
   ];
 
   const allPositions: number[] = [];
@@ -676,7 +680,18 @@ export function createDeterminantVolume3D(
 
   // Neon purple outline (12 edges of the parallelepiped)
   const edgePairs = [
-    [0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7],
+    [0, 1],
+    [0, 2],
+    [0, 4],
+    [1, 3],
+    [1, 5],
+    [2, 3],
+    [2, 6],
+    [3, 7],
+    [4, 5],
+    [4, 6],
+    [5, 7],
+    [6, 7],
   ];
   const edgeVerts: number[] = [];
   for (const [i, j] of edgePairs) {
@@ -699,11 +714,7 @@ export function createDeterminantVolume3D(
   const texture = new THREE.CanvasTexture(texCanvas);
   const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(spriteMat);
-  sprite.position.set(
-    (v1.x + v2.x + v3.x) / 2,
-    (v1.y + v2.y + v3.y) / 2,
-    (v1.z + v2.z + v3.z) / 2
-  );
+  sprite.position.set((v1.x + v2.x + v3.x) / 2, (v1.y + v2.y + v3.y) / 2, (v1.z + v2.z + v3.z) / 2);
   sprite.scale.set(2, 0.5, 1);
   scene.add(sprite);
   manager.track(sprite);
@@ -733,13 +744,25 @@ export function createSpanShading3D(
 
     // 4 corners: origin, v1, v1+v2, v2 → 2 triangles
     const positions = new Float32Array([
-      0, 0, 0,
-      v1.x, v1.y, v1.z,
-      v1.x + v2.x, v1.y + v2.y, v1.z + v2.z,
+      0,
+      0,
+      0,
+      v1.x,
+      v1.y,
+      v1.z,
+      v1.x + v2.x,
+      v1.y + v2.y,
+      v1.z + v2.z,
 
-      0, 0, 0,
-      v1.x + v2.x, v1.y + v2.y, v1.z + v2.z,
-      v2.x, v2.y, v2.z,
+      0,
+      0,
+      0,
+      v1.x + v2.x,
+      v1.y + v2.y,
+      v1.z + v2.z,
+      v2.x,
+      v2.y,
+      v2.z,
     ]);
 
     const geometry = new THREE.BufferGeometry();
@@ -760,10 +783,30 @@ export function createSpanShading3D(
 
     // Neon purple outline (4 edges)
     const edgeVerts = [
-      0, 0, 0, v1.x, v1.y, v1.z,
-      v1.x, v1.y, v1.z, v1.x + v2.x, v1.y + v2.y, v1.z + v2.z,
-      v1.x + v2.x, v1.y + v2.y, v1.z + v2.z, v2.x, v2.y, v2.z,
-      v2.x, v2.y, v2.z, 0, 0, 0
+      0,
+      0,
+      0,
+      v1.x,
+      v1.y,
+      v1.z,
+      v1.x,
+      v1.y,
+      v1.z,
+      v1.x + v2.x,
+      v1.y + v2.y,
+      v1.z + v2.z,
+      v1.x + v2.x,
+      v1.y + v2.y,
+      v1.z + v2.z,
+      v2.x,
+      v2.y,
+      v2.z,
+      v2.x,
+      v2.y,
+      v2.z,
+      0,
+      0,
+      0,
     ];
     const edgeGeo = new THREE.BufferGeometry();
     edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgeVerts, 3));
@@ -777,7 +820,7 @@ export function createSpanShading3D(
     manager.track(edges);
   } else if (vectors.length >= 3) {
     const v3 = vectors[2];
-    
+
     // 8 corners of the parallelepiped
     const p = [
       [0, 0, 0],
@@ -792,12 +835,12 @@ export function createSpanShading3D(
 
     // 6 faces as 2 triangles each (12 triangles total)
     const faces = [
-      [0,1,3, 0,3,2], // bottom
-      [4,6,7, 4,7,5], // top
-      [0,1,5, 0,5,4], // front
-      [2,3,7, 2,7,6], // back
-      [0,2,6, 0,6,4], // left
-      [1,3,7, 1,7,5], // right
+      [0, 1, 3, 0, 3, 2], // bottom
+      [4, 6, 7, 4, 7, 5], // top
+      [0, 1, 5, 0, 5, 4], // front
+      [2, 3, 7, 2, 7, 6], // back
+      [0, 2, 6, 0, 6, 4], // left
+      [1, 3, 7, 1, 7, 5], // right
     ];
 
     const allPositions: number[] = [];
@@ -825,7 +868,18 @@ export function createSpanShading3D(
 
     // Neon purple outline (12 edges)
     const edgePairs = [
-      [0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7],
+      [0, 1],
+      [0, 2],
+      [0, 4],
+      [1, 3],
+      [1, 5],
+      [2, 3],
+      [2, 6],
+      [3, 7],
+      [4, 5],
+      [4, 6],
+      [5, 7],
+      [6, 7],
     ];
     const edgeVerts: number[] = [];
     for (const [i, j] of edgePairs) {
@@ -865,14 +919,7 @@ export function createGramSchmidt3D(
     if (len < 1e-10) return;
 
     dir.normalize();
-    const arrow = new THREE.ArrowHelper(
-      dir,
-      new THREE.Vector3(0, 0, 0),
-      len,
-      colorHex,
-      0.2,
-      0.1
-    );
+    const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.2, 0.1);
     (arrow.line as any).material.opacity = 0.8;
     (arrow.line as any).material.transparent = true;
     // Dashed line style
@@ -955,8 +1002,12 @@ export function createKernelImage3D(
   if (kernelDir) {
     const kernelScale = 4;
     const kernelVerts = new Float32Array([
-      -kernelDir.x * kernelScale, -kernelDir.y * kernelScale, -kernelDir.z * kernelScale,
-      kernelDir.x * kernelScale, kernelDir.y * kernelScale, kernelDir.z * kernelScale,
+      -kernelDir.x * kernelScale,
+      -kernelDir.y * kernelScale,
+      -kernelDir.z * kernelScale,
+      kernelDir.x * kernelScale,
+      kernelDir.y * kernelScale,
+      kernelDir.z * kernelScale,
     ]);
     const kernelGeo = new THREE.BufferGeometry();
     kernelGeo.setAttribute('position', new THREE.BufferAttribute(kernelVerts, 3));
@@ -975,9 +1026,17 @@ export function createKernelImage3D(
     // Label
     const texCanvas = createLabelTexture('Kernel', '#e74c3c', 36);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     const sprite = new THREE.Sprite(spriteMat);
-    sprite.position.set(kernelDir.x * (kernelScale + 0.5), kernelDir.y * (kernelScale + 0.5), kernelDir.z * (kernelScale + 0.5));
+    sprite.position.set(
+      kernelDir.x * (kernelScale + 0.5),
+      kernelDir.y * (kernelScale + 0.5),
+      kernelDir.z * (kernelScale + 0.5)
+    );
     sprite.scale.set(1.5, 0.4, 1);
     scene.add(sprite);
     manager.track(sprite);
@@ -989,8 +1048,12 @@ export function createKernelImage3D(
     const imgDir = imageDirs[0];
     const imgScale = 4;
     const imgVerts = new Float32Array([
-      -imgDir.x * imgScale, -imgDir.y * imgScale, -imgDir.z * imgScale,
-      imgDir.x * imgScale, imgDir.y * imgScale, imgDir.z * imgScale,
+      -imgDir.x * imgScale,
+      -imgDir.y * imgScale,
+      -imgDir.z * imgScale,
+      imgDir.x * imgScale,
+      imgDir.y * imgScale,
+      imgDir.z * imgScale,
     ]);
     const imgGeo = new THREE.BufferGeometry();
     imgGeo.setAttribute('position', new THREE.BufferAttribute(imgVerts, 3));
@@ -1009,9 +1072,17 @@ export function createKernelImage3D(
     // Label
     const texCanvas = createLabelTexture('Image', '#3498db', 36);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     const sprite = new THREE.Sprite(spriteMat);
-    sprite.position.set(imgDir.x * (imgScale + 0.5), imgDir.y * (imgScale + 0.5), imgDir.z * (imgScale + 0.5));
+    sprite.position.set(
+      imgDir.x * (imgScale + 0.5),
+      imgDir.y * (imgScale + 0.5),
+      imgDir.z * (imgScale + 0.5)
+    );
     sprite.scale.set(1.5, 0.4, 1);
     scene.add(sprite);
     manager.track(sprite);
@@ -1141,8 +1212,12 @@ export function createProjectionSnapper3D(
   const uNorm = u.clone().normalize();
   const lineScale = 3;
   const lineVerts = new Float32Array([
-    -uNorm.x * lineScale, -uNorm.y * lineScale, -uNorm.z * lineScale,
-    uNorm.x * lineScale, uNorm.y * lineScale, uNorm.z * lineScale,
+    -uNorm.x * lineScale,
+    -uNorm.y * lineScale,
+    -uNorm.z * lineScale,
+    uNorm.x * lineScale,
+    uNorm.y * lineScale,
+    uNorm.z * lineScale,
   ]);
   const lineGeo = new THREE.BufferGeometry();
   lineGeo.setAttribute('position', new THREE.BufferAttribute(lineVerts, 3));
@@ -1176,7 +1251,11 @@ export function createProjectionSnapper3D(
     // Label for projection
     const texCanvas = createLabelTexture('proj', '#e74c3c', 36);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     const sprite = new THREE.Sprite(spriteMat);
     sprite.position.copy(projDir).multiplyScalar(projLen + 0.5);
     sprite.scale.set(1.2, 0.35, 1);
@@ -1187,10 +1266,7 @@ export function createProjectionSnapper3D(
 
   // Draw residual vector (green dashed from projection point to v1)
   if (residual.length() > 1e-10) {
-    const resVerts = new Float32Array([
-      projection.x, projection.y, projection.z,
-      a.x, a.y, a.z,
-    ]);
+    const resVerts = new Float32Array([projection.x, projection.y, projection.z, a.x, a.y, a.z]);
     const resGeo = new THREE.BufferGeometry();
     resGeo.setAttribute('position', new THREE.BufferAttribute(resVerts, 3));
     const resMat = new THREE.LineDashedMaterial({
@@ -1239,7 +1315,11 @@ export function createProjectionSnapper3D(
 
     const texCanvas = createLabelTexture('v', '#3498db', 36);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     const sprite = new THREE.Sprite(spriteMat);
     sprite.position.copy(aDir).multiplyScalar(aLen + 0.5);
     sprite.scale.set(1.2, 0.35, 1);
@@ -1256,9 +1336,15 @@ export function createProjectionSnapper3D(
     const corner = projection.clone();
 
     const rightAngleVerts = new Float32Array([
-      corner.x + uDir.x, corner.y + uDir.y, corner.z + uDir.z,
-      corner.x, corner.y, corner.z,
-      corner.x + rDir.x, corner.y + rDir.y, corner.z + rDir.z,
+      corner.x + uDir.x,
+      corner.y + uDir.y,
+      corner.z + uDir.z,
+      corner.x,
+      corner.y,
+      corner.z,
+      corner.x + rDir.x,
+      corner.y + rDir.y,
+      corner.z + rDir.z,
     ]);
     const raGeo = new THREE.BufferGeometry();
     raGeo.setAttribute('position', new THREE.BufferAttribute(rightAngleVerts, 3));
