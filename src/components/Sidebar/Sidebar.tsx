@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Eye, EyeOff, Box, Layers } from 'lucide-react';
+import { Eye, EyeOff, Box, Layers, AlertTriangle } from 'lucide-react';
 import type {
   Vector2D,
   Matrix2x2,
@@ -20,6 +20,8 @@ import { MatrixCard3D } from './MatrixCard3D';
 import { OperationsPanel } from './OperationsPanel';
 import { ZoomControls } from './ZoomControls';
 import { useTheme } from '../../lib/ThemeContext';
+import { needsPerformanceWarning, getPerformanceWarning } from '../../lib/renderer/performance';
+import { PerformanceWarning } from '../PerformanceWarning';
 
 interface SidebarProps {
   renderMode: RenderMode;
@@ -124,16 +126,45 @@ function VisualizerArgsEditor({
     });
   };
 
-  if (visualizerId === 'spanShading' || visualizerId === 'projectionSnapper') {
+  if (visualizerId === 'spanShading') {
+    // Multi-toggle like least squares — default all if empty
+    const currentArgs = args.length > 0 ? args : vectors.map((v) => v.id);
+    return (
+      <div className="flex flex-col gap-1 mt-1 mb-2 pl-6 pr-2">
+        <span style={{ color: theme.textSecondary }} className="text-[10px] uppercase">
+          Vectors:
+        </span>
+        <div className="flex flex-wrap gap-1">
+          {vectors.map((v) => {
+            const isSelected = currentArgs.includes(v.id);
+            return (
+              <button
+                key={v.id}
+                onClick={() => toggleArg(v.id)}
+                className="px-1.5 py-0.5 rounded text-[10px] transition-colors"
+                style={{
+                  backgroundColor: isSelected ? v.color + '40' : theme.controlBg,
+                  color: isSelected ? v.color : theme.textSecondary,
+                  border: `1px solid ${isSelected ? v.color : 'transparent'}`,
+                }}
+              >
+                {v.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (visualizerId === 'projectionSnapper') {
     const v1 = args[0] || vectors[0]?.id;
     const v2 = args[1] || vectors[1]?.id || vectors[0]?.id;
 
     return (
       <div className="flex flex-col gap-1 mt-1 mb-2 pl-6 pr-2">
         <div className="flex items-center gap-2 text-xs">
-          <span style={{ color: theme.textSecondary }}>
-            {visualizerId === 'spanShading' ? 'Vectors:' : 'Project'}
-          </span>
+          <span style={{ color: theme.textSecondary }}>Project</span>
           <select
             value={v1}
             onChange={(e) => updateArg(0, e.target.value)}
@@ -146,9 +177,7 @@ function VisualizerArgsEditor({
               </option>
             ))}
           </select>
-          <span style={{ color: theme.textSecondary }}>
-            {visualizerId === 'spanShading' ? 'and' : 'onto'}
-          </span>
+          <span style={{ color: theme.textSecondary }}>onto</span>
           <select
             value={v2}
             onChange={(e) => updateArg(1, e.target.value)}
@@ -182,7 +211,13 @@ function VisualizerArgsEditor({
             </span>
             <select
               value={argId}
-              onChange={(e) => updateArg(i, e.target.value)}
+              onChange={(e) => {
+                setVisualizerArgs((prev) => {
+                  const newArgs = [...currentArgs];
+                  newArgs[i] = e.target.value;
+                  return { ...prev, [visualizerId]: newArgs };
+                });
+              }}
               className="flex-1 px-1 py-0.5 rounded text-xs outline-none cursor-pointer"
               style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
             >
@@ -209,12 +244,13 @@ function VisualizerArgsEditor({
         ))}
         {currentArgs.length < vectors.length && (
           <button
-            onClick={() =>
-              updateArg(
-                currentArgs.length,
-                vectors.find((v) => !currentArgs.includes(v.id))?.id || vectors[0].id
-              )
-            }
+            onClick={() => {
+              const nextId = vectors.find((v) => !currentArgs.includes(v.id))?.id || vectors[0].id;
+              setVisualizerArgs((prev) => ({
+                ...prev,
+                [visualizerId]: [...currentArgs, nextId],
+              }));
+            }}
             className="text-[10px] text-left mt-1 hover:underline w-fit"
             style={{ color: theme.accentHighlight }}
           >
@@ -345,11 +381,25 @@ function SidebarContent(props: SidebarProps) {
 
   const is3D = renderMode === '3d';
 
+  // State for performance warning dialog
+  const [pendingVisualizer, setPendingVisualizer] = useState<string | null>(null);
+
+  // Wrap toggle to show warning for high-performance visualizers in 3D
+  const handleToggleVisualizer = (id: string) => {
+    const isActive = !!visualizerStates[id];
+    if (!isActive && is3D && needsPerformanceWarning(id, true)) {
+      // Show warning before enabling
+      setPendingVisualizer(id);
+    } else {
+      onToggleVisualizer(id);
+    }
+  };
+
   // Geometric properties group
   const geometricItems = [
     { id: 'eigenvectors', label: 'Eigenvectors' },
     { id: 'basisVectors', label: 'Basis Vectors' },
-    { id: 'determinant', label: 'Determinant Area' },
+    { id: 'determinant', label: 'Determinant Volume' },
     { id: 'spanShading', label: 'Span Shading' },
     { id: 'kernelImage', label: 'Kernel & Image' },
   ];
@@ -497,7 +547,7 @@ function SidebarContent(props: SidebarProps) {
                     role="checkbox"
                     aria-checked={isActive}
                     tabIndex={0}
-                    onClick={() => onToggleVisualizer(id)}
+                    onClick={() => handleToggleVisualizer(id)}
                     onKeyDown={(e) => {
                       if (e.key === ' ' || e.key === 'Enter') {
                         e.preventDefault();
@@ -568,7 +618,7 @@ function SidebarContent(props: SidebarProps) {
                     role="checkbox"
                     aria-checked={isActive}
                     tabIndex={0}
-                    onClick={() => onToggleVisualizer(id)}
+                    onClick={() => handleToggleVisualizer(id)}
                     onKeyDown={(e) => {
                       if (e.key === ' ' || e.key === 'Enter') {
                         e.preventDefault();
@@ -631,6 +681,26 @@ function SidebarContent(props: SidebarProps) {
           </VisibilitySection>
         </div>
       </div>
+{/* Performance Warning Dialog */}
+{pendingVisualizer && (
+<PerformanceWarning
+visualizerId={pendingVisualizer}
+visualizerLabel={
+geometricItems.find((item) => item.id === pendingVisualizer)?.label ||
+advancedItems.find((item) => item.id === pendingVisualizer)?.label ||
+pendingVisualizer
+}
+warning={
+getPerformanceWarning(pendingVisualizer, true) ||
+'This feature uses advanced 3D rendering which may reduce performance on some devices.'
+}
+onConfirm={() => {
+setPendingVisualizer(null);
+onToggleVisualizer(pendingVisualizer);
+}}
+onCancel={() => setPendingVisualizer(null)}
+/>
+)}
     </div>
   );
 }

@@ -7,7 +7,9 @@ import type { Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
 import type { RenderState3D } from './types';
 import type { CanvasTheme } from './types';
 import { SceneManager } from './threejs-scene-manager';
-import { basisVectors as getBasisVectors, eigenDecomposition } from '../math/matrix3x3';
+import { basisVectors as getBasisVectors, eigenDecomposition, determinant as mat3Determinant } from '../math/matrix3x3';
+import { orthonormalize3D } from '../math/gram-schmidt';
+import { fitLine } from '../math/least-squares';
 
 // ── Theme-derived 3D color defaults ───────────────────────────
 
@@ -100,12 +102,19 @@ function getVisibleExtent(camera: any): {
 }
 
 function adaptiveStep(range: number): number {
-  if (range > 800) return 50;
-  if (range > 400) return 20;
-  if (range > 200) return 10;
-  if (range > 100) return 5;
-  if (range > 40) return 2;
-  return 1;
+  if (range <= 0 || !isFinite(range)) return 1;
+  // Aim for roughly 10 major grid lines across the visible range
+  const rawStep = range / 10;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const normalized = rawStep / magnitude;
+
+  let step: number;
+  if (normalized < 1.5) step = 1;
+  else if (normalized < 3.5) step = 2;
+  else if (normalized < 7.5) step = 5;
+  else step = 10;
+
+  return step * magnitude;
 }
 
 // ── Simpler grid builder — one per plane (XY, XZ, YZ) ─────────
@@ -476,11 +485,12 @@ export function createVectorArrow(
   manager.track(arrow);
 
   const tipPos = dir.clone().multiplyScalar(len);
-  const sphereGeo = new THREE.SphereGeometry(0.12, 8, 6);
+  const sphereGeo = new THREE.SphereGeometry(0.15, 8, 6); // slightly larger hit area
   const sphereMat = new THREE.MeshPhongMaterial({
     color: colorHex,
     transparent: true,
-    opacity: 0.5,
+    opacity: 0, // Invisible to the user, but still catches raycasts
+    depthWrite: false,
   });
   const tipSphere = new THREE.Mesh(sphereGeo, sphereMat);
   tipSphere.position.copy(tipPos);
@@ -595,6 +605,674 @@ export function createEigenvectorsVisual(
   }
 }
 
+// ── 3D Determinant Volume (Parallelepiped) ────────────────────
+
+/**
+ * Creates a simple solid parallelepiped representing the determinant volume.
+ */
+export function createDeterminantVolume3D(
+  THREE: typeof import('three'),
+  manager: SceneManager,
+  m: Matrix3x3,
+  _theme: Required<CanvasTheme>
+): void {
+  const scene = manager.getScene() as any;
+  if (!scene) return;
+
+  const v1 = new THREE.Vector3(m.m00, m.m10, m.m20);
+  const v2 = new THREE.Vector3(m.m01, m.m11, m.m21);
+  const v3 = new THREE.Vector3(m.m02, m.m12, m.m22);
+
+  const det = v1.dot(new THREE.Vector3().crossVectors(v2, v3));
+  const volume = Math.abs(det);
+  if (volume < 1e-10) return;
+
+  const detColor = m.color || '#e67e22';
+
+  // 8 corners of the parallelepiped
+  const p = [
+    [0, 0, 0],
+    [v1.x, v1.y, v1.z],
+    [v2.x, v2.y, v2.z],
+    [v1.x + v2.x, v1.y + v2.y, v1.z + v2.z],
+    [v3.x, v3.y, v3.z],
+    [v1.x + v3.x, v1.y + v3.y, v1.z + v3.z],
+    [v2.x + v3.x, v2.y + v3.y, v2.z + v3.z],
+    [v1.x + v2.x + v3.x, v1.y + v2.y + v3.y, v1.z + v2.z + v3.z],
+  ];
+
+  // 6 faces as 2 triangles each (12 triangles total)
+  const faces = [
+    [0,1,3, 0,3,2], // bottom
+    [4,6,7, 4,7,5], // top
+    [0,1,5, 0,5,4], // front
+    [2,3,7, 2,7,6], // back
+    [0,2,6, 0,6,4], // left
+    [1,3,7, 1,7,5], // right
+  ];
+
+  const allPositions: number[] = [];
+  for (const face of faces) {
+    for (const idx of face) {
+      allPositions.push(p[idx][0], p[idx][1], p[idx][2]);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(allPositions, 3));
+  geometry.computeVertexNormals();
+
+  const material = new THREE.MeshBasicMaterial({
+    color: hexToThreeColor(detColor),
+    transparent: true,
+    opacity: 0.35,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+  manager.track(mesh);
+
+  // Neon purple outline (12 edges of the parallelepiped)
+  const edgePairs = [
+    [0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7],
+  ];
+  const edgeVerts: number[] = [];
+  for (const [i, j] of edgePairs) {
+    edgeVerts.push(p[i][0], p[i][1], p[i][2], p[j][0], p[j][1], p[j][2]);
+  }
+  const edgeGeo = new THREE.BufferGeometry();
+  edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgeVerts, 3));
+  const edgeMat = new THREE.LineBasicMaterial({
+    color: 0xbf5fff,
+    transparent: true,
+    opacity: 0.9,
+  });
+  const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+  scene.add(edges);
+  manager.track(edges);
+
+  // Volume label at center
+  const label = `Vol: ${volume.toFixed(2)}`;
+  const texCanvas = createLabelTexture(label, detColor, 36);
+  const texture = new THREE.CanvasTexture(texCanvas);
+  const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(spriteMat);
+  sprite.position.set(
+    (v1.x + v2.x + v3.x) / 2,
+    (v1.y + v2.y + v3.y) / 2,
+    (v1.z + v2.z + v3.z) / 2
+  );
+  sprite.scale.set(2, 0.5, 1);
+  scene.add(sprite);
+  manager.track(sprite);
+  manager.track(texture);
+}
+
+// ── 3D Span Shading (Parallelogram/Parallelepiped) ────────────
+
+/**
+ * Creates a simple solid shape showing the span of selected vectors.
+ * 2 vectors: parallelogram. 3 vectors: parallelepiped.
+ */
+export function createSpanShading3D(
+  THREE: typeof import('three'),
+  manager: SceneManager,
+  vectors: { x: number; y: number; z: number }[],
+  _theme: Required<CanvasTheme>
+): void {
+  const scene = manager.getScene() as any;
+  if (!scene || vectors.length < 2) return;
+
+  const v1 = vectors[0];
+  const v2 = vectors[1];
+
+  if (vectors.length === 2) {
+    if (Math.hypot(v1.x, v1.y, v1.z) < 1e-10 || Math.hypot(v2.x, v2.y, v2.z) < 1e-10) return;
+
+    // 4 corners: origin, v1, v1+v2, v2 → 2 triangles
+    const positions = new Float32Array([
+      0, 0, 0,
+      v1.x, v1.y, v1.z,
+      v1.x + v2.x, v1.y + v2.y, v1.z + v2.z,
+
+      0, 0, 0,
+      v1.x + v2.x, v1.y + v2.y, v1.z + v2.z,
+      v2.x, v2.y, v2.z,
+    ]);
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+
+    const material = new THREE.MeshBasicMaterial({
+      color: 0x9b59b6,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    manager.track(mesh);
+
+    // Neon purple outline (4 edges)
+    const edgeVerts = [
+      0, 0, 0, v1.x, v1.y, v1.z,
+      v1.x, v1.y, v1.z, v1.x + v2.x, v1.y + v2.y, v1.z + v2.z,
+      v1.x + v2.x, v1.y + v2.y, v1.z + v2.z, v2.x, v2.y, v2.z,
+      v2.x, v2.y, v2.z, 0, 0, 0
+    ];
+    const edgeGeo = new THREE.BufferGeometry();
+    edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgeVerts, 3));
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0xbf5fff,
+      transparent: true,
+      opacity: 0.9,
+    });
+    const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+    scene.add(edges);
+    manager.track(edges);
+  } else if (vectors.length >= 3) {
+    const v3 = vectors[2];
+    
+    // 8 corners of the parallelepiped
+    const p = [
+      [0, 0, 0],
+      [v1.x, v1.y, v1.z],
+      [v2.x, v2.y, v2.z],
+      [v1.x + v2.x, v1.y + v2.y, v1.z + v2.z],
+      [v3.x, v3.y, v3.z],
+      [v1.x + v3.x, v1.y + v3.y, v1.z + v3.z],
+      [v2.x + v3.x, v2.y + v3.y, v2.z + v3.z],
+      [v1.x + v2.x + v3.x, v1.y + v2.y + v3.y, v1.z + v2.z + v3.z],
+    ];
+
+    // 6 faces as 2 triangles each (12 triangles total)
+    const faces = [
+      [0,1,3, 0,3,2], // bottom
+      [4,6,7, 4,7,5], // top
+      [0,1,5, 0,5,4], // front
+      [2,3,7, 2,7,6], // back
+      [0,2,6, 0,6,4], // left
+      [1,3,7, 1,7,5], // right
+    ];
+
+    const allPositions: number[] = [];
+    for (const face of faces) {
+      for (const idx of face) {
+        allPositions.push(p[idx][0], p[idx][1], p[idx][2]);
+      }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(allPositions, 3));
+    geometry.computeVertexNormals();
+
+    const material = new THREE.MeshBasicMaterial({
+      color: 0x9b59b6,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    manager.track(mesh);
+
+    // Neon purple outline (12 edges)
+    const edgePairs = [
+      [0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7],
+    ];
+    const edgeVerts: number[] = [];
+    for (const [i, j] of edgePairs) {
+      edgeVerts.push(p[i][0], p[i][1], p[i][2], p[j][0], p[j][1], p[j][2]);
+    }
+    const edgeGeo = new THREE.BufferGeometry();
+    edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgeVerts, 3));
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0xbf5fff,
+      transparent: true,
+      opacity: 0.9,
+    });
+    const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+    scene.add(edges);
+    manager.track(edges);
+  }
+}
+
+// ── 3D Gram-Schmidt Orthonormal Basis ─────────────────────────
+
+export function createGramSchmidt3D(
+  THREE: typeof import('three'),
+  manager: SceneManager,
+  vectors: { x: number; y: number; z: number }[]
+): void {
+  const scene = manager.getScene() as any;
+  if (!scene || vectors.length < 1) return;
+
+  const basis = orthonormalize3D(vectors);
+
+  const gsColor = '#eab308'; // Same yellow as 2D
+  const colorHex = hexToThreeColor(gsColor);
+
+  basis.forEach((v, i) => {
+    const dir = new THREE.Vector3(v.x, v.y, v.z);
+    const len = dir.length();
+    if (len < 1e-10) return;
+
+    dir.normalize();
+    const arrow = new THREE.ArrowHelper(
+      dir,
+      new THREE.Vector3(0, 0, 0),
+      len,
+      colorHex,
+      0.2,
+      0.1
+    );
+    (arrow.line as any).material.opacity = 0.8;
+    (arrow.line as any).material.transparent = true;
+    // Dashed line style
+    const dashedMat = new THREE.LineDashedMaterial({
+      color: colorHex,
+      dashSize: 0.15,
+      gapSize: 0.1,
+      transparent: true,
+      opacity: 0.8,
+    });
+    (arrow.line as any).material = dashedMat;
+    (arrow.line as any).computeLineDistances();
+    scene.add(arrow);
+    manager.track(arrow);
+
+    const label = `u${i + 1}`;
+    const texCanvas = createLabelTexture(label, gsColor, 36);
+    const texture = new THREE.CanvasTexture(texCanvas);
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.copy(dir).multiplyScalar(len + 0.5);
+    sprite.scale.set(1.2, 0.35, 1);
+    scene.add(sprite);
+    manager.track(sprite);
+    manager.track(texture);
+  });
+}
+
+// ── 3D Kernel & Image ─────────────────────────────────────────
+
+export function createKernelImage3D(
+  THREE: typeof import('three'),
+  manager: SceneManager,
+  m: Matrix3x3
+): void {
+  const scene = manager.getScene() as any;
+  if (!scene) return;
+
+  const det = mat3Determinant(m);
+  if (Math.abs(det) > 1e-10) return; // Only for singular matrices
+
+  // Kernel: solve Ax = 0 via cross products of rows
+  const rows = [
+    new THREE.Vector3(m.m00, m.m01, m.m02),
+    new THREE.Vector3(m.m10, m.m11, m.m12),
+    new THREE.Vector3(m.m20, m.m21, m.m22),
+  ];
+
+  // Try cross product of pairs of rows to find kernel direction
+  let kernelDir: any = null;
+  for (let i = 0; i < 3 && !kernelDir; i++) {
+    for (let j = i + 1; j < 3 && !kernelDir; j++) {
+      const cp = new THREE.Vector3().crossVectors(rows[i], rows[j]);
+      if (cp.length() > 1e-10) {
+        kernelDir = cp.normalize();
+      }
+    }
+  }
+
+  // Image: non-zero column vectors
+  const cols = [
+    new THREE.Vector3(m.m00, m.m10, m.m20),
+    new THREE.Vector3(m.m01, m.m11, m.m21),
+    new THREE.Vector3(m.m02, m.m12, m.m22),
+  ];
+
+  const imageDirs: any[] = [];
+  for (const col of cols) {
+    if (col.length() > 1e-10) {
+      imageDirs.push(col.clone().normalize());
+      break; // First non-zero column is the image direction
+    }
+  }
+
+  // Draw kernel line (red dashed)
+  if (kernelDir) {
+    const kernelScale = 4;
+    const kernelVerts = new Float32Array([
+      -kernelDir.x * kernelScale, -kernelDir.y * kernelScale, -kernelDir.z * kernelScale,
+      kernelDir.x * kernelScale, kernelDir.y * kernelScale, kernelDir.z * kernelScale,
+    ]);
+    const kernelGeo = new THREE.BufferGeometry();
+    kernelGeo.setAttribute('position', new THREE.BufferAttribute(kernelVerts, 3));
+    const kernelMat = new THREE.LineDashedMaterial({
+      color: 0xe74c3c,
+      dashSize: 0.2,
+      gapSize: 0.15,
+      transparent: true,
+      opacity: 0.8,
+    });
+    const kernelLine = new THREE.Line(kernelGeo, kernelMat);
+    kernelLine.computeLineDistances();
+    scene.add(kernelLine);
+    manager.track(kernelLine);
+
+    // Label
+    const texCanvas = createLabelTexture('Kernel', '#e74c3c', 36);
+    const texture = new THREE.CanvasTexture(texCanvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.set(kernelDir.x * (kernelScale + 0.5), kernelDir.y * (kernelScale + 0.5), kernelDir.z * (kernelScale + 0.5));
+    sprite.scale.set(1.5, 0.4, 1);
+    scene.add(sprite);
+    manager.track(sprite);
+    manager.track(texture);
+  }
+
+  // Draw image line (blue dashed)
+  if (imageDirs.length > 0) {
+    const imgDir = imageDirs[0];
+    const imgScale = 4;
+    const imgVerts = new Float32Array([
+      -imgDir.x * imgScale, -imgDir.y * imgScale, -imgDir.z * imgScale,
+      imgDir.x * imgScale, imgDir.y * imgScale, imgDir.z * imgScale,
+    ]);
+    const imgGeo = new THREE.BufferGeometry();
+    imgGeo.setAttribute('position', new THREE.BufferAttribute(imgVerts, 3));
+    const imgMat = new THREE.LineDashedMaterial({
+      color: 0x3498db,
+      dashSize: 0.2,
+      gapSize: 0.15,
+      transparent: true,
+      opacity: 0.8,
+    });
+    const imgLine = new THREE.Line(imgGeo, imgMat);
+    imgLine.computeLineDistances();
+    scene.add(imgLine);
+    manager.track(imgLine);
+
+    // Label
+    const texCanvas = createLabelTexture('Image', '#3498db', 36);
+    const texture = new THREE.CanvasTexture(texCanvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.set(imgDir.x * (imgScale + 0.5), imgDir.y * (imgScale + 0.5), imgDir.z * (imgScale + 0.5));
+    sprite.scale.set(1.5, 0.4, 1);
+    scene.add(sprite);
+    manager.track(sprite);
+    manager.track(texture);
+  }
+}
+
+// ── 3D Least Squares ──────────────────────────────────────────
+
+export function createLeastSquares3D(
+  THREE: typeof import('three'),
+  manager: SceneManager,
+  vectors: { x: number; y: number; z: number }[]
+): void {
+  const scene = manager.getScene() as any;
+  if (!scene || vectors.length < 2) return;
+
+  // Project to XY plane for regression (treat as data points)
+  const points: [number, number][] = vectors.map((v) => [v.x, v.y]);
+
+  let slope = 0;
+  let intercept = 0;
+  let hasFit = false;
+
+  try {
+    const fit = fitLine(points);
+    slope = fit.slope;
+    intercept = fit.intercept;
+    hasFit = true;
+  } catch {
+    return; // Fit failed
+  }
+
+  if (!hasFit) return;
+
+  // Draw regression line in 3D (on z=0 plane, extending across visible range)
+  const xMin = -6;
+  const xMax = 6;
+  const yMin = slope * xMin + intercept;
+  const yMax = slope * xMax + intercept;
+
+  const lineVerts = new Float32Array([xMin, yMin, 0, xMax, yMax, 0]);
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(lineVerts, 3));
+  const lineMat = new THREE.LineBasicMaterial({
+    color: 0x3498db,
+    transparent: true,
+    opacity: 0.9,
+    linewidth: 2,
+  });
+  const line = new THREE.Line(lineGeo, lineMat);
+  scene.add(line);
+  manager.track(line);
+
+  // Draw residual lines and data points
+  for (const v of vectors) {
+    const lineY = slope * v.x + intercept;
+
+    // Residual line (green dashed)
+    const resVerts = new Float32Array([v.x, v.y, v.z, v.x, lineY, 0]);
+    const resGeo = new THREE.BufferGeometry();
+    resGeo.setAttribute('position', new THREE.BufferAttribute(resVerts, 3));
+    const resMat = new THREE.LineDashedMaterial({
+      color: 0x2ecc71,
+      dashSize: 0.1,
+      gapSize: 0.08,
+      transparent: true,
+      opacity: 0.7,
+    });
+    const resLine = new THREE.Line(resGeo, resMat);
+    resLine.computeLineDistances();
+    scene.add(resLine);
+    manager.track(resLine);
+
+    // Data point sphere (red)
+    const sphereGeo = new THREE.SphereGeometry(0.1, 8, 6);
+    const sphereMat = new THREE.MeshPhongMaterial({
+      color: 0xe74c3c,
+      transparent: true,
+      opacity: 0.9,
+    });
+    const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+    sphere.position.set(v.x, v.y, v.z);
+    scene.add(sphere);
+    manager.track(sphere);
+  }
+
+  // Label
+  const label = `y = ${slope.toFixed(2)}x + ${intercept.toFixed(2)}`;
+  const texCanvas = createLabelTexture(label, '#3498db', 32);
+  const texture = new THREE.CanvasTexture(texCanvas);
+  const spriteMat = new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    depthTest: false,
+  });
+  const sprite = new THREE.Sprite(spriteMat);
+  sprite.position.set(xMax + 0.5, yMax, 0);
+  sprite.scale.set(2.5, 0.5, 1);
+  scene.add(sprite);
+  manager.track(sprite);
+  manager.track(texture);
+}
+
+// ── 3D Projection Snapper ─────────────────────────────────────
+
+export function createProjectionSnapper3D(
+  THREE: typeof import('three'),
+  manager: SceneManager,
+  v1: { x: number; y: number; z: number },
+  v2: { x: number; y: number; z: number }
+): void {
+  const scene = manager.getScene() as any;
+  if (!scene) return;
+
+  const u = new THREE.Vector3(v2.x, v2.y, v2.z);
+  const uMagSq = u.lengthSq();
+  if (uMagSq < 1e-10) return;
+
+  const a = new THREE.Vector3(v1.x, v1.y, v1.z);
+  const scalar = a.dot(u) / uMagSq;
+
+  const projection = u.clone().multiplyScalar(scalar);
+  const residual = a.clone().sub(projection);
+
+  // Draw "onto" vector line (dashed, extending in both directions)
+  const uNorm = u.clone().normalize();
+  const lineScale = 3;
+  const lineVerts = new Float32Array([
+    -uNorm.x * lineScale, -uNorm.y * lineScale, -uNorm.z * lineScale,
+    uNorm.x * lineScale, uNorm.y * lineScale, uNorm.z * lineScale,
+  ]);
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(lineVerts, 3));
+  const lineMat = new THREE.LineDashedMaterial({
+    color: 0xe74c3c,
+    dashSize: 0.2,
+    gapSize: 0.15,
+    transparent: true,
+    opacity: 0.4,
+  });
+  const ontoLine = new THREE.Line(lineGeo, lineMat);
+  ontoLine.computeLineDistances();
+  scene.add(ontoLine);
+  manager.track(ontoLine);
+
+  // Draw projection vector (red arrow from origin)
+  const projDir = projection.clone().normalize();
+  const projLen = projection.length();
+  if (projLen > 1e-10) {
+    const projArrow = new THREE.ArrowHelper(
+      projDir,
+      new THREE.Vector3(0, 0, 0),
+      projLen,
+      0xe74c3c,
+      0.25,
+      0.12
+    );
+    scene.add(projArrow);
+    manager.track(projArrow);
+
+    // Label for projection
+    const texCanvas = createLabelTexture('proj', '#e74c3c', 36);
+    const texture = new THREE.CanvasTexture(texCanvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.copy(projDir).multiplyScalar(projLen + 0.5);
+    sprite.scale.set(1.2, 0.35, 1);
+    scene.add(sprite);
+    manager.track(sprite);
+    manager.track(texture);
+  }
+
+  // Draw residual vector (green dashed from projection point to v1)
+  if (residual.length() > 1e-10) {
+    const resVerts = new Float32Array([
+      projection.x, projection.y, projection.z,
+      a.x, a.y, a.z,
+    ]);
+    const resGeo = new THREE.BufferGeometry();
+    resGeo.setAttribute('position', new THREE.BufferAttribute(resVerts, 3));
+    const resMat = new THREE.LineDashedMaterial({
+      color: 0x2ecc71,
+      dashSize: 0.1,
+      gapSize: 0.08,
+      transparent: true,
+      opacity: 0.8,
+    });
+    const resLine = new THREE.Line(resGeo, resMat);
+    resLine.computeLineDistances();
+    scene.add(resLine);
+    manager.track(resLine);
+
+    // Arrowhead for residual
+    const resDir = residual.clone().normalize();
+    const resArrowLen = residual.length();
+    const resArrow = new THREE.ArrowHelper(
+      resDir,
+      projection.clone(),
+      resArrowLen,
+      0x2ecc71,
+      0.2,
+      0.1
+    );
+    (resArrow.line as any).material.opacity = 0;
+    (resArrow.line as any).material.transparent = true;
+    scene.add(resArrow);
+    manager.track(resArrow);
+  }
+
+  // Draw the original vector (blue arrow)
+  const aDir = a.clone().normalize();
+  const aLen = a.length();
+  if (aLen > 1e-10) {
+    const aArrow = new THREE.ArrowHelper(
+      aDir,
+      new THREE.Vector3(0, 0, 0),
+      aLen,
+      0x3498db,
+      0.25,
+      0.12
+    );
+    scene.add(aArrow);
+    manager.track(aArrow);
+
+    const texCanvas = createLabelTexture('v', '#3498db', 36);
+    const texture = new THREE.CanvasTexture(texCanvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.copy(aDir).multiplyScalar(aLen + 0.5);
+    sprite.scale.set(1.2, 0.35, 1);
+    scene.add(sprite);
+    manager.track(sprite);
+    manager.track(texture);
+  }
+
+  // Right angle marker at projection point
+  if (projLen > 1e-10 && residual.length() > 1e-10) {
+    const markerSize = 0.25;
+    const uDir = u.clone().normalize().multiplyScalar(-markerSize);
+    const rDir = residual.clone().normalize().multiplyScalar(markerSize);
+    const corner = projection.clone();
+
+    const rightAngleVerts = new Float32Array([
+      corner.x + uDir.x, corner.y + uDir.y, corner.z + uDir.z,
+      corner.x, corner.y, corner.z,
+      corner.x + rDir.x, corner.y + rDir.y, corner.z + rDir.z,
+    ]);
+    const raGeo = new THREE.BufferGeometry();
+    raGeo.setAttribute('position', new THREE.BufferAttribute(rightAngleVerts, 3));
+    const raMat = new THREE.LineBasicMaterial({
+      color: 0x2ecc71,
+      transparent: true,
+      opacity: 0.8,
+    });
+    const raLine = new THREE.Line(raGeo, raMat);
+    scene.add(raLine);
+    manager.track(raLine);
+  }
+}
+
 // ── Full scene update from state ──────────────────────────────
 
 export function updateScene(
@@ -659,7 +1337,7 @@ export function updateScene(
     createVectorArrow(THREE, manager, r, state.hoveredVectorId);
   }
 
-  // ── Active matrix: basis vectors + eigenvectors ──
+  // ── Active matrix: basis vectors + eigenvectors + determinant + kernel/image ──
   if (state.activeMatrixId) {
     const active = state.matrices.find((m) => m.id === state.activeMatrixId);
     if (active) {
@@ -669,9 +1347,80 @@ export function updateScene(
       if (state.visualizerStates?.eigenvectors) {
         createEigenvectorsVisual(THREE, manager, active);
       }
+      // ── 3D Determinant Volume ──
+      if (state.visualizerStates?.determinant) {
+        createDeterminantVolume3D(THREE, manager, active, theme);
+      }
+      // ── 3D Kernel & Image ──
+      if (state.visualizerStates?.kernelImage) {
+        createKernelImage3D(THREE, manager, active);
+      }
     }
-    // ── 2D-only visualizers (no 3D implementation yet) ──
-    // determinant, spanShading, gramSchmidt, svd, kernelImage, leastSquares, projectionSnapper
-    // These toggles are respected in 2D Canvas mode but have no 3D rendering.
+  }
+
+  // ── 3D Span Shading (uses selected vectors) ──
+  if (state.visualizerStates?.spanShading && state.vectors.length >= 2) {
+    const args = state.visualizerArgs?.['spanShading'];
+    let spanVecs = state.vectors;
+    if (args && args.length >= 2) {
+      const selected = args
+        .map((id) => state.vectors.find((v) => v.id === id))
+        .filter((v): v is Vector3D => v !== undefined);
+      if (selected.length >= 2) spanVecs = selected;
+    }
+    createSpanShading3D(THREE, manager, spanVecs, theme);
+  }
+
+  // ── 3D Gram-Schmidt ──
+  if (state.visualizerStates?.gramSchmidt && state.vectors.length >= 1) {
+    const args = state.visualizerArgs?.['gramSchmidt'];
+    let gsVecs: { x: number; y: number; z: number }[];
+    if (args && args.length > 0) {
+      gsVecs = args
+        .map((id) => state.vectors.find((v) => v.id === id))
+        .filter((v): v is Vector3D => v !== undefined)
+        .map((v) => ({ x: v.x, y: v.y, z: v.z }));
+    } else {
+      gsVecs = state.vectors.slice(0, 3).map((v) => ({ x: v.x, y: v.y, z: v.z }));
+    }
+    if (gsVecs.length >= 1) {
+      createGramSchmidt3D(THREE, manager, gsVecs);
+    }
+  }
+
+  // ── 3D Least Squares ──
+  if (state.visualizerStates?.leastSquares && state.vectors.length >= 2) {
+    const args = state.visualizerArgs?.['leastSquares'];
+    let lsVecs: { x: number; y: number; z: number }[];
+    if (args && args.length > 0) {
+      lsVecs = args
+        .map((id) => state.vectors.find((v) => v.id === id))
+        .filter((v): v is Vector3D => v !== undefined)
+        .map((v) => ({ x: v.x, y: v.y, z: v.z }));
+    } else {
+      lsVecs = state.vectors.map((v) => ({ x: v.x, y: v.y, z: v.z }));
+    }
+    if (lsVecs.length >= 2) {
+      createLeastSquares3D(THREE, manager, lsVecs);
+    }
+  }
+
+  // ── 3D Projection Snapper ──
+  if (state.visualizerStates?.projectionSnapper && state.vectors.length >= 2) {
+    const args = state.visualizerArgs?.['projectionSnapper'];
+    const v1 = args?.[0]
+      ? state.vectors.find((v) => v.id === args[0]) || state.vectors[0]
+      : state.vectors[0];
+    const v2 = args?.[1]
+      ? state.vectors.find((v) => v.id === args[1]) || state.vectors[1] || state.vectors[0]
+      : state.vectors[1] || state.vectors[0];
+    if (v1 && v2) {
+      createProjectionSnapper3D(
+        THREE,
+        manager,
+        { x: v1.x, y: v1.y, z: v1.z },
+        { x: v2.x, y: v2.y, z: v2.z }
+      );
+    }
   }
 }

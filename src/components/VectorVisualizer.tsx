@@ -775,6 +775,8 @@ export default function VectorVisualizer() {
             visualizerStates={visualizerStates}
             visualizerArgs={visualizerArgs}
             eigenResult={eigenResult}
+            svdResult={svdResult}
+            gramSchmidtBasis={gramSchmidtBasis}
           />
         ) : (
           <ThreeRenderer

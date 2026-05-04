@@ -10,6 +10,7 @@ import {
 import { orthonormalize } from '../math/gram-schmidt';
 import { svd2x2 } from '../math/svd';
 import { fitLine } from '../math/least-squares';
+import { niceStep } from './grid/niceStep';
 
 // ── Private helpers ────────────────────────────────────────────
 
@@ -94,17 +95,21 @@ export function drawGrid(ctx: CanvasRenderingContext2D, state: RenderState): voi
   const maxY = Math.max(tl.y, br.y);
 
   // Minor grid: batch all lines into single path
-  ctx.strokeStyle = state.canvasTheme?.gridMinor ?? '#212121';
-  ctx.lineWidth = 0.5;
+  ctx.strokeStyle = state.canvasTheme?.gridMinor ?? '#222';
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let g = Math.floor(minX / 0.5) * 0.5; g <= maxX + 0.5; g += 0.5) {
-    if (Math.abs(g - Math.round(g)) < 1e-9) continue;
+  
+  const majorStep = niceStep(state.viewport.scale, 100);
+  const minorStep = majorStep / (Math.round(majorStep / Math.pow(10, Math.floor(Math.log10(majorStep)))) === 2 ? 4 : 5);
+  
+  for (let g = Math.floor(minX / minorStep) * minorStep; g <= maxX + minorStep; g += minorStep) {
+    if (Math.abs(g - Math.round(g / majorStep) * majorStep) < 1e-9) continue;
     const canvasX = worldToCanvas({ x: g, y: 0 }, state.viewport).x;
     ctx.moveTo(canvasX, 0);
     ctx.lineTo(canvasX, state.canvasHeight);
   }
-  for (let g = Math.floor(minY / 0.5) * 0.5; g <= maxY + 0.5; g += 0.5) {
-    if (Math.abs(g - Math.round(g)) < 1e-9) continue;
+  for (let g = Math.floor(minY / minorStep) * minorStep; g <= maxY + minorStep; g += minorStep) {
+    if (Math.abs(g - Math.round(g / majorStep) * majorStep) < 1e-9) continue;
     const canvasY = worldToCanvas({ x: 0, y: g }, state.viewport).y;
     ctx.moveTo(0, canvasY);
     ctx.lineTo(state.canvasWidth, canvasY);
@@ -115,12 +120,12 @@ export function drawGrid(ctx: CanvasRenderingContext2D, state: RenderState): voi
   ctx.strokeStyle = state.canvasTheme?.gridMajor ?? '#343434';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let g = Math.floor(minX); g <= Math.ceil(maxX); g++) {
+  for (let g = Math.floor(minX / majorStep) * majorStep; g <= maxX + majorStep; g += majorStep) {
     const canvasX = worldToCanvas({ x: g, y: 0 }, state.viewport).x;
     ctx.moveTo(canvasX, 0);
     ctx.lineTo(canvasX, state.canvasHeight);
   }
-  for (let g = Math.floor(minY); g <= Math.ceil(maxY); g++) {
+  for (let g = Math.floor(minY / majorStep) * majorStep; g <= maxY + majorStep; g += majorStep) {
     const canvasY = worldToCanvas({ x: 0, y: g }, state.viewport).y;
     ctx.moveTo(0, canvasY);
     ctx.lineTo(state.canvasWidth, canvasY);
@@ -142,6 +147,8 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
   ctx.lineWidth = 1.5;
   const tickLen = 6; // canvas pixels
 
+  const step = niceStep(state.viewport.scale, 80); // 80px between labels
+
   // X axis (world y=0)
   const xAxisCanvasY = worldToCanvas({ x: 0, y: 0 }, state.viewport).y;
   if (xAxisCanvasY >= -20 && xAxisCanvasY <= state.canvasHeight + 20) {
@@ -151,19 +158,22 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
     ctx.stroke();
 
     // Ticks along x axis
-    for (let g = Math.floor(minX); g <= Math.ceil(maxX); g++) {
+    for (let g = Math.floor(minX / step) * step; g <= maxX + step; g += step) {
+      if (Math.abs(g) < 1e-9) continue; // Skip 0
+      
       const canvasPos = worldToCanvas({ x: g, y: 0 }, state.viewport);
       ctx.beginPath();
       ctx.moveTo(canvasPos.x, xAxisCanvasY - tickLen / 2);
       ctx.lineTo(canvasPos.x, xAxisCanvasY + tickLen / 2);
       ctx.stroke();
 
-      if (g !== 0) {
-        ctx.font = '10px monospace';
-        ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
-        ctx.textAlign = 'center';
-        ctx.fillText(String(g), canvasPos.x, xAxisCanvasY + 14);
-      }
+      ctx.font = '10px monospace';
+      ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
+      ctx.textAlign = 'center';
+      
+      // Format number to avoid long decimals
+      const label = parseFloat(g.toPrecision(10)).toString();
+      ctx.fillText(label, canvasPos.x, xAxisCanvasY + 14);
     }
   }
 
@@ -176,19 +186,21 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
     ctx.stroke();
 
     // Ticks along y axis
-    for (let g = Math.floor(minY); g <= Math.ceil(maxY); g++) {
+    for (let g = Math.floor(minY / step) * step; g <= maxY + step; g += step) {
+      if (Math.abs(g) < 1e-9) continue; // Skip 0
+      
       const canvasPos = worldToCanvas({ x: 0, y: g }, state.viewport);
       ctx.beginPath();
       ctx.moveTo(yAxisCanvasX - tickLen / 2, canvasPos.y);
       ctx.lineTo(yAxisCanvasX + tickLen / 2, canvasPos.y);
       ctx.stroke();
 
-      if (g !== 0) {
-        ctx.font = '10px monospace';
-        ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
-        ctx.textAlign = 'right';
-        ctx.fillText(String(g), yAxisCanvasX - 6, canvasPos.y + 3);
-      }
+      ctx.font = '10px monospace';
+      ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
+      ctx.textAlign = 'right';
+      
+      const label = parseFloat(g.toPrecision(10)).toString();
+      ctx.fillText(label, yAxisCanvasX - 6, canvasPos.y + 3);
     }
   }
 
@@ -228,19 +240,21 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
   ctx.setLineDash([4, 4]);
 
   // Collect transformed points for integer grid in visible range
-  const startI = Math.floor(minX);
-  const endI = Math.ceil(maxX);
-  const startJ = Math.floor(minY);
-  const endJ = Math.ceil(maxY);
+  // Use niceStep to prevent O(N^2) explosion when zoomed out
+  const step = niceStep(state.viewport.scale, 80);
+  const startI = Math.floor(minX / step) * step;
+  const endI = Math.ceil(maxX / step) * step;
+  const startJ = Math.floor(minY / step) * step;
+  const endJ = Math.ceil(maxY / step) * step;
 
-  for (let i = startI; i <= endI; i++) {
-    for (let j = startJ; j <= endJ; j++) {
+  for (let i = startI; i <= endI + step; i += step) {
+    for (let j = startJ; j <= endJ + step; j += step) {
       const p00 = transformPoint(matrix, { x: i, y: j });
       const c00 = worldToCanvas(p00, state.viewport);
 
       // Horizontal edge
-      if (i < endI) {
-        const p10 = transformPoint(matrix, { x: i + 1, y: j });
+      if (i <= endI) {
+        const p10 = transformPoint(matrix, { x: i + step, y: j });
         const c10 = worldToCanvas(p10, state.viewport);
         ctx.beginPath();
         ctx.moveTo(c00.x, c00.y);
@@ -249,8 +263,8 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
       }
 
       // Vertical edge
-      if (j < endJ) {
-        const p01 = transformPoint(matrix, { x: i, y: j + 1 });
+      if (j <= endJ) {
+        const p01 = transformPoint(matrix, { x: i, y: j + step });
         const c01 = worldToCanvas(p01, state.viewport);
         ctx.beginPath();
         ctx.moveTo(c00.x, c00.y);
@@ -719,7 +733,7 @@ export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderSta
     ctx.arc(canvasPoint.x, canvasPoint.y, 6, 0, Math.PI * 2);
     ctx.fillStyle = '#e74c3c';
     ctx.fill();
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = state.canvasTheme?.canvasBg ?? '#1a202c';
     ctx.lineWidth = 2;
     ctx.stroke();
   }
