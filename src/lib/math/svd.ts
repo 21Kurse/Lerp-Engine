@@ -76,10 +76,25 @@ export function svd2x2(M: Mat2x2): SVDResult2x2 {
   const invSigma2 = sigma2 > 1e-10 * maxSigma ? 1 / sigma2 : 0;
 
   // U = M * V * diag(1/σ1, 1/σ2)
-  const u00 = (M.a * V[0].x + M.b * V[1].x) * invSigma1;
-  const u10 = (M.c * V[0].x + M.d * V[1].x) * invSigma1;
-  const u01 = (M.a * V[0].y + M.b * V[1].y) * invSigma2;
-  const u11 = (M.c * V[0].y + M.d * V[1].y) * invSigma2;
+  let u00 = (M.a * V[0].x + M.b * V[1].x) * invSigma1;
+  let u10 = (M.c * V[0].x + M.d * V[1].x) * invSigma1;
+  let u01 = (M.a * V[0].y + M.b * V[1].y) * invSigma2;
+  let u11 = (M.c * V[0].y + M.d * V[1].y) * invSigma2;
+
+  // When a singular value is near zero, complete U with orthonormal complement
+  if (sigma2 <= 1e-10 * maxSigma) {
+    u01 = -u10;
+    u11 = u00;
+  }
+  if (sigma1 <= 1e-10 * maxSigma) {
+    u00 = -u11;
+    u10 = u01;
+  }
+
+  // Zero matrix: both columns are zero, default to identity
+  if (sigma1 <= 1e-10 * maxSigma && sigma2 <= 1e-10 * maxSigma) {
+    u00 = 1; u10 = 0; u01 = 0; u11 = 1;
+  }
 
   // Ensure U is orthogonal (fix sign if needed)
   const U: Mat2x2 = {

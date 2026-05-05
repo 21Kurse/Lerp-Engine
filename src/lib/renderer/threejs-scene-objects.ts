@@ -983,6 +983,23 @@ export function createKernelImage3D(
     }
   }
 
+  // Rank-1 fallback: all rows are parallel, kernel is a 2D plane
+  let kernelIsPlane = false;
+  let kernelPlaneBasis: [any, any] | null = null;
+  if (!kernelDir) {
+    const rowDir = rows.find(r => r.length() > 1e-10);
+    if (rowDir) {
+      rowDir.normalize();
+      kernelIsPlane = true;
+      const arbitrary = Math.abs(rowDir.x) < 0.9
+        ? new THREE.Vector3(1, 0, 0)
+        : new THREE.Vector3(0, 1, 0);
+      const k1 = new THREE.Vector3().crossVectors(rowDir, arbitrary).normalize();
+      const k2 = new THREE.Vector3().crossVectors(rowDir, k1).normalize();
+      kernelPlaneBasis = [k1, k2];
+    }
+  }
+
   // Image: non-zero column vectors
   const cols = [
     new THREE.Vector3(m.m00, m.m10, m.m20),
@@ -1038,6 +1055,62 @@ export function createKernelImage3D(
       kernelDir.z * (kernelScale + 0.5)
     );
     sprite.scale.set(1.5, 0.4, 1);
+    scene.add(sprite);
+    manager.track(sprite);
+    manager.track(texture);
+  }
+
+  // Draw kernel plane for rank-1 matrices (red transparent)
+  if (kernelIsPlane && kernelPlaneBasis) {
+    const [k1, k2] = kernelPlaneBasis;
+    const planeScale = 4;
+    const positions = [
+      // Two triangles forming a quad
+      -k1.x * planeScale - k2.x * planeScale,
+      -k1.y * planeScale - k2.y * planeScale,
+      -k1.z * planeScale - k2.z * planeScale,
+
+      k1.x * planeScale - k2.x * planeScale,
+      k1.y * planeScale - k2.y * planeScale,
+      k1.z * planeScale - k2.z * planeScale,
+
+      k1.x * planeScale + k2.x * planeScale,
+      k1.y * planeScale + k2.y * planeScale,
+      k1.z * planeScale + k2.z * planeScale,
+
+      -k1.x * planeScale - k2.x * planeScale,
+      -k1.y * planeScale - k2.y * planeScale,
+      -k1.z * planeScale - k2.z * planeScale,
+
+      k1.x * planeScale + k2.x * planeScale,
+      k1.y * planeScale + k2.y * planeScale,
+      k1.z * planeScale + k2.z * planeScale,
+
+      -k1.x * planeScale + k2.x * planeScale,
+      -k1.y * planeScale + k2.y * planeScale,
+      -k1.z * planeScale + k2.z * planeScale,
+    ];
+    const planeGeo = new THREE.BufferGeometry();
+    planeGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    planeGeo.computeVertexNormals();
+    const planeMat = new THREE.MeshBasicMaterial({
+      color: 0xe74c3c,
+      transparent: true,
+      opacity: 0.2,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const planeMesh = new THREE.Mesh(planeGeo, planeMat);
+    scene.add(planeMesh);
+    manager.track(planeMesh);
+
+    // Label
+    const texCanvas = createLabelTexture('Kernel (plane)', '#e74c3c', 36);
+    const texture = new THREE.CanvasTexture(texCanvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.set(k1.x * (planeScale + 0.5), k1.y * (planeScale + 0.5), k1.z * (planeScale + 0.5));
+    sprite.scale.set(2, 0.4, 1);
     scene.add(sprite);
     manager.track(sprite);
     manager.track(texture);
@@ -1142,7 +1215,7 @@ export function createLeastSquares3D(
     const lineY = slope * v.x + intercept;
 
     // Residual line (green dashed)
-    const resVerts = new Float32Array([v.x, v.y, v.z, v.x, lineY, 0]);
+    const resVerts = new Float32Array([v.x, v.y, v.z, v.x, lineY, v.z]);
     const resGeo = new THREE.BufferGeometry();
     resGeo.setAttribute('position', new THREE.BufferAttribute(resVerts, 3));
     const resMat = new THREE.LineDashedMaterial({

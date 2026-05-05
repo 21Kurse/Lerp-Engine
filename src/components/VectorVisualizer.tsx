@@ -251,6 +251,26 @@ export default function VectorVisualizer() {
     ]);
   }, [vectors.length]);
 
+  const addVectorWithCoords = useCallback((x: number, y: number) => {
+    if (vectors.length >= MAX_VECTORS) {
+      console.warn('Maximum vector limit reached (20)');
+      return;
+    }
+    setVectors((prev) => {
+      const idx = prev.length;
+      return [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          name: nextVectorName(idx),
+          x,
+          y,
+          color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
+        },
+      ];
+    });
+  }, [vectors.length]);
+
   const deleteVector = useCallback((id: string) => {
     setVectors((prev) => prev.filter((v) => v.id !== id));
     setComputedResults((prev) => prev.filter((r) => !r.label.includes(id)));
@@ -316,6 +336,23 @@ export default function VectorVisualizer() {
         color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
       },
     ]);
+  }, [vectors3D.length]);
+
+  const addVectorWithCoords3D = useCallback((x: number, y: number, z: number) => {
+    setVectors3D((prev) => {
+      const idx = prev.length;
+      return [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          name: nextVectorName(idx),
+          x,
+          y,
+          z,
+          color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
+        },
+      ];
+    });
   }, [vectors3D.length]);
 
   const deleteVector3D = useCallback((id: string) => {
@@ -710,6 +747,7 @@ export default function VectorVisualizer() {
         numericResults={numericResults}
         viewport={viewport}
         onAddVector={addVector}
+        onAddVectorWithCoords={addVectorWithCoords}
         onDeleteVector={deleteVector}
         onUpdateVector={updateVector}
         onUpdateVectorColor={updateVectorColor}
@@ -730,6 +768,7 @@ export default function VectorVisualizer() {
         computedResults3D={computedResults3D}
         numericResults3D={numericResults3D}
         onAddVector3D={addVector3D}
+        onAddVectorWithCoords3D={addVectorWithCoords3D}
         onDeleteVector3D={deleteVector3D}
         onUpdateVector3D={updateVector3D}
         onUpdateVectorColor3D={updateVectorColor3D}

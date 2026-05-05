@@ -192,7 +192,7 @@ export function eigenDecomposition(m: Matrix3x3): EigenResult3D {
     // Complex pair: the two remaining eigenvalues are roots of a quadratic
     // From (lambda - real_root)(lambda^2 + BL*lambda + CL) = 0
     const B = lambda - tr; // derived from coefficient matching
-    const CL = -det / lambda;
+    const CL = C + lambda * (lambda - tr);
     const quadDisc = B * B - 4 * CL;
 
     if (quadDisc < 0) {

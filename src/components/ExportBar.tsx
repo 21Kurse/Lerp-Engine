@@ -36,6 +36,7 @@ export function ExportBar({
   const mapMatrices = (mats: Matrix2x2[]) =>
     mats.map((m) => ({
       id: m.id,
+      name: m.name,
       m00: m.a,
       m01: m.b,
       m02: 0,

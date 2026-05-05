@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X, Plus } from 'lucide-react';
 import type { Matrix2x2 } from '../../types/index';
 import { determinant, eigenDecomposition } from '../../lib/math/matrix2x2';
 import { useTheme } from '../../lib/ThemeContext';
@@ -10,6 +10,7 @@ interface MatrixCardProps {
   onUpdate: (id: string, a: number, b: number, c: number, d: number) => void;
   isActive: boolean;
   onToggleActive: (id: string) => void;
+  onAddVectorWithCoords?: (x: number, y: number) => void;
 }
 
 const inputs = ['a', 'b', 'c', 'd'] as const;
@@ -20,6 +21,7 @@ export function MatrixCard({
   onUpdate,
   isActive,
   onToggleActive,
+  onAddVectorWithCoords,
 }: MatrixCardProps) {
   const { theme } = useTheme();
   const [displayA, setDisplayA] = useState(matrix.a.toFixed(2));
@@ -125,20 +127,13 @@ export function MatrixCard({
     },
   };
 
-  // Eigenvalue text segments
-  let eigenText: string[] = [];
-  if (eigen.real.length === 2) {
-    eigenText = [
-      `λ₁ = ${eigen.real[0].value.toFixed(2)}`,
-      `λ₂ = ${eigen.real[1].value.toFixed(2)}`,
-    ];
-  } else if (eigen.real.length === 1 && eigen.complex.length === 0) {
-    eigenText = [`λ = ${eigen.real[0].value.toFixed(2)}`];
-  } else if (eigen.complex.length > 0) {
+  // Complex eigenvalue text segment
+  let complexEigenText = '';
+  if (eigen.complex.length > 0) {
     const ce = eigen.complex[0];
     const realPart = ce.valueReal.toFixed(2);
     const imagPart = ce.valueImag.toFixed(2);
-    eigenText = [`λ = ${realPart} ± ${imagPart}i`];
+    complexEigenText = `λ = ${realPart} ± ${imagPart}i`;
   }
 
   return (
@@ -225,17 +220,24 @@ export function MatrixCard({
           )}
         </div>
 
-        {/* Eigenvalues */}
-        {eigenText.length > 0 && (
-          <div className="mb-1">
-            {eigenText.map((text, i) => (
-              <span key={i}>
-                {i > 0 && ' · '}
-                {text}
+        {/* Eigenvalues / Eigenvectors */}
+        <div className="mb-1 flex flex-col gap-0.5">
+          {eigen.real.map((pair, i) => (
+            <div key={i} className="flex items-center justify-between group/eigen">
+              <span>
+                λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=({pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)})
               </span>
-            ))}
-          </div>
-        )}
+              <button
+                onClick={() => onAddVectorWithCoords?.(pair.vector.x, pair.vector.y)}
+                className="opacity-0 group-hover/eigen:opacity-100 p-0.5 rounded hover:bg-gray-500/20 transition-all text-gray-400 hover:text-white"
+                title="Add eigenvector to space"
+              >
+                <Plus size={12} />
+              </button>
+            </div>
+          ))}
+          {complexEigenText && <div>{complexEigenText}</div>}
+        </div>
 
         {/* Basis vectors */}
         <div className="flex gap-3">

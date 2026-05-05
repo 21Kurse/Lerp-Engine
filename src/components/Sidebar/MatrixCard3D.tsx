@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X, Plus } from 'lucide-react';
 import type { Matrix3x3 } from '../../types/index';
 import {
   determinant,
@@ -25,6 +25,7 @@ interface MatrixCard3DProps {
   ) => void;
   isActive: boolean;
   onToggleActive: (id: string) => void;
+  onAddVectorWithCoords3D?: (x: number, y: number, z: number) => void;
 }
 
 const cells = ['m00', 'm01', 'm02', 'm10', 'm11', 'm12', 'm20', 'm21', 'm22'] as const;
@@ -35,6 +36,7 @@ export function MatrixCard3D({
   onUpdate,
   isActive,
   onToggleActive,
+  onAddVectorWithCoords3D,
 }: MatrixCard3DProps) {
   const { theme } = useTheme();
   const [displays, setDisplays] = useState<Record<string, string>>(() => {
@@ -113,22 +115,13 @@ export function MatrixCard3D({
   const eigen = eigenDecomposition(matrix);
   const bv = getBasisVectors(matrix);
 
-  // Eigenvalue text segments
-  let eigenText: string[] = [];
-  if (eigen.real.length === 3) {
-    eigenText = [
-      `λ₁=${eigen.real[0].value.toFixed(2)}`,
-      `λ₂=${eigen.real[1].value.toFixed(2)}`,
-      `λ₃=${eigen.real[2].value.toFixed(2)}`,
-    ];
-  } else if (eigen.real.length === 1 && eigen.complex.length === 1) {
+  // Complex eigenvalue text segment
+  let complexEigenText = '';
+  if (eigen.complex.length > 0) {
     const ce = eigen.complex[0];
-    eigenText = [
-      `λ₁=${eigen.real[0].value.toFixed(2)}`,
-      `λ₂=${ce.valueReal.toFixed(2)}±${ce.valueImag.toFixed(2)}i`,
-    ];
-  } else if (eigen.real.length === 1 && eigen.complex.length === 0) {
-    eigenText = [`λ=${eigen.real[0].value.toFixed(2)}`];
+    const realPart = ce.valueReal.toFixed(2);
+    const imagPart = ce.valueImag.toFixed(2);
+    complexEigenText = `λ = ${realPart} ± ${imagPart}i`;
   }
 
   return (
@@ -197,13 +190,26 @@ export function MatrixCard3D({
           {isSingular && <span style={{ color: '#f59e0b' }}>(singular)</span>}
         </div>
 
-        {eigenText.length > 0 && (
-          <div className="mb-1 flex gap-2">
-            {eigenText.map((text, i) => (
-              <span key={i}>{text}</span>
-            ))}
-          </div>
-        )}
+        {/* Eigenvalues / Eigenvectors */}
+        <div className="mb-1 flex flex-col gap-0.5">
+          {eigen.real.map((pair, i) => (
+            <div key={i} className="flex items-center justify-between group/eigen">
+              <span className="truncate mr-2">
+                λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=({pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)}, {pair.vector.z.toFixed(2)})
+              </span>
+              <button
+                onClick={() =>
+                  onAddVectorWithCoords3D?.(pair.vector.x, pair.vector.y, pair.vector.z)
+                }
+                className="opacity-0 group-hover/eigen:opacity-100 p-0.5 rounded hover:bg-gray-500/20 transition-all text-gray-400 hover:text-white flex-shrink-0"
+                title="Add eigenvector to space"
+              >
+                <Plus size={12} />
+              </button>
+            </div>
+          ))}
+          {complexEigenText && <div>{complexEigenText}</div>}
+        </div>
 
         {/* Basis vectors */}
         <div className="flex flex-col gap-0.5">

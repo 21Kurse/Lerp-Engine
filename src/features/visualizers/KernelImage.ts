@@ -123,13 +123,15 @@ export class KernelImage {
       kernelVector = { x: b / mag, y: -a / mag };
     } else if (Math.abs(b) > 1e-10) {
       // ax + by = 0 with b ≠ 0
-      kernelVector = { x: 1, y: 0 };
+      const mag = Math.sqrt(b * b + a * a);
+      kernelVector = { x: b / mag, y: -a / mag };
     } else if (Math.abs(c) > Math.abs(d)) {
       // Use second row
       const mag = Math.sqrt(d * d + c * c);
       kernelVector = { x: d / mag, y: -c / mag };
-    } else {
-      kernelVector = { x: 0, y: 1 };
+    } else if (Math.abs(d) > 1e-10) {
+      const mag = Math.sqrt(d * d + c * c);
+      kernelVector = { x: d / mag, y: -c / mag };
     }
 
     // Image is the column space (span of columns)

@@ -20,8 +20,7 @@ import { MatrixCard3D } from './MatrixCard3D';
 import { OperationsPanel } from './OperationsPanel';
 import { ZoomControls } from './ZoomControls';
 import { useTheme } from '../../lib/ThemeContext';
-import { needsPerformanceWarning, getPerformanceWarning } from '../../lib/renderer/performance';
-import { PerformanceWarning } from '../PerformanceWarning';
+import { needsPerformanceWarning } from '../../lib/renderer/performance';
 
 interface SidebarProps {
   renderMode: RenderMode;
@@ -38,6 +37,7 @@ interface SidebarProps {
   numericResults: NumericResult[];
   viewport: Viewport;
   onAddVector: () => void;
+  onAddVectorWithCoords?: (x: number, y: number) => void;
   onDeleteVector: (id: string) => void;
   onUpdateVector: (id: string, x: number, y: number) => void;
   onUpdateVectorColor: (id: string, color: string) => void;
@@ -59,6 +59,7 @@ interface SidebarProps {
   computedResults3D: ComputedResult3D[];
   numericResults3D: NumericResult[];
   onAddVector3D: () => void;
+  onAddVectorWithCoords3D?: (x: number, y: number, z: number) => void;
   onDeleteVector3D: (id: string) => void;
   onUpdateVector3D: (id: string, x: number, y: number, z: number) => void;
   onUpdateVectorColor3D: (id: string, color: string) => void;
@@ -342,6 +343,7 @@ function SidebarContent(props: SidebarProps) {
     numericResults,
     viewport,
     onAddVector,
+    onAddVectorWithCoords,
     onDeleteVector,
     onUpdateVector,
     onUpdateVectorColor,
@@ -361,6 +363,7 @@ function SidebarContent(props: SidebarProps) {
     computedResults3D,
     numericResults3D,
     onAddVector3D,
+    onAddVectorWithCoords3D,
     onDeleteVector3D,
     onUpdateVector3D,
     onUpdateVectorColor3D,
@@ -381,19 +384,7 @@ function SidebarContent(props: SidebarProps) {
 
   const is3D = renderMode === '3d';
 
-  // State for performance warning dialog
-  const [pendingVisualizer, setPendingVisualizer] = useState<string | null>(null);
-
   // Wrap toggle to show warning for high-performance visualizers in 3D
-  const handleToggleVisualizer = (id: string) => {
-    const isActive = !!visualizerStates[id];
-    if (!isActive && is3D && needsPerformanceWarning(id, true)) {
-      // Show warning before enabling
-      setPendingVisualizer(id);
-    } else {
-      onToggleVisualizer(id);
-    }
-  };
 
   // Geometric properties group
   const geometricItems = [
@@ -484,6 +475,7 @@ function SidebarContent(props: SidebarProps) {
                 onUpdate={onUpdateMatrix}
                 isActive={activeMatrixId === m.id}
                 onToggleActive={onToggleMatrixActive}
+                onAddVectorWithCoords={onAddVectorWithCoords}
               />
             ))}
 
@@ -510,6 +502,7 @@ function SidebarContent(props: SidebarProps) {
                 onUpdate={onUpdateMatrix3D}
                 isActive={activeMatrixId3D === m.id}
                 onToggleActive={onToggleMatrixActive3D}
+                onAddVectorWithCoords3D={onAddVectorWithCoords3D}
               />
             ))}
         </div>
@@ -541,13 +534,14 @@ function SidebarContent(props: SidebarProps) {
           <VisibilitySection title="Geometric Properties" defaultOpen={true}>
             {geometricItems.map(({ id, label }) => {
               const isActive = !!visualizerStates[id];
+              const showsWarning = is3D && needsPerformanceWarning(id, true);
               return (
                 <div key={id}>
                   <div
                     role="checkbox"
                     aria-checked={isActive}
                     tabIndex={0}
-                    onClick={() => handleToggleVisualizer(id)}
+                    onClick={() => onToggleVisualizer(id)}
                     onKeyDown={(e) => {
                       if (e.key === ' ' || e.key === 'Enter') {
                         e.preventDefault();
@@ -583,7 +577,7 @@ function SidebarContent(props: SidebarProps) {
                       )}
                     </div>
                     <span
-                      className="text-xs"
+                      className="text-xs flex items-center"
                       style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}
                     >
                       {isActive ? (
@@ -591,7 +585,12 @@ function SidebarContent(props: SidebarProps) {
                       ) : (
                         <EyeOff size={12} className="inline mr-1 opacity-50" />
                       )}
-                      {label}
+                      <span>{label}</span>
+                      {showsWarning && (
+                        <span title="may cause perfomance issues" className="ml-1.5 flex items-center">
+                          <AlertTriangle size={12} color="#FF5F1F" />
+                        </span>
+                      )}
                     </span>
                   </div>
                   {isActive && ['spanShading'].includes(id) && (
@@ -612,13 +611,14 @@ function SidebarContent(props: SidebarProps) {
           <VisibilitySection title="Advanced Operations" defaultOpen={false}>
             {advancedItems.map(({ id, label }) => {
               const isActive = !!visualizerStates[id];
+              const showsWarning = is3D && needsPerformanceWarning(id, true);
               return (
                 <div key={id}>
                   <div
                     role="checkbox"
                     aria-checked={isActive}
                     tabIndex={0}
-                    onClick={() => handleToggleVisualizer(id)}
+                    onClick={() => onToggleVisualizer(id)}
                     onKeyDown={(e) => {
                       if (e.key === ' ' || e.key === 'Enter') {
                         e.preventDefault();
@@ -654,7 +654,7 @@ function SidebarContent(props: SidebarProps) {
                       )}
                     </div>
                     <span
-                      className="text-xs"
+                      className="text-xs flex items-center"
                       style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}
                     >
                       {isActive ? (
@@ -662,7 +662,12 @@ function SidebarContent(props: SidebarProps) {
                       ) : (
                         <EyeOff size={12} className="inline mr-1 opacity-50" />
                       )}
-                      {label}
+                      <span>{label}</span>
+                      {showsWarning && (
+                        <span title="may cause perfomance issues" className="ml-1.5 flex items-center">
+                          <AlertTriangle size={12} color="#FF5F1F" />
+                        </span>
+                      )}
                     </span>
                   </div>
                   {isActive &&
@@ -681,26 +686,6 @@ function SidebarContent(props: SidebarProps) {
           </VisibilitySection>
         </div>
       </div>
-      {/* Performance Warning Dialog */}
-      {pendingVisualizer && (
-        <PerformanceWarning
-          visualizerId={pendingVisualizer}
-          visualizerLabel={
-            geometricItems.find((item) => item.id === pendingVisualizer)?.label ||
-            advancedItems.find((item) => item.id === pendingVisualizer)?.label ||
-            pendingVisualizer
-          }
-          warning={
-            getPerformanceWarning(pendingVisualizer, true) ||
-            'This feature uses advanced 3D rendering which may reduce performance on some devices.'
-          }
-          onConfirm={() => {
-            setPendingVisualizer(null);
-            onToggleVisualizer(pendingVisualizer);
-          }}
-          onCancel={() => setPendingVisualizer(null)}
-        />
-      )}
     </div>
   );
 }
@@ -719,6 +704,7 @@ export function Sidebar({
   numericResults,
   viewport,
   onAddVector,
+  onAddVectorWithCoords,
   onDeleteVector,
   onUpdateVector,
   onUpdateVectorColor,
@@ -737,6 +723,7 @@ export function Sidebar({
   computedResults3D,
   numericResults3D,
   onAddVector3D,
+  onAddVectorWithCoords3D,
   onDeleteVector3D,
   onUpdateVector3D,
   onUpdateVectorColor3D,
@@ -781,6 +768,7 @@ export function Sidebar({
     numericResults,
     viewport,
     onAddVector,
+    onAddVectorWithCoords,
     onDeleteVector,
     onUpdateVector,
     onUpdateVectorColor,
@@ -800,6 +788,7 @@ export function Sidebar({
     computedResults3D,
     numericResults3D,
     onAddVector3D,
+    onAddVectorWithCoords3D,
     onDeleteVector3D,
     onUpdateVector3D,
     onUpdateVectorColor3D,

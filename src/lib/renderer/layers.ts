@@ -566,11 +566,11 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
   if (Math.abs(a) > Math.abs(b)) {
     kernelDir = normalize({ x: b, y: -a });
   } else if (Math.abs(b) > 1e-10) {
-    kernelDir = { x: 1, y: 0 };
+    kernelDir = normalize({ x: b, y: -a });
   } else if (Math.abs(c) > Math.abs(d)) {
     kernelDir = normalize({ x: d, y: -c });
-  } else {
-    kernelDir = { x: 0, y: 1 };
+  } else if (Math.abs(d) > 1e-10) {
+    kernelDir = normalize({ x: d, y: -c });
   }
 
   // Compute image direction (column space)
@@ -827,13 +827,13 @@ export function drawProjectionSnapper(ctx: CanvasRenderingContext2D, state: Rend
   drawArrow(ctx, originC.x, originC.y, v1Canvas.x, v1Canvas.y, '#3498db', 'v');
 
   // Right angle marker at projection
-  const v2Angle = Math.atan2(v2.y, v2.x);
-  const perpAngle = v2Angle + Math.PI / 2;
+  const projAngle = Math.atan2(projection.y, projection.x);
+  const perpAngle = projAngle + Math.PI / 2;
   const rightAngleSize = 15;
 
   const rightAngleStart = {
-    x: projCanvas.x - rightAngleSize * Math.cos(v2Angle),
-    y: projCanvas.y - rightAngleSize * Math.sin(v2Angle),
+    x: projCanvas.x - rightAngleSize * Math.cos(projAngle),
+    y: projCanvas.y - rightAngleSize * Math.sin(projAngle),
   };
   const rightAngleEnd = {
     x: projCanvas.x + rightAngleSize * Math.cos(perpAngle),

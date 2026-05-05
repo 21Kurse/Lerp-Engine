@@ -115,7 +115,7 @@ export function needsPerformanceWarning(id: string, is3D: boolean): boolean {
   const perf = VISUALIZER_PERFORMANCE[id];
   if (!perf) return false;
   const tier = is3D ? perf.tier3D : perf.tier2D;
-  return tier === 'high' || (tier === 'medium' && is3D);
+  return tier === 'high';
 }
 
 /**

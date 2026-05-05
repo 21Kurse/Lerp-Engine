@@ -11,6 +11,7 @@
 
 export interface Vector2D {
   id: string;
+  name?: string;
   x: number;
   y: number;
   color?: string;
@@ -18,6 +19,7 @@ export interface Vector2D {
 
 export interface Vector3D {
   id: string;
+  name?: string;
   x: number;
   y: number;
   z: number;
@@ -26,6 +28,7 @@ export interface Vector3D {
 
 export interface Matrix3x3 {
   id: string;
+  name?: string;
   m00: number;
   m01: number;
   m02: number;
@@ -40,6 +43,7 @@ export interface Matrix3x3 {
 
 export interface Transformation {
   id: string;
+  name?: string;
   type: string;
   params: Record<string, number>;
 }
@@ -101,26 +105,27 @@ export class ExportLatex {
       const y = this.formatNumber(vector.y);
       const is3D = 'z' in vector && vector.z !== undefined;
       const z = is3D ? this.formatNumber((vector as Vector3D).z) : '';
-      const comment = this.config.includeComments ? `\\quad \\text{// } ${vector.id}` : '';
+      const comment = this.config.includeComments ? `\\quad \\text{// } ${vector.name || vector.id}` : '';
+      const varName = this.getValidIdentifier(vector.name, vector.id, 'v');
 
       if (this.config.vectorFormat === 'column') {
         if (is3D) {
           lines.push(
-            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} \\\\ ${y} \\\\ ${z} \\end{${matrixEnv}}${comment}`
+            `\\vec{${varName}} = \\begin{${matrixEnv}} ${x} \\\\ ${y} \\\\ ${z} \\end{${matrixEnv}}${comment}`
           );
         } else {
           lines.push(
-            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} \\\\ ${y} \\end{${matrixEnv}}${comment}`
+            `\\vec{${varName}} = \\begin{${matrixEnv}} ${x} \\\\ ${y} \\end{${matrixEnv}}${comment}`
           );
         }
       } else {
         if (is3D) {
           lines.push(
-            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} & ${y} & ${z} \\end{${matrixEnv}}${comment}`
+            `\\vec{${varName}} = \\begin{${matrixEnv}} ${x} & ${y} & ${z} \\end{${matrixEnv}}${comment}`
           );
         } else {
           lines.push(
-            `\\vec{${vector.id}} = \\begin{${matrixEnv}} ${x} & ${y} \\end{${matrixEnv}}${comment}`
+            `\\vec{${varName}} = \\begin{${matrixEnv}} ${x} & ${y} \\end{${matrixEnv}}${comment}`
           );
         }
       }
@@ -151,11 +156,12 @@ export class ExportLatex {
     const matrixEnv = this.config.usePmatrix ? 'pmatrix' : 'bmatrix';
 
     for (const matrix of matrices) {
-      const comment = this.config.includeComments ? `\\quad \\text{// } ${matrix.id}` : '';
+      const comment = this.config.includeComments ? `\\quad \\text{// } ${matrix.name || matrix.id}` : '';
+      const varName = this.getValidIdentifier(matrix.name, matrix.id, 'M');
       const m = this.formatMatrix(matrix);
 
       lines.push(
-        `${matrix.id} = \\begin{${matrixEnv}}
+        `${varName} = \\begin{${matrixEnv}}
   ${m[0][0]} & ${m[0][1]} & ${m[0][2]} \\\\
   ${m[1][0]} & ${m[1][1]} & ${m[1][2]} \\\\
   ${m[2][0]} & ${m[2][1]} & ${m[2][2]}
@@ -275,29 +281,36 @@ ${content.latex}
         const angle = t.params.angle ?? 0;
         const theta = this.formatNumber(angle);
         const displayAngle = this.formatNumber((angle * 180) / Math.PI, 1) + '^\\circ';
-        return `T_{${t.id}} = \\text{Rotate}(${displayAngle})`;
+        const varName = this.getValidIdentifier(t.name, t.id, 'T');
+        return `${varName} = \\text{Rotate}(${displayAngle})`;
       }
       case 'scale': {
         const sx = this.formatNumber(t.params.sx ?? 1);
         const sy = this.formatNumber(t.params.sy ?? 1);
-        return `T_{${t.id}} = \\text{Scale}(${sx}, ${sy})`;
+        const varName = this.getValidIdentifier(t.name, t.id, 'T');
+        return `${varName} = \\text{Scale}(${sx}, ${sy})`;
       }
       case 'translate': {
         const tx = this.formatNumber(t.params.tx ?? 0);
         const ty = this.formatNumber(t.params.ty ?? 0);
-        return `T_{${t.id}} = \\text{Translate}(${tx}, ${ty})`;
+        const varName = this.getValidIdentifier(t.name, t.id, 'T');
+        return `${varName} = \\text{Translate}(${tx}, ${ty})`;
       }
       case 'shear': {
         const shx = this.formatNumber(t.params.shx ?? 0);
         const shy = this.formatNumber(t.params.shy ?? 0);
-        return `T_{${t.id}} = \\text{Shear}(${shx}, ${shy})`;
+        const varName = this.getValidIdentifier(t.name, t.id, 'T');
+        return `${varName} = \\text{Shear}(${shx}, ${shy})`;
       }
       case 'reflect': {
         const axis = t.params.axis ?? 0;
-        return `T_{${t.id}} = \\text{Reflect}(\\text{axis}: ${axis})`;
+        const varName = this.getValidIdentifier(t.name, t.id, 'T');
+        return `${varName} = \\text{Reflect}(\\text{axis}: ${axis})`;
       }
-      default:
-        return `T_{${t.id}} = \\text{Unknown}(${t.type})`;
+      default: {
+        const varName = this.getValidIdentifier(t.name, t.id, 'T');
+        return `${varName} = \\text{Unknown}(${t.type})`;
+      }
     }
   }
 
@@ -359,6 +372,27 @@ ${content.latex}
   private round(value: number): number {
     const multiplier = Math.pow(10, this.config.precision);
     return Math.round(value * multiplier) / multiplier;
+  }
+
+  /**
+   * Generates a valid LaTeX identifier.
+   */
+  private getValidIdentifier(name: string | undefined, id: string, prefix: string): string {
+    if (name) {
+      // Replace non-alphanumeric characters with underscores
+      let sanitized = name.replace(/[^a-zA-Z0-9_]/g, '_');
+      // Ensure it doesn't start with a number
+      if (/^[0-9]/.test(sanitized)) {
+        sanitized = `${prefix}_{${sanitized}}`;
+      }
+      // If it's just a single letter, use it directly (e.g., A, v)
+      if (sanitized.length === 1) {
+          return sanitized;
+      }
+      return `\\text{${sanitized}}`;
+    }
+    // Fallback if name is not provided
+    return `${prefix}_{${id.replace(/[^a-zA-Z0-9_]/g, '_')}}`;
   }
 
   /**
