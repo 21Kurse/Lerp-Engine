@@ -93,7 +93,10 @@ export function svd2x2(M: Mat2x2): SVDResult2x2 {
 
   // Zero matrix: both columns are zero, default to identity
   if (sigma1 <= 1e-10 * maxSigma && sigma2 <= 1e-10 * maxSigma) {
-    u00 = 1; u10 = 0; u01 = 0; u11 = 1;
+    u00 = 1;
+    u10 = 0;
+    u01 = 0;
+    u11 = 1;
   }
 
   // Ensure U is orthogonal (fix sign if needed)

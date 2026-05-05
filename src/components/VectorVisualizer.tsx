@@ -251,25 +251,28 @@ export default function VectorVisualizer() {
     ]);
   }, [vectors.length]);
 
-  const addVectorWithCoords = useCallback((x: number, y: number) => {
-    if (vectors.length >= MAX_VECTORS) {
-      console.warn('Maximum vector limit reached (20)');
-      return;
-    }
-    setVectors((prev) => {
-      const idx = prev.length;
-      return [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          name: nextVectorName(idx),
-          x,
-          y,
-          color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
-        },
-      ];
-    });
-  }, [vectors.length]);
+  const addVectorWithCoords = useCallback(
+    (x: number, y: number) => {
+      if (vectors.length >= MAX_VECTORS) {
+        console.warn('Maximum vector limit reached (20)');
+        return;
+      }
+      setVectors((prev) => {
+        const idx = prev.length;
+        return [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            name: nextVectorName(idx),
+            x,
+            y,
+            color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
+          },
+        ];
+      });
+    },
+    [vectors.length]
+  );
 
   const deleteVector = useCallback((id: string) => {
     setVectors((prev) => prev.filter((v) => v.id !== id));
@@ -338,22 +341,25 @@ export default function VectorVisualizer() {
     ]);
   }, [vectors3D.length]);
 
-  const addVectorWithCoords3D = useCallback((x: number, y: number, z: number) => {
-    setVectors3D((prev) => {
-      const idx = prev.length;
-      return [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          name: nextVectorName(idx),
-          x,
-          y,
-          z,
-          color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
-        },
-      ];
-    });
-  }, [vectors3D.length]);
+  const addVectorWithCoords3D = useCallback(
+    (x: number, y: number, z: number) => {
+      setVectors3D((prev) => {
+        const idx = prev.length;
+        return [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            name: nextVectorName(idx),
+            x,
+            y,
+            z,
+            color: VECTOR_COLORS[idx % VECTOR_COLORS.length],
+          },
+        ];
+      });
+    },
+    [vectors3D.length]
+  );
 
   const deleteVector3D = useCallback((id: string) => {
     setVectors3D((prev) => prev.filter((v) => v.id !== id));

@@ -587,7 +587,10 @@ function SidebarContent(props: SidebarProps) {
                       )}
                       <span>{label}</span>
                       {showsWarning && (
-                        <span title="may cause perfomance issues" className="ml-1.5 flex items-center">
+                        <span
+                          title="may cause perfomance issues"
+                          className="ml-1.5 flex items-center"
+                        >
                           <AlertTriangle size={12} color="#FF5F1F" />
                         </span>
                       )}
@@ -664,7 +667,10 @@ function SidebarContent(props: SidebarProps) {
                       )}
                       <span>{label}</span>
                       {showsWarning && (
-                        <span title="may cause perfomance issues" className="ml-1.5 flex items-center">
+                        <span
+                          title="may cause perfomance issues"
+                          className="ml-1.5 flex items-center"
+                        >
                           <AlertTriangle size={12} color="#FF5F1F" />
                         </span>
                       )}

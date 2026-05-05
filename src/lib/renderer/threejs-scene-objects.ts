@@ -987,13 +987,12 @@ export function createKernelImage3D(
   let kernelIsPlane = false;
   let kernelPlaneBasis: [any, any] | null = null;
   if (!kernelDir) {
-    const rowDir = rows.find(r => r.length() > 1e-10);
+    const rowDir = rows.find((r) => r.length() > 1e-10);
     if (rowDir) {
       rowDir.normalize();
       kernelIsPlane = true;
-      const arbitrary = Math.abs(rowDir.x) < 0.9
-        ? new THREE.Vector3(1, 0, 0)
-        : new THREE.Vector3(0, 1, 0);
+      const arbitrary =
+        Math.abs(rowDir.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
       const k1 = new THREE.Vector3().crossVectors(rowDir, arbitrary).normalize();
       const k2 = new THREE.Vector3().crossVectors(rowDir, k1).normalize();
       kernelPlaneBasis = [k1, k2];
@@ -1107,9 +1106,17 @@ export function createKernelImage3D(
     // Label
     const texCanvas = createLabelTexture('Kernel (plane)', '#e74c3c', 36);
     const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+    const spriteMat = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+    });
     const sprite = new THREE.Sprite(spriteMat);
-    sprite.position.set(k1.x * (planeScale + 0.5), k1.y * (planeScale + 0.5), k1.z * (planeScale + 0.5));
+    sprite.position.set(
+      k1.x * (planeScale + 0.5),
+      k1.y * (planeScale + 0.5),
+      k1.z * (planeScale + 0.5)
+    );
     sprite.scale.set(2, 0.4, 1);
     scene.add(sprite);
     manager.track(sprite);

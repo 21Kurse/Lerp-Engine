@@ -105,7 +105,9 @@ export class ExportLatex {
       const y = this.formatNumber(vector.y);
       const is3D = 'z' in vector && vector.z !== undefined;
       const z = is3D ? this.formatNumber((vector as Vector3D).z) : '';
-      const comment = this.config.includeComments ? `\\quad \\text{// } ${vector.name || vector.id}` : '';
+      const comment = this.config.includeComments
+        ? `\\quad \\text{// } ${vector.name || vector.id}`
+        : '';
       const varName = this.getValidIdentifier(vector.name, vector.id, 'v');
 
       if (this.config.vectorFormat === 'column') {
@@ -156,7 +158,9 @@ export class ExportLatex {
     const matrixEnv = this.config.usePmatrix ? 'pmatrix' : 'bmatrix';
 
     for (const matrix of matrices) {
-      const comment = this.config.includeComments ? `\\quad \\text{// } ${matrix.name || matrix.id}` : '';
+      const comment = this.config.includeComments
+        ? `\\quad \\text{// } ${matrix.name || matrix.id}`
+        : '';
       const varName = this.getValidIdentifier(matrix.name, matrix.id, 'M');
       const m = this.formatMatrix(matrix);
 
@@ -387,7 +391,7 @@ ${content.latex}
       }
       // If it's just a single letter, use it directly (e.g., A, v)
       if (sanitized.length === 1) {
-          return sanitized;
+        return sanitized;
       }
       return `\\text{${sanitized}}`;
     }

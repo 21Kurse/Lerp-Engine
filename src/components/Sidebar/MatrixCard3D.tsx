@@ -195,7 +195,8 @@ export function MatrixCard3D({
           {eigen.real.map((pair, i) => (
             <div key={i} className="flex items-center justify-between group/eigen">
               <span className="truncate mr-2">
-                λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=({pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)}, {pair.vector.z.toFixed(2)})
+                λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=(
+                {pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)}, {pair.vector.z.toFixed(2)})
               </span>
               <button
                 onClick={() =>
