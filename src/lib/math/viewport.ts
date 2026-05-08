@@ -9,7 +9,10 @@ export function createViewport(w: number, h: number): Viewport {
   return { originX: w / 2, originY: h / 2, scale: DEFAULT_SCALE };
 }
 
-export function worldToCanvas(point: { x: number; y: number }, vp: Viewport): { x: number; y: number } {
+export function worldToCanvas(
+  point: { x: number; y: number },
+  vp: Viewport
+): { x: number; y: number } {
   // Y is flipped because canvas Y goes down but world Y goes up
   return {
     x: vp.originX + point.x * vp.scale,
@@ -17,7 +20,10 @@ export function worldToCanvas(point: { x: number; y: number }, vp: Viewport): { 
   };
 }
 
-export function canvasToWorld(point: { x: number; y: number }, vp: Viewport): { x: number; y: number } {
+export function canvasToWorld(
+  point: { x: number; y: number },
+  vp: Viewport
+): { x: number; y: number } {
   return {
     x: (point.x - vp.originX) / vp.scale,
     y: -(point.y - vp.originY) / vp.scale,

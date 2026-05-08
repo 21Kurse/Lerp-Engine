@@ -6,49 +6,15 @@ import {
   createFlowFieldLayer,
   VectorField,
 } from '../../../src/canvas/effects/FlowFieldLayer';
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  arc() {}
-  closePath() {}
-  createLinearGradient() {
-    return {
-      addColorStop: () => {},
-    };
-  }
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('FlowFieldLayer', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas, {
       gridSize: 10,
       arrowSpacing: 40,
     });
@@ -59,7 +25,7 @@ describe('FlowFieldLayer', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryLayer = createFlowFieldLayer(canvas as unknown as HTMLCanvasElement);
+    const factoryLayer = createFlowFieldLayer(canvas);
     expect(factoryLayer).toBeInstanceOf(FlowFieldLayer);
   });
 
@@ -73,12 +39,12 @@ describe('FlowFieldLayer', () => {
 });
 
 describe('setMatrix', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas);
   });
 
   test('should update matrix', () => {
@@ -99,12 +65,12 @@ describe('setMatrix', () => {
 });
 
 describe('computeField', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas, {
       gridSize: 10,
       arrowSpacing: 40,
     });
@@ -154,12 +120,12 @@ describe('computeField', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas);
   });
 
   test('should render without errors', () => {
@@ -173,12 +139,12 @@ describe('render', () => {
 });
 
 describe('renderColorByMagnitude', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas);
   });
 
   test('should render colored field without errors', () => {
@@ -187,12 +153,12 @@ describe('renderColorByMagnitude', () => {
 });
 
 describe('getFieldAt', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas, {
       arrowSpacing: 40,
     });
   });
@@ -221,12 +187,12 @@ describe('getFieldAt', () => {
 });
 
 describe('resize', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas);
   });
 
   test('should update canvas dimensions', () => {
@@ -247,12 +213,12 @@ describe('resize', () => {
 });
 
 describe('setOptions', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas, {
       gridSize: 10,
     });
   });
@@ -292,12 +258,12 @@ describe('VectorField interface', () => {
 });
 
 describe('transformation effects', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: FlowFieldLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new FlowFieldLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new FlowFieldLayer(canvas);
   });
 
   test('should show expansion for scaling matrix', () => {

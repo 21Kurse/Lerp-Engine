@@ -45,8 +45,10 @@ describe('setMatrix', () => {
     const matrix = {
       id: 'test',
       name: 'A',
-      a: 1, b: 2,
-      c: 3, d: 4,
+      a: 1,
+      b: 2,
+      c: 3,
+      d: 4,
       color: '#3498db',
     };
 
@@ -66,9 +68,15 @@ describe('setMatrix', () => {
     const matrix = {
       id: 'test',
       name: 'M',
-      m00: 1, m01: 2, m02: 3,
-      m10: 4, m11: 5, m12: 6,
-      m20: 7, m21: 8, m22: 9,
+      m00: 1,
+      m01: 2,
+      m02: 3,
+      m10: 4,
+      m11: 5,
+      m12: 6,
+      m20: 7,
+      m21: 8,
+      m22: 9,
       color: '#e74c3c',
     };
 
@@ -90,13 +98,18 @@ describe('setElement', () => {
   beforeEach(() => {
     container = document.createElement('div');
     sliders = new MatrixSliders(container);
-    sliders.setMatrix({
-      id: 'test',
-      name: 'A',
-      a: 1, b: 0,
-      c: 0, d: 1,
-      color: '#3498db',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'A',
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        color: '#3498db',
+      },
+      false
+    );
   });
 
   test('should update element value', () => {
@@ -119,13 +132,18 @@ describe('setElement', () => {
   test('should trigger onChange callback', () => {
     const onChange = jest.fn();
     sliders = new MatrixSliders(container, undefined, onChange);
-    sliders.setMatrix({
-      id: 'test',
-      name: 'A',
-      a: 1, b: 0,
-      c: 0, d: 1,
-      color: '#3498db',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'A',
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        color: '#3498db',
+      },
+      false
+    );
 
     sliders.setElement('a', 5);
 
@@ -151,13 +169,18 @@ describe('getElement', () => {
   });
 
   test('should return element value', () => {
-    sliders.setMatrix({
-      id: 'test',
-      name: 'A',
-      a: 1, b: 2,
-      c: 3, d: 4,
-      color: '#3498db',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'A',
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        color: '#3498db',
+      },
+      false
+    );
 
     expect(sliders.getElement('a')).toBe(1);
     expect(sliders.getElement('b')).toBe(2);
@@ -176,13 +199,18 @@ describe('reset', () => {
   });
 
   test('should reset 2x2 to identity', () => {
-    sliders.setMatrix({
-      id: 'test',
-      name: 'A',
-      a: 5, b: 3,
-      c: 2, d: 4,
-      color: '#3498db',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'A',
+        a: 5,
+        b: 3,
+        c: 2,
+        d: 4,
+        color: '#3498db',
+      },
+      false
+    );
 
     sliders.reset();
     const matrix = sliders.getMatrix();
@@ -196,14 +224,23 @@ describe('reset', () => {
   });
 
   test('should reset 3x3 to identity', () => {
-    sliders.setMatrix({
-      id: 'test',
-      name: 'M',
-      m00: 5, m01: 3, m02: 2,
-      m10: 4, m11: 1, m12: 0,
-      m20: 1, m21: 2, m22: 3,
-      color: '#e74c3c',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'M',
+        m00: 5,
+        m01: 3,
+        m02: 2,
+        m10: 4,
+        m11: 1,
+        m12: 0,
+        m20: 1,
+        m21: 2,
+        m22: 3,
+        color: '#e74c3c',
+      },
+      false
+    );
 
     sliders.reset();
     const matrix = sliders.getMatrix();
@@ -298,21 +335,22 @@ describe('onChange callback', () => {
     container = document.createElement('div');
     changeData = null;
 
-    sliders = new MatrixSliders(
-      container,
-      undefined,
-      (change) => {
-        changeData = change;
-      }
-    );
+    sliders = new MatrixSliders(container, undefined, (change) => {
+      changeData = change;
+    });
 
-    sliders.setMatrix({
-      id: 'test',
-      name: 'A',
-      a: 1, b: 0,
-      c: 0, d: 1,
-      color: '#3498db',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'A',
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        color: '#3498db',
+      },
+      false
+    );
   });
 
   test('should call onChange when element changes', () => {
@@ -388,26 +426,40 @@ describe('render', () => {
   });
 
   test('should render 2x2 sliders', () => {
-    sliders.setMatrix({
-      id: 'test',
-      name: 'A',
-      a: 1, b: 2,
-      c: 3, d: 4,
-      color: '#3498db',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'A',
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        color: '#3498db',
+      },
+      false
+    );
 
     expect(() => sliders.render()).not.toThrow();
   });
 
   test('should render 3x3 sliders', () => {
-    sliders.setMatrix({
-      id: 'test',
-      name: 'M',
-      m00: 1, m01: 2, m02: 3,
-      m10: 4, m11: 5, m12: 6,
-      m20: 7, m21: 8, m22: 9,
-      color: '#e74c3c',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'M',
+        m00: 1,
+        m01: 2,
+        m02: 3,
+        m10: 4,
+        m11: 5,
+        m12: 6,
+        m20: 7,
+        m21: 8,
+        m22: 9,
+        color: '#e74c3c',
+      },
+      false
+    );
 
     expect(() => sliders.render()).not.toThrow();
   });
@@ -420,13 +472,18 @@ describe('destroy', () => {
   beforeEach(() => {
     container = document.createElement('div');
     sliders = new MatrixSliders(container);
-    sliders.setMatrix({
-      id: 'test',
-      name: 'A',
-      a: 1, b: 0,
-      c: 0, d: 1,
-      color: '#3498db',
-    }, false);
+    sliders.setMatrix(
+      {
+        id: 'test',
+        name: 'A',
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        color: '#3498db',
+      },
+      false
+    );
   });
 
   test('should clear container', () => {

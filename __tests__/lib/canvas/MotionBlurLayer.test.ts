@@ -10,50 +10,15 @@ import {
   TrailPoint,
   VectorTrail,
 } from '../../../src/canvas/effects/MotionBlurLayer';
-
-// Mock canvas context for Node environment
-class MockCanvasContext {
-  strokeStyle: string = '';
-  lineWidth: number = 1;
-  lineCap: string = 'butt';
-  lineJoin: string = 'miter';
-  fillStyle: string = '';
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  createLinearGradient() {
-    return {
-      addColorStop: () => {},
-    };
-  }
-}
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('MotionBlurLayer', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas, {
       maxLength: 10,
       decayRate: 0.1,
       minAlpha: 0.01,
@@ -65,18 +30,18 @@ describe('MotionBlurLayer', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryLayer = createMotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    const factoryLayer = createMotionBlurLayer(canvas);
     expect(factoryLayer).toBeInstanceOf(MotionBlurLayer);
   });
 });
 
 describe('addTrail', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas);
   });
 
   test('should add trail for new vector', () => {
@@ -110,7 +75,7 @@ describe('addTrail', () => {
   });
 
   test('should respect max length', () => {
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement, { maxLength: 5 });
+    layer = new MotionBlurLayer(canvas, { maxLength: 5 });
 
     for (let i = 0; i < 10; i++) {
       layer.addTrail('v1', 100 + i * 10, 100 + i * 10);
@@ -129,12 +94,12 @@ describe('addTrail', () => {
 });
 
 describe('update', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas, {
       decayRate: 0.1,
       minAlpha: 0.01,
     });
@@ -149,7 +114,7 @@ describe('update', () => {
   });
 
   test('should remove expired points', () => {
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement, {
+    layer = new MotionBlurLayer(canvas, {
       decayRate: 0.5,
       minAlpha: 0.1,
     });
@@ -167,7 +132,7 @@ describe('update', () => {
   });
 
   test('should remove empty trails', () => {
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement, {
+    layer = new MotionBlurLayer(canvas, {
       decayRate: 1.0,
       minAlpha: 0.1,
     });
@@ -180,12 +145,12 @@ describe('update', () => {
 });
 
 describe('removeTrail', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas);
   });
 
   test('should remove trail by id', () => {
@@ -200,12 +165,12 @@ describe('removeTrail', () => {
 });
 
 describe('clear', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas);
   });
 
   test('should remove all trails', () => {
@@ -220,12 +185,12 @@ describe('clear', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas);
   });
 
   test('should render without errors', () => {
@@ -241,12 +206,12 @@ describe('render', () => {
 });
 
 describe('renderGradient', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas);
   });
 
   test('should render gradient without errors', () => {
@@ -258,12 +223,12 @@ describe('renderGradient', () => {
 });
 
 describe('setTrailColor', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas);
   });
 
   test('should update trail color', () => {
@@ -280,12 +245,12 @@ describe('setTrailColor', () => {
 });
 
 describe('getAllTrails', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: MotionBlurLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new MotionBlurLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new MotionBlurLayer(canvas);
   });
 
   test('should return all trails', () => {
@@ -295,7 +260,7 @@ describe('getAllTrails', () => {
 
     const trails = layer.getAllTrails();
     expect(trails.length).toBe(3);
-    expect(trails.map(t => t.id)).toEqual(expect.arrayContaining(['v1', 'v2', 'v3']));
+    expect(trails.map((t) => t.id)).toEqual(expect.arrayContaining(['v1', 'v2', 'v3']));
   });
 
   test('should return empty array when no trails', () => {

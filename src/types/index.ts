@@ -125,7 +125,7 @@ export const MAX_RESULTS = 50;
  * Cycles through a..h and wraps.
  */
 export function nextVectorName(index: number): string {
-  const charCode = 97 + ((index % 8) + 8) % 8; // 'a' = 97, cycle of 8
+  const charCode = 97 + (((index % 8) + 8) % 8); // 'a' = 97, cycle of 8
   return String.fromCharCode(charCode);
 }
 
@@ -134,6 +134,6 @@ export function nextVectorName(index: number): string {
  * Cycles through A..D and wraps.
  */
 export function nextMatrixName(index: number): string {
-  const charCode = 65 + ((index % 4) + 4) % 4; // 'A' = 65, cycle of 4
+  const charCode = 65 + (((index % 4) + 4) % 4); // 'A' = 65, cycle of 4
   return String.fromCharCode(charCode);
 }

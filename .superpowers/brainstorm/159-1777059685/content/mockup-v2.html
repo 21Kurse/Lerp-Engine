@@ -1,95 +1,304 @@
 <h2>Updated Vector Visualizer Mockup</h2>
 <p class="subtitle">Added axis labels, add/delete vectors, infinite pannable-zoomable grid</p>
 
-<div class="mockup" style="max-width:900px; margin: 1rem auto;">
-  <div class="mockup-header" style="background:#1a1a2e; color:#e0e0e0; padding:0.5rem 1rem; display:flex; align-items:center; gap:0.75rem;">
-    <span style="font-size:1.1rem;">→</span>
+<div class="mockup" style="max-width: 900px; margin: 1rem auto">
+  <div
+    class="mockup-header"
+    style="
+      background: #1a1a2e;
+      color: #e0e0e0;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    "
+  >
+    <span style="font-size: 1.1rem">→</span>
     <strong>Vector Visualizer</strong>
-    <span style="margin-left:auto; font-size:0.8rem; opacity:0.6;">2D Mode</span>
+    <span style="margin-left: auto; font-size: 0.8rem; opacity: 0.6">2D Mode</span>
   </div>
-  <div style="display:flex; height:450px; background:#161625;">
+  <div style="display: flex; height: 450px; background: #161625">
     <!-- Sidebar -->
-    <div style="width:260px; background:#1a1a2e; border-right:1px solid #2a2a4a; padding:1rem; overflow-y:auto; color:#c8c8d8;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-        <span style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5;">Vectors</span>
+    <div
+      style="
+        width: 260px;
+        background: #1a1a2e;
+        border-right: 1px solid #2a2a4a;
+        padding: 1rem;
+        overflow-y: auto;
+        color: #c8c8d8;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 0.5rem;
+        "
+      >
+        <span
+          style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.5"
+          >Vectors</span
+        >
         <!-- Add Vector Button -->
-        <button style="background:#2a4a3a; color:#4ecdc4; border:none; padding:0.2rem 0.5rem; border-radius:4px; font-size:0.75rem; cursor:pointer;">+ Add</button>
+        <button
+          style="
+            background: #2a4a3a;
+            color: #4ecdc4;
+            border: none;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+          "
+        >
+          + Add
+        </button>
       </div>
 
       <!-- Vector A -->
-      <div style="background:#252545; border-radius:8px; padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid #ff6b6b;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-weight:bold; color:#ff6b6b;">a⃗</span>
+      <div
+        style="
+          background: #252545;
+          border-radius: 8px;
+          padding: 0.75rem;
+          margin-bottom: 0.75rem;
+          border-left: 3px solid #ff6b6b;
+        "
+      >
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-weight: bold; color: #ff6b6b">a⃗</span>
           <!-- Delete button -->
-          <button style="background:none; border:none; color:#ff4444; cursor:pointer; font-size:0.85rem; opacity:0.7;" title="Delete vector">×</button>
+          <button
+            style="
+              background: none;
+              border: none;
+              color: #ff4444;
+              cursor: pointer;
+              font-size: 0.85rem;
+              opacity: 0.7;
+            "
+            title="Delete vector"
+          >
+            ×
+          </button>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">x: 3</div>
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">y: 4</div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            x: 3
+          </div>
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            y: 4
+          </div>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.4rem; font-size:0.75rem; opacity:0.6;">
+        <div
+          style="display: flex; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.75rem; opacity: 0.6"
+        >
           <span>|a⃗| = 5.00</span>
           <span>θ = 53.1°</span>
         </div>
       </div>
 
       <!-- Vector B -->
-      <div style="background:#252545; border-radius:8px; padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid #4ecdc4;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-weight:bold; color:#4ecdc4;">b⃗</span>
-          <button style="background:none; border:none; color:#ff4444; cursor:pointer; font-size:0.85rem; opacity:0.7;" title="Delete vector">×</button>
+      <div
+        style="
+          background: #252545;
+          border-radius: 8px;
+          padding: 0.75rem;
+          margin-bottom: 0.75rem;
+          border-left: 3px solid #4ecdc4;
+        "
+      >
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-weight: bold; color: #4ecdc4">b⃗</span>
+          <button
+            style="
+              background: none;
+              border: none;
+              color: #ff4444;
+              cursor: pointer;
+              font-size: 0.85rem;
+              opacity: 0.7;
+            "
+            title="Delete vector"
+          >
+            ×
+          </button>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">x: -2</div>
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">y: 1</div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            x: -2
+          </div>
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            y: 1
+          </div>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.4rem; font-size:0.75rem; opacity:0.6;">
+        <div
+          style="display: flex; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.75rem; opacity: 0.6"
+        >
           <span>|b⃗| = 2.24</span>
           <span>θ = 153.4°</span>
         </div>
       </div>
 
       <!-- Operations -->
-      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin:1rem 0 0.5rem;">Operations</div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
-        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Dot Product</span>
-        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Cross Product</span>
-        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Normalize</span>
+      <div
+        style="
+          font-size: 0.7rem;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          opacity: 0.5;
+          margin: 1rem 0 0.5rem;
+        "
+      >
+        Operations
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.4rem">
+        <span
+          style="
+            background: #2a2a4a;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+          "
+          >Dot Product</span
+        >
+        <span
+          style="
+            background: #2a2a4a;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+          "
+          >Cross Product</span
+        >
+        <span
+          style="
+            background: #2a2a4a;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+          "
+          >Normalize</span
+        >
       </div>
 
       <!-- Grid controls -->
-      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin:1rem 0 0.5rem;">Grid</div>
-      <div style="display:flex; gap:0.3rem; font-size:0.8rem; align-items:center;">
-        <span style="opacity:0.6;">Zoom:</span>
-        <button style="background:#2a2a4a; border:none; color:#c8c8d8; width:24px; height:24px; border-radius:4px; cursor:pointer;">−</button>
-        <span style="min-width:35px; text-align:center;">1.0x</span>
-        <button style="background:#2a2a4a; border:none; color:#c8c8d8; width:24px; height:24px; border-radius:4px; cursor:pointer;">+</button>
+      <div
+        style="
+          font-size: 0.7rem;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          opacity: 0.5;
+          margin: 1rem 0 0.5rem;
+        "
+      >
+        Grid
       </div>
-      <div style="font-size:0.7rem; opacity:0.5; margin-top:0.3rem;">Scroll to zoom • Drag grid to pan</div>
+      <div style="display: flex; gap: 0.3rem; font-size: 0.8rem; align-items: center">
+        <span style="opacity: 0.6">Zoom:</span>
+        <button
+          style="
+            background: #2a2a4a;
+            border: none;
+            color: #c8c8d8;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
+          −
+        </button>
+        <span style="min-width: 35px; text-align: center">1.0x</span>
+        <button
+          style="
+            background: #2a2a4a;
+            border: none;
+            color: #c8c8d8;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
+          +
+        </button>
+      </div>
+      <div style="font-size: 0.7rem; opacity: 0.5; margin-top: 0.3rem">
+        Scroll to zoom • Drag grid to pan
+      </div>
 
       <!-- Reset view button -->
-      <button style="margin-top:0.5rem; background:#2a2a4a; color:#c8c8d8; border:none; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem; cursor:pointer; width:100%;">Reset View</button>
+      <button
+        style="
+          margin-top: 0.5rem;
+          background: #2a2a4a;
+          color: #c8c8d8;
+          border: none;
+          padding: 0.3rem 0.6rem;
+          border-radius: 4px;
+          font-size: 0.75rem;
+          cursor: pointer;
+          width: 100%;
+        "
+      >
+        Reset View
+      </button>
     </div>
 
     <!-- Canvas area -->
-    <div style="flex:1; position:relative; background:#f8f9fa; overflow:hidden; cursor:grab;">
-      <svg viewBox="0 0 640 450" width="100%" height="100%" style="background:#fafbfc;">
+    <div style="flex: 1; position: relative; background: #f8f9fa; overflow: hidden; cursor: grab">
+      <svg viewBox="0 0 640 450" width="100%" height="100%" style="background: #fafbfc">
         <!-- Infinite grid pattern (minor) -->
         <defs>
           <pattern id="minorGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#eee" stroke-width="0.5"/>
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#eee" stroke-width="0.5" />
           </pattern>
           <!-- Major grid (every 5 units) -->
           <pattern id="majorGrid" width="100" height="100" patternUnits="userSpaceOnUse">
-            <rect width="100" height="100" fill="url(#minorGrid)"/>
-            <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#ddd" stroke-width="1"/>
+            <rect width="100" height="100" fill="url(#minorGrid)" />
+            <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#ddd" stroke-width="1" />
           </pattern>
         </defs>
-        <rect width="640" height="450" fill="url(#majorGrid)"/>
+        <rect width="640" height="450" fill="url(#majorGrid)" />
 
         <!-- Axes (thicker lines through origin at center) -->
-        <line x1="320" y1="0" x2="320" y2="450" stroke="#999" stroke-width="1.5"/>
-        <line x1="0" y1="225" x2="640" y2="225" stroke="#999" stroke-width="1.5"/>
+        <line x1="320" y1="0" x2="320" y2="450" stroke="#999" stroke-width="1.5" />
+        <line x1="0" y1="225" x2="640" y2="225" stroke="#999" stroke-width="1.5" />
 
         <!-- Axis labels: X axis -->
         <text x="340" y="240" font-size="11" fill="#888">1</text>
@@ -115,67 +324,151 @@
         <!-- Tick marks on axes -->
         <g stroke="#999" stroke-width="1">
           <!-- X axis ticks -->
-          <line x1="340" y1="223" x2="340" y2="227"/>
-          <line x1="440" y1="223" x2="440" y2="227"/>
-          <line x1="540" y1="223" x2="540" y2="227"/>
-          <line x1="640" y1="223" x2="640" y2="227"/>
-          <line x1="300" y1="223" x2="300" y2="227"/>
-          <line x1="200" y1="223" x2="200" y2="227"/>
-          <line x1="100" y1="223" x2="100" y2="227"/>
+          <line x1="340" y1="223" x2="340" y2="227" />
+          <line x1="440" y1="223" x2="440" y2="227" />
+          <line x1="540" y1="223" x2="540" y2="227" />
+          <line x1="640" y1="223" x2="640" y2="227" />
+          <line x1="300" y1="223" x2="300" y2="227" />
+          <line x1="200" y1="223" x2="200" y2="227" />
+          <line x1="100" y1="223" x2="100" y2="227" />
           <!-- Y axis ticks -->
-          <line x1="318" y1="205" x2="322" y2="205"/>
-          <line x1="318" y1="155" x2="322" y2="155"/>
-          <line x1="318" y1="105" x2="322" y2="105"/>
-          <line x1="318" y1="55" x2="322" y2="55"/>
-          <line x1="318" y1="245" x2="322" y2="245"/>
-          <line x1="318" y1="295" x2="322" y2="295"/>
-          <line x1="318" y1="345" x2="322" y2="345"/>
+          <line x1="318" y1="205" x2="322" y2="205" />
+          <line x1="318" y1="155" x2="322" y2="155" />
+          <line x1="318" y1="105" x2="322" y2="105" />
+          <line x1="318" y1="55" x2="322" y2="55" />
+          <line x1="318" y1="245" x2="322" y2="245" />
+          <line x1="318" y1="295" x2="322" y2="295" />
+          <line x1="318" y1="345" x2="322" y2="345" />
         </g>
 
         <!-- Arrow markers -->
         <defs>
-          <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff6b6b"/>
+          <marker
+            id="arrowRed"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff6b6b" />
           </marker>
-          <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ecdc4"/>
+          <marker
+            id="arrowTeal"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ecdc4" />
           </marker>
         </defs>
 
         <!-- Vector a (3, 4) - red -->
-        <line x1="320" y1="225" x2="620" y2="-225" stroke="#ff6b6b" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+        <line
+          x1="320"
+          y1="225"
+          x2="620"
+          y2="-225"
+          stroke="#ff6b6b"
+          stroke-width="2.5"
+          marker-end="url(#arrowRed)"
+        />
         <!-- Vector b (-2, 1) - teal -->
-        <line x1="320" y1="225" x2="120" y2="175" stroke="#4ecdc4" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+        <line
+          x1="320"
+          y1="225"
+          x2="120"
+          y2="175"
+          stroke="#4ecdc4"
+          stroke-width="2.5"
+          marker-end="url(#arrowTeal)"
+        />
 
         <!-- Draggable head indicators (rings) -->
-        <circle cx="620" cy="-225" r="8" fill="none" stroke="#ff6b6b" stroke-width="2" opacity="0.7"/>
-        <circle cx="120" cy="175" r="8" fill="none" stroke="#4ecdc4" stroke-width="2" opacity="0.7"/>
+        <circle
+          cx="620"
+          cy="-225"
+          r="8"
+          fill="none"
+          stroke="#ff6b6b"
+          stroke-width="2"
+          opacity="0.7"
+        />
+        <circle
+          cx="120"
+          cy="175"
+          r="8"
+          fill="none"
+          stroke="#4ecdc4"
+          stroke-width="2"
+          opacity="0.7"
+        />
 
         <!-- Origin dot -->
-        <circle cx="320" cy="225" r="4" fill="#666"/>
+        <circle cx="320" cy="225" r="4" fill="#666" />
       </svg>
 
       <!-- Hover tooltip -->
-      <div style="position:absolute; top:10%; right:15%; background:#1a1a2e; color:#e0e0e0; padding:0.5rem 0.75rem; border-radius:6px; font-size:0.75rem; box-shadow:0 4px 12px rgba(0,0,0,0.3); pointer-events:none;">
-        <div style="color:#ff6b6b; font-weight:bold;">a⃗ = (3, 4)</div>
+      <div
+        style="
+          position: absolute;
+          top: 10%;
+          right: 15%;
+          background: #1a1a2e;
+          color: #e0e0e0;
+          padding: 0.5rem 0.75rem;
+          border-radius: 6px;
+          font-size: 0.75rem;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+          pointer-events: none;
+        "
+      >
+        <div style="color: #ff6b6b; font-weight: bold">a⃗ = (3, 4)</div>
         <div>|a⃗| = 5.00</div>
         <div>θ = 53.1°</div>
       </div>
 
       <!-- Pan/zoom hint -->
-      <div style="position:absolute; bottom:8px; right:12px; font-size:0.7rem; color:#aaa; background:rgba(255,255,255,0.8); padding:0.2rem 0.5rem; border-radius:4px;">
+      <div
+        style="
+          position: absolute;
+          bottom: 8px;
+          right: 12px;
+          font-size: 0.7rem;
+          color: #aaa;
+          background: rgba(255, 255, 255, 0.8);
+          padding: 0.2rem 0.5rem;
+          border-radius: 4px;
+        "
+      >
         Drag to pan • Scroll to zoom
       </div>
     </div>
   </div>
 </div>
 
-<div class="section" style="margin-top:1rem;">
+<div class="section" style="margin-top: 1rem">
   <h3>Changes from v1</h3>
-  <ul style="font-size:0.85rem; opacity:0.75;">
-    <li><strong>Axis numbering:</strong> Integer labels on both X and Y axes with tick marks (0, ±1, ±2, ±3...)</li>
-    <li><strong>Add/Delete vectors:</strong> "+ Add" button in sidebar header, "×" delete button per vector card</li>
-    <li><strong>Infinite grid:</strong> Canvas-based rendering with pan (drag) and zoom (scroll wheel + buttons). Grid lines align with axis numbers.</li>
-    <li><strong>Zoom controls:</strong> Sidebar has −/+ buttons, zoom level display, and a "Reset View" button</li>
+  <ul style="font-size: 0.85rem; opacity: 0.75">
+    <li>
+      <strong>Axis numbering:</strong> Integer labels on both X and Y axes with tick marks (0, ±1,
+      ±2, ±3...)
+    </li>
+    <li>
+      <strong>Add/Delete vectors:</strong> "+ Add" button in sidebar header, "×" delete button per
+      vector card
+    </li>
+    <li>
+      <strong>Infinite grid:</strong> Canvas-based rendering with pan (drag) and zoom (scroll wheel
+      + buttons). Grid lines align with axis numbers.
+    </li>
+    <li>
+      <strong>Zoom controls:</strong> Sidebar has −/+ buttons, zoom level display, and a "Reset
+      View" button
+    </li>
   </ul>
 </div>

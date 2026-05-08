@@ -12,7 +12,13 @@ interface VectorCard3DProps {
   isHovered: boolean;
 }
 
-export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHovered }: VectorCard3DProps) {
+export function VectorCard3D({
+  vector,
+  onDelete,
+  onUpdate,
+  onUpdateColor,
+  isHovered,
+}: VectorCard3DProps) {
   const { theme } = useTheme();
   const [xDisplay, setXDisplay] = useState(vector.x.toFixed(2));
   const [yDisplay, setYDisplay] = useState(vector.y.toFixed(2));
@@ -22,9 +28,15 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
   const [yInvalid, setYInvalid] = useState(false);
   const [zInvalid, setZInvalid] = useState(false);
 
-  useEffect(() => { setXDisplay(vector.x.toFixed(2)); }, [vector.x]);
-  useEffect(() => { setYDisplay(vector.y.toFixed(2)); }, [vector.y]);
-  useEffect(() => { setZDisplay(vector.z.toFixed(2)); }, [vector.z]);
+  useEffect(() => {
+    setXDisplay(vector.x.toFixed(2));
+  }, [vector.x]);
+  useEffect(() => {
+    setYDisplay(vector.y.toFixed(2));
+  }, [vector.y]);
+  useEffect(() => {
+    setZDisplay(vector.z.toFixed(2));
+  }, [vector.z]);
 
   const mag = magnitude({ x: vector.x, y: vector.y, z: vector.z });
   const { azimuth, elevation } = sphericalAngles({ x: vector.x, y: vector.y, z: vector.z });
@@ -33,9 +45,15 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
   const [aziDisplay, setAziDisplay] = useState(azimuth.toFixed(1));
   const [eleDisplay, setEleDisplay] = useState(elevation.toFixed(1));
 
-  useEffect(() => { setMagDisplay(mag.toFixed(2)); }, [mag]);
-  useEffect(() => { setAziDisplay(azimuth.toFixed(1)); }, [azimuth]);
-  useEffect(() => { setEleDisplay(elevation.toFixed(1)); }, [elevation]);
+  useEffect(() => {
+    setMagDisplay(mag.toFixed(2));
+  }, [mag]);
+  useEffect(() => {
+    setAziDisplay(azimuth.toFixed(1));
+  }, [azimuth]);
+  useEffect(() => {
+    setEleDisplay(elevation.toFixed(1));
+  }, [elevation]);
 
   const xTimer = useRef<number | null>(null);
   const yTimer = useRef<number | null>(null);
@@ -46,7 +64,7 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
     value: string,
     setDisplay: (v: string) => void,
     setInvalid: (v: boolean) => void,
-    timerRef: React.MutableRefObject<number | null>,
+    timerRef: React.MutableRefObject<number | null>
   ) => {
     setDisplay(value);
     const parsed = parseFloat(value);
@@ -76,15 +94,15 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
     if (isNaN(parsed)) return;
 
     let m = mag;
-    let az = azimuth * Math.PI / 180;
-    let el = elevation * Math.PI / 180;
+    let az = (azimuth * Math.PI) / 180;
+    let el = (elevation * Math.PI) / 180;
 
     if (type === 'mag') {
       if (parsed < 0) return;
       m = parsed;
     }
-    if (type === 'azi') az = parsed * Math.PI / 180;
-    if (type === 'ele') el = parsed * Math.PI / 180;
+    if (type === 'azi') az = (parsed * Math.PI) / 180;
+    if (type === 'ele') el = (parsed * Math.PI) / 180;
 
     const newX = m * Math.cos(el) * Math.cos(az);
     const newY = m * Math.cos(el) * Math.sin(az);
@@ -99,7 +117,7 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
       style={{ backgroundColor: theme.cardBg, borderLeft: `3px solid ${vector.color}` }}
     >
       {/* Header */}
-<div className="flex items-center justify-between mb-2">
+      <div className="flex items-center justify-between mb-2">
         <span className="font-bold text-sm" style={{ color: vector.color }}>
           {vector.name}
         </span>
@@ -137,7 +155,10 @@ export function VectorCard3D({ vector, onDelete, onUpdate, onUpdateColor, isHove
 
           return (
             <div key={axis} className="flex-1">
-              <label className="block text-xs font-mono mb-0.5" style={{ color: theme.textSecondary }}>
+              <label
+                className="block text-xs font-mono mb-0.5"
+                style={{ color: theme.textSecondary }}
+              >
                 {axis.toUpperCase()}
               </label>
               <input

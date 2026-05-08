@@ -10,13 +10,13 @@ export interface GridConfig {
   minSpacing?: number; // Minimum spacing between grid lines
   maxSpacing?: number; // Maximum spacing between grid lines
   subdivisions?: number; //
-color?: string;
-minorColor?: string;
-backgroundColor?: string;
-showAxes?: boolean;
-axisColor?: string;
-showLabels?: boolean;
-fontSize?: number;
+  color?: string;
+  minorColor?: string;
+  backgroundColor?: string;
+  showAxes?: boolean;
+  axisColor?: string;
+  showLabels?: boolean;
+  fontSize?: number;
 }
 
 export interface GridState {
@@ -108,8 +108,8 @@ export class AdaptiveGrid {
     const centerY = height / 2;
 
     // Calculate visible coordinate range
-    const halfWidth = (width / 2) / this.state.zoom;
-    const halfHeight = (height / 2) / this.state.zoom;
+    const halfWidth = width / 2 / this.state.zoom;
+    const halfHeight = height / 2 / this.state.zoom;
 
     this.state.visibleRange = {
       minX: -halfWidth - this.state.offsetX,
@@ -347,9 +347,6 @@ export class AdaptiveGrid {
 /**
  * Create adaptive grid instance.
  */
-export function createAdaptiveGrid(
-  canvas: HTMLCanvasElement,
-  config?: GridConfig
-): AdaptiveGrid {
+export function createAdaptiveGrid(canvas: HTMLCanvasElement, config?: GridConfig): AdaptiveGrid {
   return new AdaptiveGrid(canvas, config);
 }

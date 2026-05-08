@@ -175,22 +175,10 @@ export class DeterminantGeometry2D {
     };
 
     // Vector 1
-    this.drawArrow(
-      centerX,
-      centerY,
-      centerX + v1.x,
-      centerY + v1.y,
-      this.config.vectorColor
-    );
+    this.drawArrow(centerX, centerY, centerX + v1.x, centerY + v1.y, this.config.vectorColor);
 
     // Vector 2
-    this.drawArrow(
-      centerX,
-      centerY,
-      centerX + v2.x,
-      centerY + v2.y,
-      this.config.vectorColor
-    );
+    this.drawArrow(centerX, centerY, centerX + v2.x, centerY + v2.y, this.config.vectorColor);
 
     // Labels
     if (this.config.showLabels) {
@@ -204,13 +192,7 @@ export class DeterminantGeometry2D {
   /**
    * Draw an arrow from (x1, y1) to (x2, y2).
    */
-  private drawArrow(
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-    color: string
-  ): void {
+  private drawArrow(x1: number, y1: number, x2: number, y2: number, color: string): void {
     const headLen = 10;
     const angle = Math.atan2(y2 - y1, x2 - x1);
 

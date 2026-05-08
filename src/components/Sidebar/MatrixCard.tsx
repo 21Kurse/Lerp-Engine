@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, X, Plus } from 'lucide-react';
 import type { Matrix2x2 } from '../../types/index';
 import { determinant, eigenDecomposition } from '../../lib/math/matrix2x2';
 import { useTheme } from '../../lib/ThemeContext';
@@ -10,11 +10,19 @@ interface MatrixCardProps {
   onUpdate: (id: string, a: number, b: number, c: number, d: number) => void;
   isActive: boolean;
   onToggleActive: (id: string) => void;
+  onAddVectorWithCoords?: (x: number, y: number) => void;
 }
 
 const inputs = ['a', 'b', 'c', 'd'] as const;
 
-export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActive }: MatrixCardProps) {
+export function MatrixCard({
+  matrix,
+  onDelete,
+  onUpdate,
+  isActive,
+  onToggleActive,
+  onAddVectorWithCoords,
+}: MatrixCardProps) {
   const { theme } = useTheme();
   const [displayA, setDisplayA] = useState(matrix.a.toFixed(2));
   const [displayB, setDisplayB] = useState(matrix.b.toFixed(2));
@@ -27,10 +35,18 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
   const [invalidD, setInvalidD] = useState(false);
 
   // Keep display values in sync when matrix changes externally
-  useEffect(() => { setDisplayA(matrix.a.toFixed(2)); }, [matrix.a]);
-  useEffect(() => { setDisplayB(matrix.b.toFixed(2)); }, [matrix.b]);
-  useEffect(() => { setDisplayC(matrix.c.toFixed(2)); }, [matrix.c]);
-  useEffect(() => { setDisplayD(matrix.d.toFixed(2)); }, [matrix.d]);
+  useEffect(() => {
+    setDisplayA(matrix.a.toFixed(2));
+  }, [matrix.a]);
+  useEffect(() => {
+    setDisplayB(matrix.b.toFixed(2));
+  }, [matrix.b]);
+  useEffect(() => {
+    setDisplayC(matrix.c.toFixed(2));
+  }, [matrix.c]);
+  useEffect(() => {
+    setDisplayD(matrix.d.toFixed(2));
+  }, [matrix.d]);
 
   // Debounce timers per input
   const timerA = useRef<number>(0);
@@ -38,7 +54,13 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
   const timerC = useRef<number>(0);
   const timerD = useRef<number>(0);
 
-  const debouncedUpdate = (key: typeof inputs[number], value: string, setDisplay: (v: string) => void, setInvalid: (v: boolean) => void, timerRef: React.MutableRefObject<number>) => {
+  const debouncedUpdate = (
+    key: (typeof inputs)[number],
+    value: string,
+    setDisplay: (v: string) => void,
+    setInvalid: (v: boolean) => void,
+    timerRef: React.MutableRefObject<number>
+  ) => {
     setDisplay(value);
     const parsed = parseFloat(value);
     if (isNaN(parsed)) {
@@ -52,10 +74,18 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
     timerRef.current = window.setTimeout(() => {
       const mat = { a: matrix.a, b: matrix.b, c: matrix.c, d: matrix.d };
       switch (key) {
-        case 'a': mat.a = parsed; break;
-        case 'b': mat.b = parsed; break;
-        case 'c': mat.c = parsed; break;
-        case 'd': mat.d = parsed; break;
+        case 'a':
+          mat.a = parsed;
+          break;
+        case 'b':
+          mat.b = parsed;
+          break;
+        case 'c':
+          mat.c = parsed;
+          break;
+        case 'd':
+          mat.d = parsed;
+          break;
       }
       onUpdate(matrix.id, mat.a, mat.b, mat.c, mat.d);
       timerRef.current = 0;
@@ -67,23 +97,43 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
   const eigen = eigenDecomposition(matrix);
 
   const inputStates = {
-    a: { display: displayA, invalid: invalidA, setDisplay: setDisplayA, setInvalid: setInvalidA, timerRef: timerA },
-    b: { display: displayB, invalid: invalidB, setDisplay: setDisplayB, setInvalid: setInvalidB, timerRef: timerB },
-    c: { display: displayC, invalid: invalidC, setDisplay: setDisplayC, setInvalid: setInvalidC, timerRef: timerC },
-    d: { display: displayD, invalid: invalidD, setDisplay: setDisplayD, setInvalid: setInvalidD, timerRef: timerD },
+    a: {
+      display: displayA,
+      invalid: invalidA,
+      setDisplay: setDisplayA,
+      setInvalid: setInvalidA,
+      timerRef: timerA,
+    },
+    b: {
+      display: displayB,
+      invalid: invalidB,
+      setDisplay: setDisplayB,
+      setInvalid: setInvalidB,
+      timerRef: timerB,
+    },
+    c: {
+      display: displayC,
+      invalid: invalidC,
+      setDisplay: setDisplayC,
+      setInvalid: setInvalidC,
+      timerRef: timerC,
+    },
+    d: {
+      display: displayD,
+      invalid: invalidD,
+      setDisplay: setDisplayD,
+      setInvalid: setInvalidD,
+      timerRef: timerD,
+    },
   };
 
-  // Eigenvalue text segments
-  let eigenText: string[] = [];
-  if (eigen.real.length === 2) {
-    eigenText = [`λ₁ = ${eigen.real[0].value.toFixed(2)}`, `λ₂ = ${eigen.real[1].value.toFixed(2)}`];
-  } else if (eigen.real.length === 1 && eigen.complex.length === 0) {
-    eigenText = [`λ = ${eigen.real[0].value.toFixed(2)}`];
-  } else if (eigen.complex.length > 0) {
+  // Complex eigenvalue text segment
+  let complexEigenText = '';
+  if (eigen.complex.length > 0) {
     const ce = eigen.complex[0];
     const realPart = ce.valueReal.toFixed(2);
     const imagPart = ce.valueImag.toFixed(2);
-    eigenText = [`λ = ${realPart} ± ${imagPart}i`];
+    complexEigenText = `λ = ${realPart} ± ${imagPart}i`;
   }
 
   return (
@@ -97,10 +147,7 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
-        <span
-          className="font-bold text-sm"
-          style={{ color: matrix.color }}
-        >
+        <span className="font-bold text-sm" style={{ color: matrix.color }}>
           {matrix.name}
         </span>
 
@@ -139,7 +186,13 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
               type="text"
               value={state.display}
               onChange={(e) =>
-                debouncedUpdate(key, e.target.value, state.setDisplay, state.setInvalid, state.timerRef)
+                debouncedUpdate(
+                  key,
+                  e.target.value,
+                  state.setDisplay,
+                  state.setInvalid,
+                  state.timerRef
+                )
               }
               onBlur={() => state.setInvalid(false)}
               className="w-16 px-2 py-1 rounded text-right outline-none focus:ring-1 focus:ring-[#4ecdc4]"
@@ -161,26 +214,40 @@ export function MatrixCard({ matrix, onDelete, onUpdate, isActive, onToggleActiv
         <div className="mb-1">
           det = {det.toFixed(2)}
           {isSingular && (
-            <span className="ml-1" style={{ color: '#f59e0b' }}>(singular)</span>
+            <span className="ml-1" style={{ color: '#f59e0b' }}>
+              (singular)
+            </span>
           )}
         </div>
 
-        {/* Eigenvalues */}
-        {eigenText.length > 0 && (
-          <div className="mb-1">
-            {eigenText.map((text, i) => (
-              <span key={i}>
-                {i > 0 && ' · '}
-                {text}
+        {/* Eigenvalues / Eigenvectors */}
+        <div className="mb-1 flex flex-col gap-0.5">
+          {eigen.real.map((pair, i) => (
+            <div key={i} className="flex items-center justify-between group/eigen">
+              <span>
+                λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=(
+                {pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)})
               </span>
-            ))}
-          </div>
-        )}
+              <button
+                onClick={() => onAddVectorWithCoords?.(pair.vector.x, pair.vector.y)}
+                className="opacity-0 group-hover/eigen:opacity-100 p-0.5 rounded hover:bg-gray-500/20 transition-all text-gray-400 hover:text-white"
+                title="Add eigenvector to space"
+              >
+                <Plus size={12} />
+              </button>
+            </div>
+          ))}
+          {complexEigenText && <div>{complexEigenText}</div>}
+        </div>
 
         {/* Basis vectors */}
         <div className="flex gap-3">
-          <span>e1' = ({matrix.a.toFixed(2)}, {matrix.c.toFixed(2)})</span>
-          <span>e2' = ({matrix.b.toFixed(2)}, {matrix.d.toFixed(2)})</span>
+          <span>
+            e1' = ({matrix.a.toFixed(2)}, {matrix.c.toFixed(2)})
+          </span>
+          <span>
+            e2' = ({matrix.b.toFixed(2)}, {matrix.d.toFixed(2)})
+          </span>
         </div>
       </div>
     </div>

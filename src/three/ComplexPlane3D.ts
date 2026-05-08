@@ -266,15 +266,19 @@ export class ComplexPlane3D {
   /**
    * Project 3D point to 2D for display.
    */
-  projectTo2D(point: ComplexPoint3D, rotationX: number = 0, rotationY: number = 0): { x: number; y: number; scale: number } {
+  projectTo2D(
+    point: ComplexPoint3D,
+    rotationX: number = 0,
+    rotationY: number = 0
+  ): { x: number; y: number; scale: number } {
     const { scale } = this.config;
 
     // Apply rotation around X axis
-    let y = point.y * Math.cos(rotationX) - point.z * Math.sin(rotationX);
+    const y = point.y * Math.cos(rotationX) - point.z * Math.sin(rotationX);
     let z = point.y * Math.sin(rotationX) + point.z * Math.cos(rotationX);
 
     // Apply rotation around Y axis
-    let x = point.x * Math.cos(rotationY) - z * Math.sin(rotationY);
+    const x = point.x * Math.cos(rotationY) - z * Math.sin(rotationY);
     z = point.x * Math.sin(rotationY) + z * Math.cos(rotationY);
 
     // Simple perspective projection
@@ -291,7 +295,12 @@ export class ComplexPlane3D {
   /**
    * Get complex arithmetic result visualization data.
    */
-  getArithmeticResult(operation: 'add' | 'multiply' | 'divide' | 'power', a: ComplexNumber, b?: ComplexNumber, power?: number): ComplexNumber {
+  getArithmeticResult(
+    operation: 'add' | 'multiply' | 'divide' | 'power',
+    a: ComplexNumber,
+    b?: ComplexNumber,
+    power?: number
+  ): ComplexNumber {
     switch (operation) {
       case 'add':
         if (!b) return a;
@@ -357,7 +366,7 @@ export class ComplexPlane3D {
    */
   getPolarDisplay(complex: ComplexNumber): string {
     const polar = ComplexOps.toPolar(complex);
-    const phaseDegrees = (polar.phase * 180 / Math.PI).toFixed(1);
+    const phaseDegrees = ((polar.phase * 180) / Math.PI).toFixed(1);
     return `|z| = ${polar.magnitude.toFixed(3)}, arg = ${phaseDegrees}° (${polar.phase.toFixed(3)} rad)`;
   }
 
@@ -411,11 +420,17 @@ export class ComplexPlane3D {
 
     // Event listeners
     rotXSlider.addEventListener('input', (e) => {
-      options?.onRotationChange?.(parseFloat((e.target as HTMLInputElement).value), parseFloat(rotYSlider.value));
+      options?.onRotationChange?.(
+        parseFloat((e.target as HTMLInputElement).value),
+        parseFloat(rotYSlider.value)
+      );
     });
 
     rotYSlider.addEventListener('input', (e) => {
-      options?.onRotationChange?.(parseFloat(rotXSlider.value), parseFloat((e.target as HTMLInputElement).value));
+      options?.onRotationChange?.(
+        parseFloat(rotXSlider.value),
+        parseFloat((e.target as HTMLInputElement).value)
+      );
     });
 
     zoomSlider.addEventListener('input', (e) => {
@@ -470,6 +485,9 @@ export class ComplexPlane3D {
 /**
  * Create ComplexPlane3D instance.
  */
-export function createComplexPlane3D(container?: HTMLElement | null, config?: Partial<Complex3DConfig>): ComplexPlane3D {
+export function createComplexPlane3D(
+  container?: HTMLElement | null,
+  config?: Partial<Complex3DConfig>
+): ComplexPlane3D {
   return new ComplexPlane3D(container, config);
 }

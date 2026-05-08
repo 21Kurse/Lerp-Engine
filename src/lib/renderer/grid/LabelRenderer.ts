@@ -61,8 +61,8 @@ export class LabelRenderer {
     const scaledStep = step * viewport.scale;
 
     // Calculate visible world range
-    const startX = Math.floor(viewport.cellX * CELL_SIZE / step) * step;
-    const startY = Math.floor(viewport.cellY * CELL_SIZE / step) * step;
+    const startX = Math.floor((viewport.cellX * CELL_SIZE) / step) * step;
+    const startY = Math.floor((viewport.cellY * CELL_SIZE) / step) * step;
 
     // Draw X-axis labels (bottom edge)
     this.drawXLabels(viewport, startX, step, scaledStep, labelPadding, stickMargin);
@@ -93,7 +93,10 @@ export class LabelRenderer {
     let count = 0;
     const maxLabels = Math.ceil(canvas.width / (scaledStep / 4));
 
-    while (count < maxLabels && x < (viewport.cellX + 1) * CELL_SIZE + canvas.width / viewport.scale) {
+    while (
+      count < maxLabels &&
+      x < (viewport.cellX + 1) * CELL_SIZE + canvas.width / viewport.scale
+    ) {
       if (count % labelStep === 0) {
         const canvasPos = worldToCanvas({ x, y: 0 }, viewport);
 
@@ -131,7 +134,10 @@ export class LabelRenderer {
     let count = 0;
     const maxLabels = Math.ceil(canvas.height / (scaledStep / 4));
 
-    while (count < maxLabels && y < (viewport.cellY + 1) * CELL_SIZE + canvas.height / viewport.scale) {
+    while (
+      count < maxLabels &&
+      y < (viewport.cellY + 1) * CELL_SIZE + canvas.height / viewport.scale
+    ) {
       if (count % labelStep === 0) {
         const canvasPos = worldToCanvas({ x: 0, y }, viewport);
 

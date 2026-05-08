@@ -1,0 +1,2 @@
+# Run prettier on all files before commit
+npx prettier --write .

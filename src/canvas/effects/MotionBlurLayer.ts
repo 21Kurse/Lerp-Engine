@@ -143,9 +143,7 @@ export class MotionBlurLayer {
         const nextPoint = trail.points[i + 1] ?? point;
 
         // Calculate alpha based on age
-        const alpha = this.options.fadeOut
-          ? Math.max(point.age, this.options.minAlpha)
-          : 1;
+        const alpha = this.options.fadeOut ? Math.max(point.age, this.options.minAlpha) : 1;
 
         // Gradient from current to next point
         const midX = (point.x + nextPoint.x) / 2;
@@ -179,17 +177,10 @@ export class MotionBlurLayer {
         const current = trail.points[i];
         const next = trail.points[i + 1];
 
-        const alpha = this.options.fadeOut
-          ? Math.max(current.age, this.options.minAlpha)
-          : 1;
+        const alpha = this.options.fadeOut ? Math.max(current.age, this.options.minAlpha) : 1;
 
         // Create gradient segment
-        const gradient = this.ctx.createLinearGradient(
-          current.x,
-          current.y,
-          next.x,
-          next.y
-        );
+        const gradient = this.ctx.createLinearGradient(current.x, current.y, next.x, next.y);
 
         const colorStart = trail.color.replace(/[\d.]+\)$/g, '');
         const colorEnd = trail.color.replace(')', `, 0)`);

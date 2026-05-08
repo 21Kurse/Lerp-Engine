@@ -155,7 +155,20 @@ describe('box selection', () => {
       { id: 'v1', name: 'a', x: 100, y: 100, color: '#ff0000' } as any,
       { id: 'v2', name: 'b', x: 200, y: 200, color: '#00ff00' } as any,
       { id: 'v3', name: 'c', x: 300, y: 300, color: '#0000ff' } as any,
-      { id: 'm1', name: 'M', id: 'm1', m00: 1, m01: 0, m02: 0, m10: 0, m11: 1, m12: 0, m20: 0, m21: 0, m22: 1, color: '#ff0000' } as any,
+      {
+        id: 'm1',
+        name: 'M',
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
+        color: '#ff0000',
+      } as any,
     ];
   });
 

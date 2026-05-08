@@ -7,48 +7,15 @@ import {
   KernelConfig,
   KernelResult,
 } from '../../../src/features/visualizers/KernelImage';
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-  globalAlpha: number = 1;
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('KernelImage', () => {
-  let canvas: MockCanvas;
-  kernelImage: KernelImage;
+  let canvas: HTMLCanvasElement;
+  let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should create instance', () => {
@@ -56,7 +23,7 @@ describe('KernelImage', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryKernel = createKernelImage(canvas as unknown as HTMLCanvasElement);
+    const factoryKernel = createKernelImage(canvas);
     expect(factoryKernel).toBeInstanceOf(KernelImage);
   });
 
@@ -68,12 +35,12 @@ describe('KernelImage', () => {
 });
 
 describe('setMatrix', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should update matrix and recompute', () => {
@@ -84,12 +51,12 @@ describe('setMatrix', () => {
 });
 
 describe('computeKernelImage', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should detect full rank matrix', () => {
@@ -129,12 +96,12 @@ describe('computeKernelImage', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should render without errors', () => {
@@ -163,12 +130,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should update configuration', () => {
@@ -192,12 +159,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should return current configuration', () => {
@@ -249,12 +216,12 @@ describe('KernelConfig interface', () => {
 });
 
 describe('singular matrix detection', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should detect parallel columns', () => {
@@ -273,7 +240,7 @@ describe('singular matrix detection', () => {
   });
 
   test('should handle projection matrix', () => {
-    // Projection onto x-axis
+    // Projection onto x-axis: y component goes to 0
     kernelImage.setMatrix({ a: 1, b: 0, c: 0, d: 0 });
     const result = kernelImage.getResult();
     expect(result.rank).toBe(1);
@@ -282,12 +249,12 @@ describe('singular matrix detection', () => {
 });
 
 describe('full rank matrices', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should identify rotation as full rank', () => {
@@ -314,12 +281,12 @@ describe('full rank matrices', () => {
 });
 
 describe('kernel vector calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should find kernel for projection matrix', () => {
@@ -340,12 +307,12 @@ describe('kernel vector calculation', () => {
 });
 
 describe('image vector calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let kernelImage: KernelImage;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    kernelImage = new KernelImage(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    kernelImage = new KernelImage(canvas);
   });
 
   test('should find image direction for singular matrix', () => {

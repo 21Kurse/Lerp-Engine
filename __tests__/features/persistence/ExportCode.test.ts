@@ -126,9 +126,15 @@ describe('Python - exportMatrices', () => {
     const matrices: Matrix3x3[] = [
       {
         id: 'M1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
       },
     ];
     const result = exporter.exportMatrices(matrices);
@@ -142,9 +148,15 @@ describe('Python - exportMatrices', () => {
     const matrices: Matrix3x3[] = [
       {
         id: 'A',
-        m00: 1, m01: 2, m02: 3,
-        m10: 4, m11: 5, m12: 6,
-        m20: 7, m21: 8, m22: 9,
+        m00: 1,
+        m01: 2,
+        m02: 3,
+        m10: 4,
+        m11: 5,
+        m12: 6,
+        m20: 7,
+        m21: 8,
+        m22: 9,
       },
     ];
     const result = exporter.exportMatrices(matrices);
@@ -211,9 +223,7 @@ describe('Python - exportTransformations', () => {
 
   test('should export reflect function', () => {
     const exporter = new ExportCode({ language: 'python' });
-    const transformations: Transformation[] = [
-      { id: 't1', type: 'reflect', params: {} },
-    ];
+    const transformations: Transformation[] = [{ id: 't1', type: 'reflect', params: {} }];
     const result = exporter.exportTransformations(transformations);
 
     expect(result.code).toContain('def reflect_t1');
@@ -227,9 +237,15 @@ describe('Python - exportAll', () => {
     const matrices: Matrix3x3[] = [
       {
         id: 'M1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
       },
     ];
     const transformations: Transformation[] = [
@@ -276,12 +292,20 @@ describe('Python - exportAll', () => {
     const exporter = new ExportCode({ language: 'python' });
     const result = exporter.exportAll({
       vectors: [{ id: 'v1', x: 1, y: 2 }],
-      matrices: [{
-        id: 'M1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
-      }],
+      matrices: [
+        {
+          id: 'M1',
+          m00: 1,
+          m01: 0,
+          m02: 0,
+          m10: 0,
+          m11: 1,
+          m12: 0,
+          m20: 0,
+          m21: 0,
+          m22: 1,
+        },
+      ],
     });
 
     expect(result.dependencies).toContain('numpy');
@@ -334,9 +358,15 @@ describe('GLSL - exportMatrices', () => {
     const matrices: Matrix3x3[] = [
       {
         id: 'M1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
       },
     ];
     const result = exporter.exportMatrices(matrices);
@@ -350,9 +380,15 @@ describe('GLSL - exportMatrices', () => {
     const matrices: Matrix3x3[] = [
       {
         id: 'A',
-        m00: 1, m01: 2, m02: 3,
-        m10: 4, m11: 5, m12: 6,
-        m20: 7, m21: 8, m22: 9,
+        m00: 1,
+        m01: 2,
+        m02: 3,
+        m10: 4,
+        m11: 5,
+        m12: 6,
+        m20: 7,
+        m21: 8,
+        m22: 9,
       },
     ];
     const result = exporter.exportMatrices(matrices);
@@ -409,9 +445,7 @@ describe('GLSL - exportTransformations', () => {
 
   test('should export reflect function', () => {
     const exporter = new ExportCode({ language: 'glsl' });
-    const transformations: Transformation[] = [
-      { id: 't1', type: 'reflect', params: {} },
-    ];
+    const transformations: Transformation[] = [{ id: 't1', type: 'reflect', params: {} }];
     const result = exporter.exportTransformations(transformations);
 
     expect(result.code).toContain('reflect_t1');
@@ -426,9 +460,15 @@ describe('GLSL - exportAll', () => {
     const matrices: Matrix3x3[] = [
       {
         id: 'M1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
       },
     ];
     const transformations: Transformation[] = [
@@ -541,9 +581,15 @@ describe('edge cases', () => {
     const matrices: Matrix3x3[] = [
       {
         id: 'M1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
+        m00: 1,
+        m01: 0,
+        m02: 0,
+        m10: 0,
+        m11: 1,
+        m12: 0,
+        m20: 0,
+        m21: 0,
+        m22: 1,
         color: '#00ff00',
       },
     ];

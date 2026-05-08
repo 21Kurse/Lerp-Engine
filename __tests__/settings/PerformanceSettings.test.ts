@@ -252,9 +252,11 @@ describe('onChange listener', () => {
     settings.setMotionBlur(true);
 
     expect(callback).toHaveBeenCalledTimes(1);
-    expect(callback).toHaveBeenCalledWith(expect.objectContaining({
-      motionBlur: true,
-    }));
+    expect(callback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        motionBlur: true,
+      })
+    );
   });
 
   test('should return unsubscribe function', () => {

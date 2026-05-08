@@ -187,18 +187,8 @@ export class ComplexPlane {
     this.ctx.fillText('Im', centerX - 20, centerY - scale * 2.8);
 
     // Arrow heads
-    this.drawArrowhead(
-      centerX + scale * 3,
-      centerY,
-      0,
-      this.config.axisColor
-    );
-    this.drawArrowhead(
-      centerX,
-      centerY - scale * 3,
-      -Math.PI / 2,
-      this.config.axisColor
-    );
+    this.drawArrowhead(centerX + scale * 3, centerY, 0, this.config.axisColor);
+    this.drawArrowhead(centerX, centerY - scale * 3, -Math.PI / 2, this.config.axisColor);
   }
 
   /**
@@ -241,7 +231,9 @@ export class ComplexPlane {
       this.ctx.fillStyle = this.config.pointColor;
       this.ctx.font = `${this.config.fontSize}px sans-serif`;
       this.ctx.textAlign = 'left';
-      const label = point.label || `${point.real > 0 ? '' : ''}${point.real}${point.imag >= 0 ? '+' : ''}${point.imag}i`;
+      const label =
+        point.label ||
+        `${point.real > 0 ? '' : ''}${point.real}${point.imag >= 0 ? '+' : ''}${point.imag}i`;
       this.ctx.fillText(label, x + 10, y);
     }
   }
@@ -249,12 +241,7 @@ export class ComplexPlane {
   /**
    * Draw phase angle arc.
    */
-  private drawPhaseArc(
-    centerX: number,
-    centerY: number,
-    scale: number,
-    point: ComplexPoint
-  ): void {
+  private drawPhaseArc(centerX: number, centerY: number, scale: number, point: ComplexPoint): void {
     const angle = Math.atan2(point.imag, point.real);
     const radius = 20;
 
@@ -276,12 +263,7 @@ export class ComplexPlane {
   /**
    * Draw arrowhead.
    */
-  private drawArrowhead(
-    x: number,
-    y: number,
-    angle: number,
-    color: string
-  ): void {
+  private drawArrowhead(x: number, y: number, angle: number, color: string): void {
     const headLen = 8;
 
     this.ctx.beginPath();
@@ -307,11 +289,7 @@ export class ComplexPlane {
     this.ctx.font = `${this.config.fontSize - 2}px sans-serif`;
     this.ctx.fillStyle = '#666';
     this.ctx.textAlign = 'right';
-    this.ctx.fillText(
-      `${this.points.length} point(s)`,
-      width - 10,
-      height - 10
-    );
+    this.ctx.fillText(`${this.points.length} point(s)`, width - 10, height - 10);
   }
 
   /**

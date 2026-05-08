@@ -209,14 +209,8 @@ export class ProjectionSnapper {
     this.ctx.setLineDash([5, 5]);
 
     this.ctx.beginPath();
-    this.ctx.moveTo(
-      centerX - length * Math.cos(angle),
-      centerY - length * Math.sin(angle)
-    );
-    this.ctx.lineTo(
-      centerX + length * Math.cos(angle),
-      centerY + length * Math.sin(angle)
-    );
+    this.ctx.moveTo(centerX - length * Math.cos(angle), centerY - length * Math.sin(angle));
+    this.ctx.lineTo(centerX + length * Math.cos(angle), centerY + length * Math.sin(angle));
     this.ctx.stroke();
 
     this.ctx.setLineDash([]);
@@ -319,15 +313,9 @@ export class ProjectionSnapper {
 
     // Draw right angle symbol
     this.ctx.beginPath();
-    this.ctx.moveTo(
-      projX - size * Math.cos(angle),
-      projY - size * Math.sin(angle)
-    );
+    this.ctx.moveTo(projX - size * Math.cos(angle), projY - size * Math.sin(angle));
     this.ctx.lineTo(projX, projY);
-    this.ctx.lineTo(
-      projX + size * Math.cos(perpAngle),
-      projY + size * Math.sin(perpAngle)
-    );
+    this.ctx.lineTo(projX + size * Math.cos(perpAngle), projY + size * Math.sin(perpAngle));
     this.ctx.stroke();
   }
 

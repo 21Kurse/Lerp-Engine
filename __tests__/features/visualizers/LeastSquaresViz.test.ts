@@ -7,50 +7,15 @@ import {
   LeastSquaresConfig,
   RegressionResult,
 } from '../../../src/features/visualizers/LeastSquaresViz';
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-  globalAlpha: number = 1;
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-  arc() {}
-  setLineDash() {}
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('LeastSquaresViz', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should create instance', () => {
@@ -58,18 +23,18 @@ describe('LeastSquaresViz', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryViz = createLeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    const factoryViz = createLeastSquaresViz(canvas);
     expect(factoryViz).toBeInstanceOf(LeastSquaresViz);
   });
 });
 
 describe('addPoint', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should add data point', () => {
@@ -89,16 +54,20 @@ describe('addPoint', () => {
 });
 
 describe('addPoints', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should add multiple points at once', () => {
-    viz.addPoints([{ x: 1, y: 2 }, { x: 3, y: 4 }, { x: 5, y: 6 }]);
+    viz.addPoints([
+      { x: 1, y: 2 },
+      { x: 3, y: 4 },
+      { x: 5, y: 6 },
+    ]);
 
     const result = viz.getResult();
     expect(result.points.length).toBe(3);
@@ -106,12 +75,12 @@ describe('addPoints', () => {
 });
 
 describe('clearPoints', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should clear all points', () => {
@@ -125,12 +94,12 @@ describe('clearPoints', () => {
 });
 
 describe('removePoint', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should remove point at index', () => {
@@ -158,12 +127,12 @@ describe('removePoint', () => {
 });
 
 describe('getResult', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should return result with all properties', () => {
@@ -218,12 +187,12 @@ describe('getResult', () => {
 });
 
 describe('linear regression calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should handle horizontal line', () => {
@@ -259,12 +228,12 @@ describe('linear regression calculation', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should render without errors', () => {
@@ -312,12 +281,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should update configuration', () => {
@@ -342,12 +311,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should return current configuration', () => {
@@ -388,7 +357,10 @@ describe('LeastSquaresConfig interface', () => {
 describe('RegressionResult interface', () => {
   test('should contain all required properties', () => {
     const result: RegressionResult = {
-      points: [{ x: 1, y: 2 }, { x: 3, y: 4 }],
+      points: [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+      ],
       fit: null,
       slope: 1,
       intercept: 1,
@@ -404,12 +376,12 @@ describe('RegressionResult interface', () => {
 });
 
 describe('R² calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should calculate R² for noisy data', () => {
@@ -428,12 +400,12 @@ describe('R² calculation', () => {
 });
 
 describe('residual calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let viz: LeastSquaresViz;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    viz = new LeastSquaresViz(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    viz = new LeastSquaresViz(canvas);
   });
 
   test('should calculate residuals for each point', () => {

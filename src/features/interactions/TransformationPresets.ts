@@ -62,12 +62,12 @@ function generateId(): string {
 /**
  * Create a 2x2 matrix.
  */
-function createMatrix2x2(
-  a: number, b: number,
-  c: number, d: number,
-): Mat2x2 {
+function createMatrix2x2(a: number, b: number, c: number, d: number): Mat2x2 {
   return {
-    a, b, c, d,
+    a,
+    b,
+    c,
+    d,
   };
 }
 
@@ -75,18 +75,30 @@ function createMatrix2x2(
  * Create a 3x3 matrix.
  */
 function createMatrix3x3(
-  m00: number, m01: number, m02: number,
-  m10: number, m11: number, m12: number,
-  m20: number, m21: number, m22: number,
+  m00: number,
+  m01: number,
+  m02: number,
+  m10: number,
+  m11: number,
+  m12: number,
+  m20: number,
+  m21: number,
+  m22: number,
   name: string = 'M',
   color: string = '#e74c3c'
 ): Matrix3x3 {
   return {
     id: generateId(),
     name,
-    m00, m01, m02,
-    m10, m11, m12,
-    m20, m21, m22,
+    m00,
+    m01,
+    m02,
+    m10,
+    m11,
+    m12,
+    m20,
+    m21,
+    m22,
     color,
   };
 }
@@ -124,12 +136,7 @@ export class TransformationPresets {
       name: 'Identity (3x3)',
       description: '3D identity matrix - no transformation',
       type: 'identity3x3',
-      matrix3x3: createMatrix3x3(
-        1, 0, 0,
-        0, 1, 0,
-        0, 0, 1,
-        'I', '#8b5cf6'
-      ),
+      matrix3x3: createMatrix3x3(1, 0, 0, 0, 1, 0, 0, 0, 1, 'I', '#8b5cf6'),
       category: 'basic',
       tags: ['identity', '3d', 'no-op'],
     });
@@ -150,11 +157,7 @@ export class TransformationPresets {
       name: 'Scale (3x3)',
       description: '3D scaling matrix - uniform or non-uniform scaling',
       type: 'scale3x3',
-      matrix3x3: createMatrix3x3(
-        1, 0, 0,
-        0, 1, 0,
-        0, 0, 1,
-      ),
+      matrix3x3: createMatrix3x3(1, 0, 0, 0, 1, 0, 0, 0, 1),
       category: 'scaling',
       tags: ['scale', '3d', 'resize'],
     });
@@ -175,11 +178,7 @@ export class TransformationPresets {
       name: 'Rotate X',
       description: '3D rotation around X-axis',
       type: 'rotateX',
-      matrix3x3: createMatrix3x3(
-        1, 0, 0,
-        0, 1, 0,
-        0, 0, 1,
-      ),
+      matrix3x3: createMatrix3x3(1, 0, 0, 0, 1, 0, 0, 0, 1),
       category: 'rotation',
       tags: ['rotate', '3d', 'x-axis'],
     });
@@ -189,11 +188,7 @@ export class TransformationPresets {
       name: 'Rotate Y',
       description: '3D rotation around Y-axis',
       type: 'rotateY',
-      matrix3x3: createMatrix3x3(
-        1, 0, 0,
-        0, 1, 0,
-        0, 0, 1,
-      ),
+      matrix3x3: createMatrix3x3(1, 0, 0, 0, 1, 0, 0, 0, 1),
       category: 'rotation',
       tags: ['rotate', '3d', 'y-axis'],
     });
@@ -203,11 +198,7 @@ export class TransformationPresets {
       name: 'Rotate Z',
       description: '3D rotation around Z-axis',
       type: 'rotateZ',
-      matrix3x3: createMatrix3x3(
-        1, 0, 0,
-        0, 1, 0,
-        0, 0, 1,
-      ),
+      matrix3x3: createMatrix3x3(1, 0, 0, 0, 1, 0, 0, 0, 1),
       category: 'rotation',
       tags: ['rotate', '3d', 'z-axis'],
     });
@@ -305,7 +296,7 @@ export class TransformationPresets {
    */
   getByCategory(category: string): TransformationPreset[] {
     const all = this.getAllPresets();
-    return all.filter(p => p.category === category);
+    return all.filter((p) => p.category === category);
   }
 
   /**
@@ -313,7 +304,7 @@ export class TransformationPresets {
    */
   getByType(type: TransformationType): TransformationPreset[] {
     const all = this.getAllPresets();
-    return all.filter(p => p.type === type);
+    return all.filter((p) => p.type === type);
   }
 
   /**
@@ -322,10 +313,11 @@ export class TransformationPresets {
   search(query: string): TransformationPreset[] {
     const lowerQuery = query.toLowerCase();
     const all = this.getAllPresets();
-    return all.filter(p =>
-      p.name.toLowerCase().includes(lowerQuery) ||
-      p.description.toLowerCase().includes(lowerQuery) ||
-      p.tags.some(tag => tag.includes(lowerQuery))
+    return all.filter(
+      (p) =>
+        p.name.toLowerCase().includes(lowerQuery) ||
+        p.description.toLowerCase().includes(lowerQuery) ||
+        p.tags.some((tag) => tag.includes(lowerQuery))
     );
   }
 
@@ -335,11 +327,7 @@ export class TransformationPresets {
   createRotation2D(angle: number): Mat2x2 {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    return createMatrix2x2(
-      cos, -sin,
-      sin, cos,
-      
-    );
+    return createMatrix2x2(cos, -sin, sin, cos);
   }
 
   /**
@@ -348,12 +336,7 @@ export class TransformationPresets {
   createRotationX(angle: number): Matrix3x3 {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    return createMatrix3x3(
-      1, 0, 0,
-      0, cos, -sin,
-      0, sin, cos,
-      'Rx(θ)', '#e74c3c'
-    );
+    return createMatrix3x3(1, 0, 0, 0, cos, -sin, 0, sin, cos, 'Rx(θ)', '#e74c3c');
   }
 
   /**
@@ -362,12 +345,7 @@ export class TransformationPresets {
   createRotationY(angle: number): Matrix3x3 {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    return createMatrix3x3(
-      cos, 0, sin,
-      0, 1, 0,
-      -sin, 0, cos,
-      'Ry(θ)', '#e74c3c'
-    );
+    return createMatrix3x3(cos, 0, sin, 0, 1, 0, -sin, 0, cos, 'Ry(θ)', '#e74c3c');
   }
 
   /**
@@ -376,53 +354,35 @@ export class TransformationPresets {
   createRotationZ(angle: number): Matrix3x3 {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    return createMatrix3x3(
-      cos, -sin, 0,
-      sin, cos, 0,
-      0, 0, 1,
-      'Rz(θ)', '#e74c3c'
-    );
+    return createMatrix3x3(cos, -sin, 0, sin, cos, 0, 0, 0, 1, 'Rz(θ)', '#e74c3c');
   }
 
   /**
    * Create a scale matrix (2D).
    */
   createScale2D(scaleX: number, scaleY: number): Mat2x2 {
-    return createMatrix2x2(
-      scaleX, 0,
-      0, scaleY,
-    );
+    return createMatrix2x2(scaleX, 0, 0, scaleY);
   }
 
   /**
    * Create a scale matrix (3D).
    */
   createScale3D(scaleX: number, scaleY: number, scaleZ: number): Matrix3x3 {
-    return createMatrix3x3(
-      scaleX, 0, 0,
-      0, scaleY, 0,
-      0, 0, scaleZ,
-    );
+    return createMatrix3x3(scaleX, 0, 0, 0, scaleY, 0, 0, 0, scaleZ);
   }
 
   /**
    * Create a shear matrix (2D, horizontal).
    */
   createShearX(factor: number): Mat2x2 {
-    return createMatrix2x2(
-      1, factor,
-      0, 1,
-    );
+    return createMatrix2x2(1, factor, 0, 1);
   }
 
   /**
    * Create a shear matrix (2D, vertical).
    */
   createShearY(factor: number): Mat2x2 {
-    return createMatrix2x2(
-      1, 0,
-      factor, 1,
-    );
+    return createMatrix2x2(1, 0, factor, 1);
   }
 
   /**

@@ -267,7 +267,12 @@ export class SVDExplorer {
   /**
    * Draw grid transformed by matrix.
    */
-  private drawTransformedGrid(matrix: Mat2x2, centerX: number, centerY: number, scale: number): void {
+  private drawTransformedGrid(
+    matrix: Mat2x2,
+    centerX: number,
+    centerY: number,
+    scale: number
+  ): void {
     const gridSize = 5;
     const step = scale / 2;
 
@@ -277,16 +282,16 @@ export class SVDExplorer {
     // Draw transformed grid lines
     for (let i = -gridSize; i <= gridSize; i++) {
       // Vertical lines
-      const v1 = this.transformPoint(i * step / 2, -scale, matrix);
-      const v2 = this.transformPoint(i * step / 2, scale, matrix);
+      const v1 = this.transformPoint((i * step) / 2, -scale, matrix);
+      const v2 = this.transformPoint((i * step) / 2, scale, matrix);
       this.ctx.beginPath();
       this.ctx.moveTo(centerX + v1.x * scale, centerY + v1.y * scale);
       this.ctx.lineTo(centerX + v2.x * scale, centerY + v2.y * scale);
       this.ctx.stroke();
 
       // Horizontal lines
-      const h1 = this.transformPoint(-scale, i * step / 2, matrix);
-      const h2 = this.transformPoint(scale, i * step / 2, matrix);
+      const h1 = this.transformPoint(-scale, (i * step) / 2, matrix);
+      const h2 = this.transformPoint(scale, (i * step) / 2, matrix);
       this.ctx.beginPath();
       this.ctx.moveTo(centerX + h1.x * scale, centerY + h1.y * scale);
       this.ctx.lineTo(centerX + h2.x * scale, centerY + h2.y * scale);
@@ -297,7 +302,12 @@ export class SVDExplorer {
   /**
    * Draw transformed basis vectors.
    */
-  private drawTransformedVectors(matrix: Mat2x2, centerX: number, centerY: number, scale: number): void {
+  private drawTransformedVectors(
+    matrix: Mat2x2,
+    centerX: number,
+    centerY: number,
+    scale: number
+  ): void {
     if (!this.config.showVectors) return;
 
     // Transform basis vectors
@@ -369,7 +379,7 @@ export class SVDExplorer {
    * Draw step labels.
    */
   private drawStepLabels(width: number, height: number): void {
-    const steps = ['Original', "V^T", 'Σ', 'U', 'Reconstructed'];
+    const steps = ['Original', 'V^T', 'Σ', 'U', 'Reconstructed'];
     const stepWidth = width / steps.length;
     const y = height - 20;
 
@@ -377,9 +387,10 @@ export class SVDExplorer {
 
     steps.forEach((step, i) => {
       const x = i * stepWidth + stepWidth / 2;
-      const isActive = this.state.currentStep === steps[i].replace('^T', '').replace('Σ', 'Sigma').toLowerCase() ||
-                       (i === 0 && this.state.currentStep === 'original') ||
-                       (i === 4 && this.state.currentStep === 'reconstructed');
+      const isActive =
+        this.state.currentStep === steps[i].replace('^T', '').replace('Σ', 'Sigma').toLowerCase() ||
+        (i === 0 && this.state.currentStep === 'original') ||
+        (i === 4 && this.state.currentStep === 'reconstructed');
 
       this.ctx.fillStyle = isActive ? '#333' : '#999';
       this.ctx.textAlign = 'center';

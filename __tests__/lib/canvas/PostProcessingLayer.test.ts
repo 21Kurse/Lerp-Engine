@@ -9,89 +9,15 @@ import {
   createPostProcessingLayer,
   PostProcessingOptions,
 } from '../../../src/canvas/effects/PostProcessingLayer';
-
-// Mock canvas for Node environment with all required methods
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  globalAlpha: number = 1;
-  filter: string = '';
-  lineWidth: number = 1;
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  arc() {}
-  closePath() {}
-  drawImage() {}
-  createRadialGradient() {
-    return {
-      addColorStop: () => {},
-    };
-  }
-  getImageData() {
-    return {
-      data: new Uint8ClampedArray(800 * 600 * 4),
-    };
-  }
-  putImageData() {}
-  save() {}
-  restore() {}
-  createLinearGradient() {
-    return {
-      addColorStop: () => {},
-    };
-  }
-}
-
-// Mock document for Node environment
-const mockCanvas = {
-  getContext: () => ({
-    clearRect: () => {},
-    drawImage: () => {},
-    getImageData: () => ({ data: new Uint8ClampedArray(4) }),
-    putImageData: () => {},
-    createRadialGradient: () => ({ addColorStop: () => {} }),
-    fillRect: () => {},
-    save: () => {},
-    restore: () => {},
-  }),
-};
-
-(global as any).document = {
-  createElement: (tag: string) => {
-    if (tag === 'canvas') {
-      return mockCanvas;
-    }
-    return {};
-  },
-};
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('PostProcessingLayer', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should create instance', () => {
@@ -99,7 +25,7 @@ describe('PostProcessingLayer', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryLayer = createPostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    const factoryLayer = createPostProcessingLayer(canvas);
     expect(factoryLayer).toBeInstanceOf(PostProcessingLayer);
   });
 
@@ -112,12 +38,12 @@ describe('PostProcessingLayer', () => {
 });
 
 describe('setBloomEnabled', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should enable bloom', () => {
@@ -133,12 +59,12 @@ describe('setBloomEnabled', () => {
 });
 
 describe('setChromaticAberrationEnabled', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should enable chromatic aberration', () => {
@@ -148,12 +74,12 @@ describe('setChromaticAberrationEnabled', () => {
 });
 
 describe('setVignetteEnabled', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should enable vignette', () => {
@@ -163,12 +89,12 @@ describe('setVignetteEnabled', () => {
 });
 
 describe('setOptions', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should update multiple options', () => {
@@ -196,12 +122,12 @@ describe('setOptions', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should render without errors', () => {
@@ -232,12 +158,12 @@ describe('render', () => {
 });
 
 describe('apply', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should apply effects without errors', () => {
@@ -245,18 +171,18 @@ describe('apply', () => {
   });
 
   test('should apply with custom source canvas', () => {
-    const sourceCanvas = new MockCanvas() as unknown as HTMLCanvasElement;
+    const sourceCanvas = createMockCanvas();
     expect(() => layer.apply(sourceCanvas)).not.toThrow();
   });
 });
 
 describe('clear', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should clear without errors', () => {
@@ -265,12 +191,12 @@ describe('clear', () => {
 });
 
 describe('resize', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should resize canvas', () => {
@@ -300,12 +226,12 @@ describe('PostProcessingOptions interface', () => {
 });
 
 describe('effect combinations', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should handle multiple effects together', () => {
@@ -332,12 +258,12 @@ describe('effect combinations', () => {
 });
 
 describe('bloom configuration', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should configure bloom with high intensity', () => {
@@ -363,12 +289,12 @@ describe('bloom configuration', () => {
 });
 
 describe('chromatic aberration configuration', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let layer: PostProcessingLayer;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    layer = new PostProcessingLayer(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    layer = new PostProcessingLayer(canvas);
   });
 
   test('should configure chromatic offset', () => {

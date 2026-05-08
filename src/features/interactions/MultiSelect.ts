@@ -160,7 +160,10 @@ export class MultiSelect {
   /**
    * End box selection on mouse up.
    */
-  endBoxSelect(items: SelectableItem[], getItemPosition: (item: SelectableItem) => { x: number; y: number }): string[] {
+  endBoxSelect(
+    items: SelectableItem[],
+    getItemPosition: (item: SelectableItem) => { x: number; y: number }
+  ): string[] {
     if (!this.isDragging || !this.selectionBox) {
       this.isDragging = false;
       if (this.selectionOverlay) {
@@ -170,7 +173,9 @@ export class MultiSelect {
     }
 
     this.isDragging = false;
-    if (this.selectionOverlay) { this.selectionOverlay.style.display = 'none'; }
+    if (this.selectionOverlay) {
+      this.selectionOverlay.style.display = 'none';
+    }
 
     // Find items within selection box
     const newlySelected: string[] = [];

@@ -2,17 +2,16 @@
  * Tests for GridRenderer class
  */
 import { GridRenderer } from '../../../../src/lib/renderer/grid/GridRenderer';
-import { createInfiniteViewport } from '../../../../src/lib/renderer/grid/InfiniteViewport';
 
 // Mock WebGL2 context for jsdom
 function createMockWebGL2Context(): WebGL2RenderingContext {
   return {
     // Constants - WebGL enum values
-    VERTEX_SHADER: 0x8B31,
-    FRAGMENT_SHADER: 0x8B30,
-    COMPILE_STATUS: 0x8B81,
-    LINK_STATUS: 0x8B82,
-    MAX_VERTEX_ATTRIBS: 0x8B81,  // 35713
+    VERTEX_SHADER: 0x8b31,
+    FRAGMENT_SHADER: 0x8b30,
+    COMPILE_STATUS: 0x8b81,
+    LINK_STATUS: 0x8b82,
+    MAX_VERTEX_ATTRIBS: 0x8b81, // 35713
     ARRAY_BUFFER: 0x8892,
     STATIC_DRAW: 0x88e4,
     FLOAT: 0x1406,
@@ -48,7 +47,7 @@ function createMockWebGL2Context(): WebGL2RenderingContext {
     getExtension: () => null,
     getParameter: (param: number) => {
       // Return meaningful values for specific parameters
-      if (param === 0x8B81) return 16; // MAX_VERTEX_ATTRIBS
+      if (param === 0x8b81) return 16; // MAX_VERTEX_ATTRIBS
       return 0;
     },
     viewport: () => {},
@@ -146,7 +145,6 @@ describe('GridRenderer', () => {
 
   describe('render', () => {
     let renderer: GridRenderer;
-    const viewport = createInfiniteViewport(800, 600, 1);
 
     beforeEach(() => {
       renderer = new GridRenderer({ canvas });
@@ -158,13 +156,13 @@ describe('GridRenderer', () => {
     });
 
     test('should render without errors', () => {
-      expect(() => renderer.render(viewport)).not.toThrow();
+      expect(() => renderer.render({ originX: 0, originY: 0, scale: 1 })).not.toThrow();
     });
 
     test('should render with different scales', () => {
-      expect(() => renderer.render(createInfiniteViewport(800, 600, 0.5))).not.toThrow();
-      expect(() => renderer.render(createInfiniteViewport(800, 600, 2))).not.toThrow();
-      expect(() => renderer.render(createInfiniteViewport(800, 600, 10))).not.toThrow();
+      expect(() => renderer.render({ originX: 0, originY: 0, scale: 0.5 })).not.toThrow();
+      expect(() => renderer.render({ originX: 0, originY: 0, scale: 2 })).not.toThrow();
+      expect(() => renderer.render({ originX: 0, originY: 0, scale: 10 })).not.toThrow();
     });
   });
 
@@ -226,11 +224,10 @@ describe('GridRenderer', () => {
       const renderer = new GridRenderer({ canvas });
       renderer.initialize();
 
-      const viewport = createInfiniteViewport(800, 600, 1);
-      renderer.render(viewport);
+      renderer.render({ originX: 0, originY: 0, scale: 1 });
 
       renderer.setConfig({ lineColor: '#FF00FF' });
-      renderer.render(viewport);
+      renderer.render({ originX: 0, originY: 0, scale: 1 });
 
       renderer.destroy();
     });

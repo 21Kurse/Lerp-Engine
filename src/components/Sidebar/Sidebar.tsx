@@ -1,8 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Eye, EyeOff, Box, Layers } from 'lucide-react';
-import type { Vector2D, Matrix2x2, Viewport, ComputedResult, NumericResult, RenderMode, Vector3D, Matrix3x3, ComputedResult3D } from '../../types/index';
+import { Eye, EyeOff, Box, Layers, AlertTriangle } from 'lucide-react';
+import type {
+  Vector2D,
+  Matrix2x2,
+  Viewport,
+  ComputedResult,
+  NumericResult,
+  RenderMode,
+  Vector3D,
+  Matrix3x3,
+  ComputedResult3D,
+} from '../../types/index';
 import { VectorCard } from './VectorCard';
 import { MatrixCard } from './MatrixCard';
 import { VectorCard3D } from './VectorCard3D';
@@ -10,6 +20,7 @@ import { MatrixCard3D } from './MatrixCard3D';
 import { OperationsPanel } from './OperationsPanel';
 import { ZoomControls } from './ZoomControls';
 import { useTheme } from '../../lib/ThemeContext';
+import { needsPerformanceWarning } from '../../lib/renderer/performance';
 
 interface SidebarProps {
   renderMode: RenderMode;
@@ -26,6 +37,7 @@ interface SidebarProps {
   numericResults: NumericResult[];
   viewport: Viewport;
   onAddVector: () => void;
+  onAddVectorWithCoords?: (x: number, y: number) => void;
   onDeleteVector: (id: string) => void;
   onUpdateVector: (id: string, x: number, y: number) => void;
   onUpdateVectorColor: (id: string, color: string) => void;
@@ -47,12 +59,24 @@ interface SidebarProps {
   computedResults3D: ComputedResult3D[];
   numericResults3D: NumericResult[];
   onAddVector3D: () => void;
+  onAddVectorWithCoords3D?: (x: number, y: number, z: number) => void;
   onDeleteVector3D: (id: string) => void;
   onUpdateVector3D: (id: string, x: number, y: number, z: number) => void;
   onUpdateVectorColor3D: (id: string, color: string) => void;
   onAddMatrix3D: () => void;
   onDeleteMatrix3D: (id: string) => void;
-  onUpdateMatrix3D: (id: string, m00: number, m01: number, m02: number, m10: number, m11: number, m12: number, m20: number, m21: number, m22: number) => void;
+  onUpdateMatrix3D: (
+    id: string,
+    m00: number,
+    m01: number,
+    m02: number,
+    m10: number,
+    m11: number,
+    m12: number,
+    m20: number,
+    m21: number,
+    m22: number
+  ) => void;
   onToggleMatrixActive3D: (id: string) => void;
   onAddOperation3D: (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => void;
   onScalarMultiply3D: (v1Id: string, scalar: number) => void;
@@ -74,13 +98,19 @@ interface VisualizerArgsEditorProps {
   theme: any;
 }
 
-function VisualizerArgsEditor({ visualizerId, vectors, visualizerArgs, setVisualizerArgs, theme }: VisualizerArgsEditorProps) {
+function VisualizerArgsEditor({
+  visualizerId,
+  vectors,
+  visualizerArgs,
+  setVisualizerArgs,
+  theme,
+}: VisualizerArgsEditorProps) {
   if (!setVisualizerArgs || vectors.length === 0) return null;
 
   const args = visualizerArgs?.[visualizerId] || [];
 
   const updateArg = (index: number, val: string) => {
-    setVisualizerArgs(prev => {
+    setVisualizerArgs((prev) => {
       const newArgs = [...(prev[visualizerId] || [])];
       newArgs[index] = val;
       return { ...prev, [visualizerId]: newArgs };
@@ -88,27 +118,78 @@ function VisualizerArgsEditor({ visualizerId, vectors, visualizerArgs, setVisual
   };
 
   const toggleArg = (val: string) => {
-    setVisualizerArgs(prev => {
+    setVisualizerArgs((prev) => {
       const current = prev[visualizerId] || [];
-      const newArgs = current.includes(val) ? current.filter(id => id !== val) : [...current, val];
+      const newArgs = current.includes(val)
+        ? current.filter((id) => id !== val)
+        : [...current, val];
       return { ...prev, [visualizerId]: newArgs };
     });
   };
 
-  if (visualizerId === 'spanShading' || visualizerId === 'projectionSnapper') {
+  if (visualizerId === 'spanShading') {
+    // Multi-toggle like least squares — default all if empty
+    const currentArgs = args.length > 0 ? args : vectors.map((v) => v.id);
+    return (
+      <div className="flex flex-col gap-1 mt-1 mb-2 pl-6 pr-2">
+        <span style={{ color: theme.textSecondary }} className="text-[10px] uppercase">
+          Vectors:
+        </span>
+        <div className="flex flex-wrap gap-1">
+          {vectors.map((v) => {
+            const isSelected = currentArgs.includes(v.id);
+            return (
+              <button
+                key={v.id}
+                onClick={() => toggleArg(v.id)}
+                className="px-1.5 py-0.5 rounded text-[10px] transition-colors"
+                style={{
+                  backgroundColor: isSelected ? v.color + '40' : theme.controlBg,
+                  color: isSelected ? v.color : theme.textSecondary,
+                  border: `1px solid ${isSelected ? v.color : 'transparent'}`,
+                }}
+              >
+                {v.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (visualizerId === 'projectionSnapper') {
     const v1 = args[0] || vectors[0]?.id;
     const v2 = args[1] || vectors[1]?.id || vectors[0]?.id;
-    
+
     return (
       <div className="flex flex-col gap-1 mt-1 mb-2 pl-6 pr-2">
         <div className="flex items-center gap-2 text-xs">
-          <span style={{ color: theme.textSecondary }}>{visualizerId === 'spanShading' ? 'Vectors:' : 'Project'}</span>
-          <select value={v1} onChange={e => updateArg(0, e.target.value)} className="flex-1 px-1 py-0.5 rounded outline-none cursor-pointer" style={{ backgroundColor: theme.inputBg, color: theme.inputText }}>
-            {vectors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+          <span style={{ color: theme.textSecondary }}>Project</span>
+          <select
+            value={v1}
+            onChange={(e) => updateArg(0, e.target.value)}
+            className="flex-1 px-1 py-0.5 rounded outline-none cursor-pointer"
+            style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+          >
+            {vectors.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
           </select>
-          <span style={{ color: theme.textSecondary }}>{visualizerId === 'spanShading' ? 'and' : 'onto'}</span>
-          <select value={v2} onChange={e => updateArg(1, e.target.value)} className="flex-1 px-1 py-0.5 rounded outline-none cursor-pointer" style={{ backgroundColor: theme.inputBg, color: theme.inputText }}>
-            {vectors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+          <span style={{ color: theme.textSecondary }}>onto</span>
+          <select
+            value={v2}
+            onChange={(e) => updateArg(1, e.target.value)}
+            className="flex-1 px-1 py-0.5 rounded outline-none cursor-pointer"
+            style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+          >
+            {vectors.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -117,27 +198,63 @@ function VisualizerArgsEditor({ visualizerId, vectors, visualizerArgs, setVisual
 
   if (visualizerId === 'gramSchmidt') {
     // Default to first two if empty
-    const currentArgs = args.length > 0 ? args : vectors.slice(0, 2).map(v => v.id);
-    
+    const currentArgs = args.length > 0 ? args : vectors.slice(0, 2).map((v) => v.id);
+
     return (
       <div className="flex flex-col gap-1 mt-1 mb-2 pl-6 pr-2">
-        <span style={{ color: theme.textSecondary }} className="text-[10px] uppercase">Sequence:</span>
+        <span style={{ color: theme.textSecondary }} className="text-[10px] uppercase">
+          Sequence:
+        </span>
         {currentArgs.map((argId, i) => (
           <div key={i} className="flex items-center gap-1">
-            <span style={{ color: theme.textSecondary, width: '14px' }} className="text-xs">{i + 1}.</span>
-            <select value={argId} onChange={e => updateArg(i, e.target.value)} className="flex-1 px-1 py-0.5 rounded text-xs outline-none cursor-pointer" style={{ backgroundColor: theme.inputBg, color: theme.inputText }}>
-              {vectors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+            <span style={{ color: theme.textSecondary, width: '14px' }} className="text-xs">
+              {i + 1}.
+            </span>
+            <select
+              value={argId}
+              onChange={(e) => {
+                setVisualizerArgs((prev) => {
+                  const newArgs = [...currentArgs];
+                  newArgs[i] = e.target.value;
+                  return { ...prev, [visualizerId]: newArgs };
+                });
+              }}
+              className="flex-1 px-1 py-0.5 rounded text-xs outline-none cursor-pointer"
+              style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+            >
+              {vectors.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
             </select>
             {currentArgs.length > 1 && (
-              <button onClick={() => {
-                setVisualizerArgs(prev => ({ ...prev, [visualizerId]: currentArgs.filter((_, idx) => idx !== i) }));
-              }} className="text-red-400 hover:text-red-300 px-1 text-xs">×</button>
+              <button
+                onClick={() => {
+                  setVisualizerArgs((prev) => ({
+                    ...prev,
+                    [visualizerId]: currentArgs.filter((_, idx) => idx !== i),
+                  }));
+                }}
+                className="text-red-400 hover:text-red-300 px-1 text-xs"
+              >
+                ×
+              </button>
             )}
           </div>
         ))}
         {currentArgs.length < vectors.length && (
-          <button onClick={() => updateArg(currentArgs.length, vectors.find(v => !currentArgs.includes(v.id))?.id || vectors[0].id)}
-            className="text-[10px] text-left mt-1 hover:underline w-fit" style={{ color: theme.accentHighlight }}>
+          <button
+            onClick={() => {
+              const nextId = vectors.find((v) => !currentArgs.includes(v.id))?.id || vectors[0].id;
+              setVisualizerArgs((prev) => ({
+                ...prev,
+                [visualizerId]: [...currentArgs, nextId],
+              }));
+            }}
+            className="text-[10px] text-left mt-1 hover:underline w-fit"
+            style={{ color: theme.accentHighlight }}
+          >
             + Add Vector
           </button>
         )}
@@ -147,21 +264,26 @@ function VisualizerArgsEditor({ visualizerId, vectors, visualizerArgs, setVisual
 
   if (visualizerId === 'leastSquares') {
     // Default all if empty
-    const currentArgs = args.length > 0 ? args : vectors.map(v => v.id);
+    const currentArgs = args.length > 0 ? args : vectors.map((v) => v.id);
     return (
       <div className="flex flex-col gap-1 mt-1 mb-2 pl-6 pr-2">
-        <span style={{ color: theme.textSecondary }} className="text-[10px] uppercase">Data Points:</span>
+        <span style={{ color: theme.textSecondary }} className="text-[10px] uppercase">
+          Data Points:
+        </span>
         <div className="flex flex-wrap gap-1">
-          {vectors.map(v => {
+          {vectors.map((v) => {
             const isSelected = currentArgs.includes(v.id);
             return (
-              <button key={v.id} onClick={() => toggleArg(v.id)}
+              <button
+                key={v.id}
+                onClick={() => toggleArg(v.id)}
                 className="px-1.5 py-0.5 rounded text-[10px] transition-colors"
-                style={{ 
+                style={{
                   backgroundColor: isSelected ? v.color + '40' : theme.controlBg,
                   color: isSelected ? v.color : theme.textSecondary,
-                  border: `1px solid ${isSelected ? v.color : 'transparent'}`
-                }}>
+                  border: `1px solid ${isSelected ? v.color : 'transparent'}`,
+                }}
+              >
                 {v.name}
               </button>
             );
@@ -184,21 +306,19 @@ function VisibilitySection({ title, children, defaultOpen = false }: VisibilityS
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div
-      className="rounded-lg overflow-hidden"
-      style={{ backgroundColor: theme.cardBg }}
-    >
+    <div className="rounded-lg overflow-hidden" style={{ backgroundColor: theme.cardBg }}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between px-3 py-2 transition-colors"
         style={{ backgroundColor: isOpen ? theme.controlBg : 'transparent' }}
       >
-        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: theme.textPrimary }}>
+        <span
+          className="text-xs font-semibold uppercase tracking-wider"
+          style={{ color: theme.textPrimary }}
+        >
           {title}
         </span>
-        <span style={{ color: theme.textMuted }}>
-          {isOpen ? '▼' : '▶'}
-        </span>
+        <span style={{ color: theme.textMuted }}>{isOpen ? '▼' : '▶'}</span>
       </button>
       <div className="px-3 pb-2 pt-1" style={{ display: isOpen ? 'block' : 'none' }}>
         {children}
@@ -213,26 +333,64 @@ function SidebarContent(props: SidebarProps) {
   const { theme } = useTheme();
 
   const {
-    renderMode, onToggleRenderMode,
-    vectors, matrices, activeMatrixId, hoveredVectorId, computedResults, numericResults, viewport,
-    onAddVector, onDeleteVector, onUpdateVector, onUpdateVectorColor,
-    onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
-    onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform, onPromoteToVector,
-    vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
-    onAddVector3D, onDeleteVector3D, onUpdateVector3D, onUpdateVectorColor3D,
-    onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
-    onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D, onPromoteToVector3D,
-    visualizerStates, onToggleVisualizer,
-    visualizerArgs, setVisualizerArgs,
+    renderMode,
+    onToggleRenderMode,
+    vectors,
+    matrices,
+    activeMatrixId,
+    hoveredVectorId,
+    computedResults,
+    numericResults,
+    viewport,
+    onAddVector,
+    onAddVectorWithCoords,
+    onDeleteVector,
+    onUpdateVector,
+    onUpdateVectorColor,
+    onAddMatrix,
+    onDeleteMatrix,
+    onUpdateMatrix,
+    onToggleMatrixActive,
+    onAddOperation,
+    onScalarMultiply,
+    onClearResult,
+    onMatrixTransform,
+    onPromoteToVector,
+    vectors3D,
+    matrices3D,
+    activeMatrixId3D,
+    hoveredVectorId3D,
+    computedResults3D,
+    numericResults3D,
+    onAddVector3D,
+    onAddVectorWithCoords3D,
+    onDeleteVector3D,
+    onUpdateVector3D,
+    onUpdateVectorColor3D,
+    onAddMatrix3D,
+    onDeleteMatrix3D,
+    onUpdateMatrix3D,
+    onToggleMatrixActive3D,
+    onAddOperation3D,
+    onScalarMultiply3D,
+    onClearResult3D,
+    onMatrixTransform3D,
+    onPromoteToVector3D,
+    visualizerStates,
+    onToggleVisualizer,
+    visualizerArgs,
+    setVisualizerArgs,
   } = props;
 
   const is3D = renderMode === '3d';
 
+  // Wrap toggle to show warning for high-performance visualizers in 3D
+
   // Geometric properties group
   const geometricItems = [
     { id: 'eigenvectors', label: 'Eigenvectors' },
-  { id: 'basisVectors', label: 'Basis Vectors' },
-    { id: 'determinant', label: 'Determinant Area' },
+    { id: 'basisVectors', label: 'Basis Vectors' },
+    { id: 'determinant', label: 'Determinant Volume' },
     { id: 'spanShading', label: 'Span Shading' },
     { id: 'kernelImage', label: 'Kernel & Image' },
   ];
@@ -246,214 +404,295 @@ function SidebarContent(props: SidebarProps) {
   ];
 
   return (
-<div className="flex flex-col h-full overflow-hidden">
-  {/* Tab bar */}
-  <div className="flex border-b flex-shrink-0" style={{ borderColor: theme.sidebarBorder }}>
-    {(['vectors', 'matrices'] as const).map((tab) => (
-      <button
-        key={tab}
-        onClick={() => setActiveTab(tab)}
-        className="flex-1 px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-200"
-        style={{
-          color: activeTab === tab ? theme.textPrimary : theme.textMuted,
-          backgroundColor: activeTab === tab ? theme.tabActiveBg : 'transparent',
-          borderBottomWidth: '2px',
-          borderBottomColor: activeTab === tab ? theme.accentHighlight : 'transparent',
-        }}
-      >
-        {tab}
-      </button>
-    ))}
-  </div>
+    <div className="flex flex-col h-full overflow-hidden">
+      {/* Tab bar */}
+      <div className="flex border-b flex-shrink-0" style={{ borderColor: theme.sidebarBorder }}>
+        {(['vectors', 'matrices'] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className="flex-1 px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-200"
+            style={{
+              color: activeTab === tab ? theme.textPrimary : theme.textMuted,
+              backgroundColor: activeTab === tab ? theme.tabActiveBg : 'transparent',
+              borderBottomWidth: '2px',
+              borderBottomColor: activeTab === tab ? theme.accentHighlight : 'transparent',
+            }}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
 
-  {/* Scrollable content area - fills remaining space */}
-  <div className="flex-1 overflow-y-auto min-h-0 pb-2">
-    {/* Add button */}
-    <div className="p-3">
-      <button
-        onClick={activeTab === 'vectors' ? (is3D ? onAddVector3D : onAddVector) : (is3D ? onAddMatrix3D : onAddMatrix)}
-        className="w-full py-2 rounded text-xs font-medium transition-colors"
-        style={{
-          backgroundColor: theme.controlBg,
-          color: theme.textPrimary,
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
-        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
-      >
-        + Add {activeTab === 'vectors' ? 'Vector' : 'Matrix'} {is3D && '(3D)'}
-      </button>
-    </div>
+      {/* Scrollable content area - fills remaining space */}
+      <div className="flex-1 overflow-y-auto min-h-0 pb-2">
+        {/* Add button */}
+        <div className="p-3">
+          <button
+            onClick={
+              activeTab === 'vectors'
+                ? is3D
+                  ? onAddVector3D
+                  : onAddVector
+                : is3D
+                  ? onAddMatrix3D
+                  : onAddMatrix
+            }
+            className="w-full py-2 rounded text-xs font-medium transition-colors"
+            style={{
+              backgroundColor: theme.controlBg,
+              color: theme.textPrimary,
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+          >
+            + Add {activeTab === 'vectors' ? 'Vector' : 'Matrix'} {is3D && '(3D)'}
+          </button>
+        </div>
 
-    {/* Card list */}
-    <div className="px-3 pb-2 flex flex-col gap-2">
-      {activeTab === 'vectors' && !is3D && vectors.map((v) => (
-        <VectorCard
-          key={v.id}
-          vector={v}
-          onDelete={onDeleteVector}
-          onUpdate={onUpdateVector}
-          onUpdateColor={onUpdateVectorColor}
-          isHovered={hoveredVectorId === v.id}
-        />
-      ))}
-
-      {activeTab === 'matrices' && !is3D && matrices.map((m) => (
-        <MatrixCard
-          key={m.id}
-          matrix={m}
-          onDelete={onDeleteMatrix}
-          onUpdate={onUpdateMatrix}
-          isActive={activeMatrixId === m.id}
-          onToggleActive={onToggleMatrixActive}
-        />
-      ))}
-
-      {activeTab === 'vectors' && is3D && vectors3D.map((v) => (
-        <VectorCard3D
-          key={v.id}
-          vector={v}
-          onDelete={onDeleteVector3D}
-          onUpdate={onUpdateVector3D}
-          onUpdateColor={onUpdateVectorColor3D}
-          isHovered={hoveredVectorId3D === v.id}
-        />
-      ))}
-
-      {activeTab === 'matrices' && is3D && matrices3D.map((m) => (
-        <MatrixCard3D
-          key={m.id}
-          matrix={m}
-          onDelete={onDeleteMatrix3D}
-          onUpdate={onUpdateMatrix3D}
-          isActive={activeMatrixId3D === m.id}
-          onToggleActive={onToggleMatrixActive3D}
-        />
-      ))}
-    </div>
-
-    {/* Operations panel — always visible */}
-    <OperationsPanel
-      vectors={is3D ? vectors3D : (vectors as any)}
-      matrices={is3D ? matrices3D : (matrices as any)}
-      computedResults={is3D ? computedResults3D : computedResults as any}
-      numericResults={is3D ? numericResults3D : numericResults}
-      onAddOperation={is3D ? onAddOperation3D : onAddOperation}
-      onScalarMultiply={is3D ? onScalarMultiply3D : onScalarMultiply}
-      onClearResult={is3D ? onClearResult3D : onClearResult}
-      onMatrixTransform={is3D ? onMatrixTransform3D : onMatrixTransform}
-      onPromoteToVector={is3D ? onPromoteToVector3D as any : onPromoteToVector}
-      is3D={is3D}
-    />
-
-    {/* Visibility toggles - Grouped */}
-    <div className="px-3 py-2">
-      <h3
-        className="text-xs font-semibold uppercase tracking-wider mb-2"
-        style={{ color: theme.textPrimary, opacity: 0.6 }}
-      >
-        Visibility
-      </h3>
-
-      {/* Group A: Geometric Properties */}
-      <VisibilitySection title="Geometric Properties" defaultOpen={true}>
-        {geometricItems.map(({ id, label }) => {
-          const isActive = !!visualizerStates[id];
-          return (
-            <div key={id}>
-            <div
-              role="checkbox"
-              aria-checked={isActive}
-              tabIndex={0}
-              onClick={() => onToggleVisualizer(id)}
-              onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggleVisualizer(id); } }}
-              className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors mb-1"
-              style={{ backgroundColor: isActive ? theme.controlBg + '40' : 'transparent' }}
-              onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = theme.controlBg + '30'; }}
-              onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              <div
-                className="flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0"
-                style={{
-                  borderColor: isActive ? theme.accentHighlight : theme.textMuted,
-                  backgroundColor: isActive ? theme.accentHighlight : 'transparent',
-                }}
-              >
-                {isActive && (
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                    <path d="M2 5L4.5 7.5L8 3" stroke={theme.sidebarBg} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </div>
-              <span className="text-xs" style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}>
-                {isActive ? <Eye size={12} className="inline mr-1" /> : <EyeOff size={12} className="inline mr-1 opacity-50" />}
-                {label}
-              </span>
-            </div>
-            {isActive && ['spanShading'].includes(id) && (
-              <VisualizerArgsEditor
-                visualizerId={id}
-                vectors={is3D ? vectors3D : (vectors as any)}
-                visualizerArgs={visualizerArgs}
-                setVisualizerArgs={setVisualizerArgs}
-                theme={theme}
+        {/* Card list */}
+        <div className="px-3 pb-2 flex flex-col gap-2">
+          {activeTab === 'vectors' &&
+            !is3D &&
+            vectors.map((v) => (
+              <VectorCard
+                key={v.id}
+                vector={v}
+                onDelete={onDeleteVector}
+                onUpdate={onUpdateVector}
+                onUpdateColor={onUpdateVectorColor}
+                isHovered={hoveredVectorId === v.id}
               />
-            )}
-            </div>
-          );
-        })}
-      </VisibilitySection>
+            ))}
 
-      {/* Group B: Advanced Operations */}
-      <VisibilitySection title="Advanced Operations" defaultOpen={false}>
-        {advancedItems.map(({ id, label }) => {
-          const isActive = !!visualizerStates[id];
-          return (
-            <div key={id}>
-            <div
-              role="checkbox"
-              aria-checked={isActive}
-              tabIndex={0}
-              onClick={() => onToggleVisualizer(id)}
-              onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onToggleVisualizer(id); } }}
-              className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors mb-1"
-              style={{ backgroundColor: isActive ? theme.controlBg + '40' : 'transparent' }}
-              onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = theme.controlBg + '30'; }}
-              onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              <div
-                className="flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0"
-                style={{
-                  borderColor: isActive ? theme.accentHighlight : theme.textMuted,
-                  backgroundColor: isActive ? theme.accentHighlight : 'transparent',
-                }}
-              >
-                {isActive && (
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                    <path d="M2 5L4.5 7.5L8 3" stroke={theme.sidebarBg} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </div>
-              <span className="text-xs" style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}>
-                {isActive ? <Eye size={12} className="inline mr-1" /> : <EyeOff size={12} className="inline mr-1 opacity-50" />}
-                {label}
-              </span>
-            </div>
-            {isActive && ['gramSchmidt', 'projectionSnapper', 'leastSquares'].includes(id) && (
-              <VisualizerArgsEditor
-                visualizerId={id}
-                vectors={is3D ? vectors3D : (vectors as any)}
-                visualizerArgs={visualizerArgs}
-                setVisualizerArgs={setVisualizerArgs}
-                theme={theme}
+          {activeTab === 'matrices' &&
+            !is3D &&
+            matrices.map((m) => (
+              <MatrixCard
+                key={m.id}
+                matrix={m}
+                onDelete={onDeleteMatrix}
+                onUpdate={onUpdateMatrix}
+                isActive={activeMatrixId === m.id}
+                onToggleActive={onToggleMatrixActive}
+                onAddVectorWithCoords={onAddVectorWithCoords}
               />
-            )}
-            </div>
-          );
-        })}
-      </VisibilitySection>
+            ))}
+
+          {activeTab === 'vectors' &&
+            is3D &&
+            vectors3D.map((v) => (
+              <VectorCard3D
+                key={v.id}
+                vector={v}
+                onDelete={onDeleteVector3D}
+                onUpdate={onUpdateVector3D}
+                onUpdateColor={onUpdateVectorColor3D}
+                isHovered={hoveredVectorId3D === v.id}
+              />
+            ))}
+
+          {activeTab === 'matrices' &&
+            is3D &&
+            matrices3D.map((m) => (
+              <MatrixCard3D
+                key={m.id}
+                matrix={m}
+                onDelete={onDeleteMatrix3D}
+                onUpdate={onUpdateMatrix3D}
+                isActive={activeMatrixId3D === m.id}
+                onToggleActive={onToggleMatrixActive3D}
+                onAddVectorWithCoords3D={onAddVectorWithCoords3D}
+              />
+            ))}
+        </div>
+
+        {/* Operations panel — always visible */}
+        <OperationsPanel
+          vectors={is3D ? vectors3D : (vectors as any)}
+          matrices={is3D ? matrices3D : (matrices as any)}
+          computedResults={is3D ? computedResults3D : (computedResults as any)}
+          numericResults={is3D ? numericResults3D : numericResults}
+          onAddOperation={is3D ? onAddOperation3D : onAddOperation}
+          onScalarMultiply={is3D ? onScalarMultiply3D : onScalarMultiply}
+          onClearResult={is3D ? onClearResult3D : onClearResult}
+          onMatrixTransform={is3D ? onMatrixTransform3D : onMatrixTransform}
+          onPromoteToVector={is3D ? (onPromoteToVector3D as any) : onPromoteToVector}
+          is3D={is3D}
+        />
+
+        {/* Visibility toggles - Grouped */}
+        <div className="px-3 py-2">
+          <h3
+            className="text-xs font-semibold uppercase tracking-wider mb-2"
+            style={{ color: theme.textPrimary, opacity: 0.6 }}
+          >
+            Visibility
+          </h3>
+
+          {/* Group A: Geometric Properties */}
+          <VisibilitySection title="Geometric Properties" defaultOpen={true}>
+            {geometricItems.map(({ id, label }) => {
+              const isActive = !!visualizerStates[id];
+              const showsWarning = is3D && needsPerformanceWarning(id, true);
+              return (
+                <div key={id}>
+                  <div
+                    role="checkbox"
+                    aria-checked={isActive}
+                    tabIndex={0}
+                    onClick={() => onToggleVisualizer(id)}
+                    onKeyDown={(e) => {
+                      if (e.key === ' ' || e.key === 'Enter') {
+                        e.preventDefault();
+                        onToggleVisualizer(id);
+                      }
+                    }}
+                    className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors mb-1"
+                    style={{ backgroundColor: isActive ? theme.controlBg + '40' : 'transparent' }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) e.currentTarget.style.backgroundColor = theme.controlBg + '30';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
+                  >
+                    <div
+                      className="flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0"
+                      style={{
+                        borderColor: isActive ? theme.accentHighlight : theme.textMuted,
+                        backgroundColor: isActive ? theme.accentHighlight : 'transparent',
+                      }}
+                    >
+                      {isActive && (
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                          <path
+                            d="M2 5L4.5 7.5L8 3"
+                            stroke={theme.sidebarBg}
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </div>
+                    <span
+                      className="text-xs flex items-center"
+                      style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}
+                    >
+                      {isActive ? (
+                        <Eye size={12} className="inline mr-1" />
+                      ) : (
+                        <EyeOff size={12} className="inline mr-1 opacity-50" />
+                      )}
+                      <span>{label}</span>
+                      {showsWarning && (
+                        <span
+                          title="may cause perfomance issues"
+                          className="ml-1.5 flex items-center"
+                        >
+                          <AlertTriangle size={12} color="#FF5F1F" />
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  {isActive && ['spanShading'].includes(id) && (
+                    <VisualizerArgsEditor
+                      visualizerId={id}
+                      vectors={is3D ? vectors3D : (vectors as any)}
+                      visualizerArgs={visualizerArgs}
+                      setVisualizerArgs={setVisualizerArgs}
+                      theme={theme}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </VisibilitySection>
+
+          {/* Group B: Advanced Operations */}
+          <VisibilitySection title="Advanced Operations" defaultOpen={false}>
+            {advancedItems.map(({ id, label }) => {
+              const isActive = !!visualizerStates[id];
+              const showsWarning = is3D && needsPerformanceWarning(id, true);
+              return (
+                <div key={id}>
+                  <div
+                    role="checkbox"
+                    aria-checked={isActive}
+                    tabIndex={0}
+                    onClick={() => onToggleVisualizer(id)}
+                    onKeyDown={(e) => {
+                      if (e.key === ' ' || e.key === 'Enter') {
+                        e.preventDefault();
+                        onToggleVisualizer(id);
+                      }
+                    }}
+                    className="flex items-center gap-2 cursor-pointer select-none rounded px-2 py-1.5 transition-colors mb-1"
+                    style={{ backgroundColor: isActive ? theme.controlBg + '40' : 'transparent' }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) e.currentTarget.style.backgroundColor = theme.controlBg + '30';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
+                  >
+                    <div
+                      className="flex items-center justify-center w-4 h-4 rounded border transition-colors flex-shrink-0"
+                      style={{
+                        borderColor: isActive ? theme.accentHighlight : theme.textMuted,
+                        backgroundColor: isActive ? theme.accentHighlight : 'transparent',
+                      }}
+                    >
+                      {isActive && (
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                          <path
+                            d="M2 5L4.5 7.5L8 3"
+                            stroke={theme.sidebarBg}
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </div>
+                    <span
+                      className="text-xs flex items-center"
+                      style={{ color: isActive ? theme.textPrimary : theme.textSecondary }}
+                    >
+                      {isActive ? (
+                        <Eye size={12} className="inline mr-1" />
+                      ) : (
+                        <EyeOff size={12} className="inline mr-1 opacity-50" />
+                      )}
+                      <span>{label}</span>
+                      {showsWarning && (
+                        <span
+                          title="may cause perfomance issues"
+                          className="ml-1.5 flex items-center"
+                        >
+                          <AlertTriangle size={12} color="#FF5F1F" />
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  {isActive &&
+                    ['gramSchmidt', 'projectionSnapper', 'leastSquares'].includes(id) && (
+                      <VisualizerArgsEditor
+                        visualizerId={id}
+                        vectors={is3D ? vectors3D : (vectors as any)}
+                        visualizerArgs={visualizerArgs}
+                        setVisualizerArgs={setVisualizerArgs}
+                        theme={theme}
+                      />
+                    )}
+                </div>
+              );
+            })}
+          </VisibilitySection>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
   );
 }
 
@@ -471,6 +710,7 @@ export function Sidebar({
   numericResults,
   viewport,
   onAddVector,
+  onAddVectorWithCoords,
   onDeleteVector,
   onUpdateVector,
   onUpdateVectorColor,
@@ -489,6 +729,7 @@ export function Sidebar({
   computedResults3D,
   numericResults3D,
   onAddVector3D,
+  onAddVectorWithCoords3D,
   onDeleteVector3D,
   onUpdateVector3D,
   onUpdateVectorColor3D,
@@ -521,16 +762,55 @@ export function Sidebar({
   }, [sidebarOpen, onSidebarClose]);
 
   const allProps = {
-    renderMode, onToggleRenderMode, sidebarOpen, onSidebarClose,
-    vectors, matrices, activeMatrixId, hoveredVectorId, computedResults, numericResults, viewport,
-    onAddVector, onDeleteVector, onUpdateVector, onUpdateVectorColor,
-    onAddMatrix, onDeleteMatrix, onUpdateMatrix, onToggleMatrixActive,
-    onAddOperation, onScalarMultiply, onClearResult, onMatrixTransform, onPromoteToVector,
-    vectors3D, matrices3D, activeMatrixId3D, hoveredVectorId3D, computedResults3D, numericResults3D,
-    onAddVector3D, onDeleteVector3D, onUpdateVector3D, onUpdateVectorColor3D,
-    onAddMatrix3D, onDeleteMatrix3D, onUpdateMatrix3D, onToggleMatrixActive3D,
-    onAddOperation3D, onScalarMultiply3D, onClearResult3D, onMatrixTransform3D, onPromoteToVector3D,
-    visualizerStates, onToggleVisualizer, visualizerArgs, setVisualizerArgs,
+    renderMode,
+    onToggleRenderMode,
+    sidebarOpen,
+    onSidebarClose,
+    vectors,
+    matrices,
+    activeMatrixId,
+    hoveredVectorId,
+    computedResults,
+    numericResults,
+    viewport,
+    onAddVector,
+    onAddVectorWithCoords,
+    onDeleteVector,
+    onUpdateVector,
+    onUpdateVectorColor,
+    onAddMatrix,
+    onDeleteMatrix,
+    onUpdateMatrix,
+    onToggleMatrixActive,
+    onAddOperation,
+    onScalarMultiply,
+    onClearResult,
+    onMatrixTransform,
+    onPromoteToVector,
+    vectors3D,
+    matrices3D,
+    activeMatrixId3D,
+    hoveredVectorId3D,
+    computedResults3D,
+    numericResults3D,
+    onAddVector3D,
+    onAddVectorWithCoords3D,
+    onDeleteVector3D,
+    onUpdateVector3D,
+    onUpdateVectorColor3D,
+    onAddMatrix3D,
+    onDeleteMatrix3D,
+    onUpdateMatrix3D,
+    onToggleMatrixActive3D,
+    onAddOperation3D,
+    onScalarMultiply3D,
+    onClearResult3D,
+    onMatrixTransform3D,
+    onPromoteToVector3D,
+    visualizerStates,
+    onToggleVisualizer,
+    visualizerArgs,
+    setVisualizerArgs,
   };
 
   return (
@@ -548,7 +828,8 @@ export function Sidebar({
       <div
         className={`fixed inset-y-0 left-0 z-50 flex flex-col h-full pt-14 transition-transform duration-300 ease-in-out lg:hidden ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
         style={{
-          width: '280px', flexShrink: 0,
+          width: '280px',
+          flexShrink: 0,
           backgroundColor: theme.sidebarBg,
           borderRight: `1px solid ${theme.sidebarBorder}`,
         }}
@@ -560,7 +841,8 @@ export function Sidebar({
       <div
         className="hidden lg:flex lg:flex-col lg:overflow-hidden pt-14"
         style={{
-          width: '280px', flexShrink: 0,
+          width: '280px',
+          flexShrink: 0,
           height: '100%',
           minWidth: '280px',
           backgroundColor: theme.sidebarBg,

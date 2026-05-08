@@ -9,6 +9,7 @@
 
 export interface Vector2D {
   id: string;
+  name?: string;
   x: number;
   y: number;
   color?: string;
@@ -16,6 +17,7 @@ export interface Vector2D {
 
 export interface Vector3D {
   id: string;
+  name?: string;
   x: number;
   y: number;
   z: number;
@@ -24,6 +26,7 @@ export interface Vector3D {
 
 export interface Matrix3x3 {
   id: string;
+  name?: string;
   m00: number;
   m01: number;
   m02: number;
@@ -38,6 +41,7 @@ export interface Matrix3x3 {
 
 export interface Transformation {
   id: string;
+  name?: string;
   type: string;
   params: Record<string, number>;
 }
@@ -129,12 +133,13 @@ export class ExportCode {
         const x = this.formatNumber(vector.x);
         const y = this.formatNumber(vector.y);
         const is3D = 'z' in vector && vector.z !== undefined;
-        const comment = this.config.includeComments ? ` # ${vector.id}` : '';
+        const comment = this.config.includeComments ? ` # ${vector.name || vector.id}` : '';
+        const varName = this.getValidIdentifier(vector.name, vector.id, 'vec');
         if (is3D) {
           const z = this.formatNumber((vector as Vector3D).z);
-          lines.push(`${vector.id} = np.array([${x}, ${y}, ${z}])${comment}`);
+          lines.push(`${varName} = np.array([${x}, ${y}, ${z}])${comment}`);
         } else {
-          lines.push(`${vector.id} = np.array([${x}, ${y}])${comment}`);
+          lines.push(`${varName} = np.array([${x}, ${y}])${comment}`);
         }
       }
     } else if (this.config.pythonFormat === 'sympy') {
@@ -149,12 +154,13 @@ export class ExportCode {
         const x = this.formatNumber(vector.x);
         const y = this.formatNumber(vector.y);
         const is3D = 'z' in vector && vector.z !== undefined;
-        const comment = this.config.includeComments ? ` # ${vector.id}` : '';
+        const comment = this.config.includeComments ? ` # ${vector.name || vector.id}` : '';
+        const varName = this.getValidIdentifier(vector.name, vector.id, 'vec');
         if (is3D) {
           const z = this.formatNumber((vector as Vector3D).z);
-          lines.push(`${vector.id} = Matrix([${x}, ${y}, ${z}])${comment}`);
+          lines.push(`${varName} = Matrix([${x}, ${y}, ${z}])${comment}`);
         } else {
-          lines.push(`${vector.id} = Matrix([${x}, ${y}])${comment}`);
+          lines.push(`${varName} = Matrix([${x}, ${y}])${comment}`);
         }
       }
     } else {
@@ -166,12 +172,13 @@ export class ExportCode {
         const x = this.formatNumber(vector.x);
         const y = this.formatNumber(vector.y);
         const is3D = 'z' in vector && vector.z !== undefined;
-        const comment = this.config.includeComments ? ` # ${vector.id}` : '';
+        const comment = this.config.includeComments ? ` # ${vector.name || vector.id}` : '';
+        const varName = this.getValidIdentifier(vector.name, vector.id, 'vec');
         if (is3D) {
           const z = this.formatNumber((vector as Vector3D).z);
-          lines.push(`${vector.id} = [${x}, ${y}, ${z}]${comment}`);
+          lines.push(`${varName} = [${x}, ${y}, ${z}]${comment}`);
         } else {
-          lines.push(`${vector.id} = [${x}, ${y}]${comment}`);
+          lines.push(`${varName} = [${x}, ${y}]${comment}`);
         }
       }
     }
@@ -197,9 +204,10 @@ export class ExportCode {
       }
 
       for (const matrix of matrices) {
-        const comment = this.config.includeComments ? ` # ${matrix.id}` : '';
+        const comment = this.config.includeComments ? ` # ${matrix.name || matrix.id}` : '';
+        const varName = this.getValidIdentifier(matrix.name, matrix.id, 'mat');
         const m = this.formatMatrix(matrix);
-        lines.push(`${matrix.id} = np.array([`);
+        lines.push(`${varName} = np.array([`);
         lines.push(`  [${m[0][0]}, ${m[0][1]}, ${m[0][2]}],`);
         lines.push(`  [${m[1][0]}, ${m[1][1]}, ${m[1][2]}],`);
         lines.push(`  [${m[2][0]}, ${m[2][1]}, ${m[2][2]}]`);
@@ -214,9 +222,10 @@ export class ExportCode {
       }
 
       for (const matrix of matrices) {
-        const comment = this.config.includeComments ? ` # ${matrix.id}` : '';
+        const comment = this.config.includeComments ? ` # ${matrix.name || matrix.id}` : '';
+        const varName = this.getValidIdentifier(matrix.name, matrix.id, 'mat');
         const m = this.formatMatrix(matrix);
-        lines.push(`${matrix.id} = Matrix([`);
+        lines.push(`${varName} = Matrix([`);
         lines.push(`  [${m[0][0]}, ${m[0][1]}, ${m[0][2]}],`);
         lines.push(`  [${m[1][0]}, ${m[1][1]}, ${m[1][2]}],`);
         lines.push(`  [${m[2][0]}, ${m[2][1]}, ${m[2][2]}]`);
@@ -228,9 +237,10 @@ export class ExportCode {
       }
 
       for (const matrix of matrices) {
-        const comment = this.config.includeComments ? ` # ${matrix.id}` : '';
+        const comment = this.config.includeComments ? ` # ${matrix.name || matrix.id}` : '';
+        const varName = this.getValidIdentifier(matrix.name, matrix.id, 'mat');
         const m = this.formatMatrix(matrix);
-        lines.push(`${matrix.id} = [`);
+        lines.push(`${varName} = [`);
         lines.push(`  [${m[0][0]}, ${m[0][1]}, ${m[0][2]}],`);
         lines.push(`  [${m[1][0]}, ${m[1][1]}, ${m[1][2]}],`);
         lines.push(`  [${m[2][0]}, ${m[2][1]}, ${m[2][2]}]`);
@@ -573,7 +583,8 @@ export class ExportCode {
   // ==================== Helper Methods ====================
 
   private formatNumber(num: number): string {
-    const rounded = Math.round(num * Math.pow(10, this.config.precision)) / Math.pow(10, this.config.precision);
+    const rounded =
+      Math.round(num * Math.pow(10, this.config.precision)) / Math.pow(10, this.config.precision);
     return rounded.toString();
   }
 
@@ -583,6 +594,20 @@ export class ExportCode {
       [this.round(m.m10), this.round(m.m11), this.round(m.m12)],
       [this.round(m.m20), this.round(m.m21), this.round(m.m22)],
     ];
+  }
+
+  private getValidIdentifier(name: string | undefined, id: string, prefix: string): string {
+    if (name) {
+      // Replace non-alphanumeric characters with underscores
+      let sanitized = name.replace(/[^a-zA-Z0-9_]/g, '_');
+      // Ensure it doesn't start with a number
+      if (/^[0-9]/.test(sanitized)) {
+        sanitized = `${prefix}_${sanitized}`;
+      }
+      return sanitized;
+    }
+    // Fallback if name is not provided
+    return `${prefix}_${id.replace(/[^a-zA-Z0-9_]/g, '_')}`;
   }
 
   private round(value: number): number {

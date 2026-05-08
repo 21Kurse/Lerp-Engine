@@ -411,7 +411,10 @@ describe('migrations', () => {
       transformations: [],
     };
 
-    localStorage.setItem(storageKey, JSON.stringify({ version: 0, timestamp: Date.now(), state: oldState }));
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ version: 0, timestamp: Date.now(), state: oldState })
+    );
 
     // Restore should trigger migration
     const result = sync.restoreState();
@@ -447,7 +450,10 @@ describe('migrations', () => {
       viewState: { zoom: 1, panX: 0, panY: 0 },
     };
 
-    localStorage.setItem(storageKey, JSON.stringify({ version: 1, timestamp: Date.now(), state: oldState }));
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ version: 1, timestamp: Date.now(), state: oldState })
+    );
 
     sync.restoreState();
     expect(migrationCalled).toHaveBeenCalled();
@@ -604,13 +610,21 @@ describe('state structure', () => {
   test('should preserve full state structure', () => {
     const state: WorkspaceState = {
       vectors: [{ id: 'v1', x: 10, y: 20, color: '#ff0000' }],
-      matrices: [{
-        id: 'm1',
-        m00: 1, m01: 0, m02: 0,
-        m10: 0, m11: 1, m12: 0,
-        m20: 0, m21: 0, m22: 1,
-        color: '#00ff00',
-      }],
+      matrices: [
+        {
+          id: 'm1',
+          m00: 1,
+          m01: 0,
+          m02: 0,
+          m10: 0,
+          m11: 1,
+          m12: 0,
+          m20: 0,
+          m21: 0,
+          m22: 1,
+          color: '#00ff00',
+        },
+      ],
       transformations: [{ id: 't1', type: 'rotate', params: { angle: Math.PI / 2 } }],
       settings: {
         showGrid: true,

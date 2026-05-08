@@ -123,13 +123,15 @@ export class KernelImage {
       kernelVector = { x: b / mag, y: -a / mag };
     } else if (Math.abs(b) > 1e-10) {
       // ax + by = 0 with b ≠ 0
-      kernelVector = { x: 1, y: 0 };
+      const mag = Math.sqrt(b * b + a * a);
+      kernelVector = { x: b / mag, y: -a / mag };
     } else if (Math.abs(c) > Math.abs(d)) {
       // Use second row
       const mag = Math.sqrt(d * d + c * c);
       kernelVector = { x: d / mag, y: -c / mag };
-    } else {
-      kernelVector = { x: 0, y: 1 };
+    } else if (Math.abs(d) > 1e-10) {
+      const mag = Math.sqrt(d * d + c * c);
+      kernelVector = { x: d / mag, y: -c / mag };
     }
 
     // Image is the column space (span of columns)
@@ -286,12 +288,7 @@ export class KernelImage {
   /**
    * Draw arrowhead at position.
    */
-  private drawArrowhead(
-    x: number,
-    y: number,
-    angle: number,
-    color: string
-  ): void {
+  private drawArrowhead(x: number, y: number, angle: number, color: string): void {
     const headLen = 10;
 
     this.ctx.beginPath();
@@ -316,22 +313,10 @@ export class KernelImage {
     const { a, b, c, d } = this.matrix;
 
     // Transform i-hat (1, 0) -> (a, c)
-    this.drawArrow(
-      centerX,
-      centerY,
-      centerX + a * scale,
-      centerY + c * scale,
-      '#e74c3c'
-    );
+    this.drawArrow(centerX, centerY, centerX + a * scale, centerY + c * scale, '#e74c3c');
 
     // Transform j-hat (0, 1) -> (b, d)
-    this.drawArrow(
-      centerX,
-      centerY,
-      centerX + b * scale,
-      centerY + d * scale,
-      '#3498db'
-    );
+    this.drawArrow(centerX, centerY, centerX + b * scale, centerY + d * scale, '#3498db');
   }
 
   /**

@@ -9,48 +9,19 @@ import {
   ComplexResult,
 } from '../../../src/features/visualizers/ComplexPlane';
 
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-  globalAlpha: number = 1;
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  closePath() {}
-  fillText() {}
-  arc() {}
-}
+// Mock canvas for Node environment - satisfies HTMLCanvasElement interface
+const createMockCanvas = (): HTMLCanvasElement => {
+  const canvas = document.createElement('canvas');
+  return canvas;
+};
 
 describe('ComplexPlane', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should create instance', () => {
@@ -58,7 +29,7 @@ describe('ComplexPlane', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryPlane = createComplexPlane(canvas as unknown as HTMLCanvasElement);
+    const factoryPlane = createComplexPlane(canvas);
     expect(factoryPlane).toBeInstanceOf(ComplexPlane);
   });
 
@@ -69,12 +40,12 @@ describe('ComplexPlane', () => {
 });
 
 describe('addPoint', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should add complex point', () => {
@@ -101,12 +72,12 @@ describe('addPoint', () => {
 });
 
 describe('clearPoints', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should clear all points', () => {
@@ -119,12 +90,12 @@ describe('clearPoints', () => {
 });
 
 describe('setPoints', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should set points from array', () => {
@@ -141,12 +112,12 @@ describe('setPoints', () => {
 });
 
 describe('getPointResult', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should return null for invalid index', () => {
@@ -184,17 +155,17 @@ describe('getPointResult', () => {
     const result = plane.getPointResult(0);
 
     expect(result?.magnitude).toBeCloseTo(Math.sqrt(2));
-    expect(result?.phase).toBeCloseTo(-3 * Math.PI / 4, 5);
+    expect(result?.phase).toBeCloseTo((-3 * Math.PI) / 4, 5);
   });
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should render without errors', () => {
@@ -228,12 +199,12 @@ describe('render', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should update configuration', () => {
@@ -258,12 +229,12 @@ describe('setConfig', () => {
 });
 
 describe('getConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should return current configuration', () => {
@@ -326,12 +297,12 @@ describe('ComplexResult interface', () => {
 });
 
 describe('complex number operations', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should handle unit circle points', () => {
@@ -371,12 +342,12 @@ describe('complex number operations', () => {
 });
 
 describe('phase calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let plane: ComplexPlane;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    plane = new ComplexPlane(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    plane = new ComplexPlane(canvas);
   });
 
   test('should calculate phase for first quadrant', () => {
@@ -388,13 +359,13 @@ describe('phase calculation', () => {
   test('should calculate phase for second quadrant', () => {
     plane.addPoint(-1, 1);
     const result = plane.getPointResult(0);
-    expect(result?.phase).toBeCloseTo(3 * Math.PI / 4, 5);
+    expect(result?.phase).toBeCloseTo((3 * Math.PI) / 4, 5);
   });
 
   test('should calculate phase for third quadrant', () => {
     plane.addPoint(-1, -1);
     const result = plane.getPointResult(0);
-    expect(result?.phase).toBeCloseTo(-3 * Math.PI / 4, 5);
+    expect(result?.phase).toBeCloseTo((-3 * Math.PI) / 4, 5);
   });
 
   test('should calculate phase for fourth quadrant', () => {

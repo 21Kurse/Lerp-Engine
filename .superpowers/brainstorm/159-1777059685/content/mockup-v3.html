@@ -1,69 +1,279 @@
 <h2>Aligned Grid Mockup</h2>
-<p class="subtitle">Axes and grid lines are now unified — every numbered tick sits exactly on a major grid intersection</p>
+<p class="subtitle">
+  Axes and grid lines are now unified — every numbered tick sits exactly on a major grid
+  intersection
+</p>
 
-<div class="mockup" style="max-width:900px; margin: 1rem auto;">
-  <div class="mockup-header" style="background:#1a1a2e; color:#e0e0e0; padding:0.5rem 1rem; display:flex; align-items:center; gap:0.75rem;">
-    <span style="font-size:1.1rem;">→</span>
+<div class="mockup" style="max-width: 900px; margin: 1rem auto">
+  <div
+    class="mockup-header"
+    style="
+      background: #1a1a2e;
+      color: #e0e0e0;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    "
+  >
+    <span style="font-size: 1.1rem">→</span>
     <strong>Vector Visualizer</strong>
-    <span style="margin-left:auto; font-size:0.8rem; opacity:0.6;">2D Mode</span>
+    <span style="margin-left: auto; font-size: 0.8rem; opacity: 0.6">2D Mode</span>
   </div>
-  <div style="display:flex; height:450px; background:#161625;">
+  <div style="display: flex; height: 450px; background: #161625">
     <!-- Sidebar -->
-    <div style="width:260px; background:#1a1a2e; border-right:1px solid #2a2a4a; padding:1rem; overflow-y:auto; color:#c8c8d8;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-        <span style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5;">Vectors</span>
-        <button style="background:#2a4a3a; color:#4ecdc4; border:none; padding:0.2rem 0.5rem; border-radius:4px; font-size:0.75rem; cursor:pointer;">+ Add</button>
+    <div
+      style="
+        width: 260px;
+        background: #1a1a2e;
+        border-right: 1px solid #2a2a4a;
+        padding: 1rem;
+        overflow-y: auto;
+        color: #c8c8d8;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 0.5rem;
+        "
+      >
+        <span
+          style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.5"
+          >Vectors</span
+        >
+        <button
+          style="
+            background: #2a4a3a;
+            color: #4ecdc4;
+            border: none;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+          "
+        >
+          + Add
+        </button>
       </div>
 
-      <div style="background:#252545; border-radius:8px; padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid #ff6b6b;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-weight:bold; color:#ff6b6b;">a⃗</span>
-          <button style="background:none; border:none; color:#ff4444; cursor:pointer; font-size:0.85rem; opacity:0.7;">×</button>
+      <div
+        style="
+          background: #252545;
+          border-radius: 8px;
+          padding: 0.75rem;
+          margin-bottom: 0.75rem;
+          border-left: 3px solid #ff6b6b;
+        "
+      >
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-weight: bold; color: #ff6b6b">a⃗</span>
+          <button
+            style="
+              background: none;
+              border: none;
+              color: #ff4444;
+              cursor: pointer;
+              font-size: 0.85rem;
+              opacity: 0.7;
+            "
+          >
+            ×
+          </button>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">x: 3</div>
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">y: 4</div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            x: 3
+          </div>
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            y: 4
+          </div>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.4rem; font-size:0.75rem; opacity:0.6;">
+        <div
+          style="display: flex; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.75rem; opacity: 0.6"
+        >
           <span>|a⃗| = 5.00</span><span>θ = 53.1°</span>
         </div>
       </div>
 
-      <div style="background:#252545; border-radius:8px; padding:0.75rem; margin-bottom:0.75rem; border-left:3px solid #4ecdc4;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-weight:bold; color:#4ecdc4;">b⃗</span>
-          <button style="background:none; border:none; color:#ff4444; cursor:pointer; font-size:0.85rem; opacity:0.7;">×</button>
+      <div
+        style="
+          background: #252545;
+          border-radius: 8px;
+          padding: 0.75rem;
+          margin-bottom: 0.75rem;
+          border-left: 3px solid #4ecdc4;
+        "
+      >
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-weight: bold; color: #4ecdc4">b⃗</span>
+          <button
+            style="
+              background: none;
+              border: none;
+              color: #ff4444;
+              cursor: pointer;
+              font-size: 0.85rem;
+              opacity: 0.7;
+            "
+          >
+            ×
+          </button>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">x: -2</div>
-          <div style="flex:1; background:#1a1a2e; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem;">y: 1</div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            x: -2
+          </div>
+          <div
+            style="
+              flex: 1;
+              background: #1a1a2e;
+              border-radius: 4px;
+              padding: 0.3rem 0.5rem;
+              font-size: 0.8rem;
+            "
+          >
+            y: 1
+          </div>
         </div>
-        <div style="display:flex; gap:0.5rem; margin-top:0.4rem; font-size:0.75rem; opacity:0.6;">
+        <div
+          style="display: flex; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.75rem; opacity: 0.6"
+        >
           <span>|b⃗| = 2.24</span><span>θ = 153.4°</span>
         </div>
       </div>
 
-      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin:1rem 0 0.5rem;">Operations</div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
-        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Dot Product</span>
-        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Cross Product</span>
-        <span style="background:#2a2a4a; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem;">Normalize</span>
+      <div
+        style="
+          font-size: 0.7rem;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          opacity: 0.5;
+          margin: 1rem 0 0.5rem;
+        "
+      >
+        Operations
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.4rem">
+        <span
+          style="
+            background: #2a2a4a;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+          "
+          >Dot Product</span
+        >
+        <span
+          style="
+            background: #2a2a4a;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+          "
+          >Cross Product</span
+        >
+        <span
+          style="
+            background: #2a2a4a;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+          "
+          >Normalize</span
+        >
       </div>
 
-      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; opacity:0.5; margin:1rem 0 0.5rem;">Grid</div>
-      <div style="display:flex; gap:0.3rem; font-size:0.8rem; align-items:center;">
-        <span style="opacity:0.6;">Zoom:</span>
-        <button style="background:#2a2a4a; border:none; color:#c8c8d8; width:24px; height:24px; border-radius:4px; cursor:pointer;">−</button>
-        <span style="min-width:35px; text-align:center;">1.0x</span>
-        <button style="background:#2a2a4a; border:none; color:#c8c8d8; width:24px; height:24px; border-radius:4px; cursor:pointer;">+</button>
+      <div
+        style="
+          font-size: 0.7rem;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          opacity: 0.5;
+          margin: 1rem 0 0.5rem;
+        "
+      >
+        Grid
       </div>
-      <div style="font-size:0.7rem; opacity:0.5; margin-top:0.3rem;">Scroll to zoom • Drag grid to pan</div>
-      <button style="margin-top:0.5rem; background:#2a2a4a; color:#c8c8d8; border:none; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.75rem; cursor:pointer; width:100%;">Reset View</button>
+      <div style="display: flex; gap: 0.3rem; font-size: 0.8rem; align-items: center">
+        <span style="opacity: 0.6">Zoom:</span>
+        <button
+          style="
+            background: #2a2a4a;
+            border: none;
+            color: #c8c8d8;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
+          −
+        </button>
+        <span style="min-width: 35px; text-align: center">1.0x</span>
+        <button
+          style="
+            background: #2a2a4a;
+            border: none;
+            color: #c8c8d8;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
+          +
+        </button>
+      </div>
+      <div style="font-size: 0.7rem; opacity: 0.5; margin-top: 0.3rem">
+        Scroll to zoom • Drag grid to pan
+      </div>
+      <button
+        style="
+          margin-top: 0.5rem;
+          background: #2a2a4a;
+          color: #c8c8d8;
+          border: none;
+          padding: 0.3rem 0.6rem;
+          border-radius: 4px;
+          font-size: 0.75rem;
+          cursor: pointer;
+          width: 100%;
+        "
+      >
+        Reset View
+      </button>
     </div>
 
     <!-- Canvas area — unified grid -->
-    <div style="flex:1; position:relative; background:#f8f9fa; overflow:hidden; cursor:grab;">
-      <svg viewBox="0 0 640 450" width="100%" height="100%" style="background:#fafbfc;">
+    <div style="flex: 1; position: relative; background: #f8f9fa; overflow: hidden; cursor: grab">
+      <svg viewBox="0 0 640 450" width="100%" height="100%" style="background: #fafbfc">
         <!--
           Coordinate system:
           - Origin at SVG (320, 270)
@@ -73,93 +283,139 @@
         -->
         <defs>
           <!-- Minor grid: 30px squares -->
-          <pattern id="minorGrid" width="30" height="30" patternUnits="userSpaceOnUse" x="320" y="270">
-            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#eee" stroke-width="0.5"/>
+          <pattern
+            id="minorGrid"
+            width="30"
+            height="30"
+            patternUnits="userSpaceOnUse"
+            x="320"
+            y="270"
+          >
+            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#eee" stroke-width="0.5" />
           </pattern>
           <!-- Major grid: 60px squares — aligns with numbered axis ticks -->
-          <pattern id="majorGrid" width="60" height="60" patternUnits="userSpaceOnUse" x="320" y="270">
-            <rect width="60" height="60" fill="url(#minorGrid)"/>
-            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#ddd" stroke-width="1"/>
+          <pattern
+            id="majorGrid"
+            width="60"
+            height="60"
+            patternUnits="userSpaceOnUse"
+            x="320"
+            y="270"
+          >
+            <rect width="60" height="60" fill="url(#minorGrid)" />
+            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#ddd" stroke-width="1" />
           </pattern>
         </defs>
 
         <!-- Full grid background — offset so origin (320,270) is a major intersection -->
-        <rect x="0" y="0" width="640" height="450" fill="url(#majorGrid)" opacity="0"/>
+        <rect x="0" y="0" width="640" height="450" fill="url(#majorGrid)" opacity="0" />
 
         <!-- Draw all vertical minor grid lines (every 30px from origin) -->
         <g stroke="#eee" stroke-width="0.5">
           <!-- right of origin: +0.5, +1.5, +2.5, ... -->
-          <line x1="350" y1="0" x2="350" y2="450"/>
-          <line x1="410" y1="0" x2="410" y2="450"/>
-          <line x1="470" y1="0" x2="470" y2="450"/>
-          <line x1="530" y1="0" x2="530" y2="450"/>
-          <line x1="590" y1="0" x2="590" y2="450"/>
+          <line x1="350" y1="0" x2="350" y2="450" />
+          <line x1="410" y1="0" x2="410" y2="450" />
+          <line x1="470" y1="0" x2="470" y2="450" />
+          <line x1="530" y1="0" x2="530" y2="450" />
+          <line x1="590" y1="0" x2="590" y2="450" />
           <!-- left of origin -->
-          <line x1="290" y1="0" x2="290" y2="450"/>
-          <line x1="230" y1="0" x2="230" y2="450"/>
-          <line x1="170" y1="0" x2="170" y2="450"/>
-          <line x1="110" y1="0" x2="110" y2="450"/>
-          <line x1="50"  y1="0" x2="50"  y2="450"/>
+          <line x1="290" y1="0" x2="290" y2="450" />
+          <line x1="230" y1="0" x2="230" y2="450" />
+          <line x1="170" y1="0" x2="170" y2="450" />
+          <line x1="110" y1="0" x2="110" y2="450" />
+          <line x1="50" y1="0" x2="50" y2="450" />
         </g>
 
         <!-- Draw all vertical major grid lines (every 60px from origin) — these align with numbered ticks -->
         <g stroke="#ddd" stroke-width="1">
-          <line x1="380" y1="0" x2="380" y2="450"/>  <!-- +1 -->
-          <line x1="440" y1="0" x2="440" y2="450"/>  <!-- +2 -->
-          <line x1="500" y1="0" x2="500" y2="450"/>  <!-- +3 -->
-          <line x1="560" y1="0" x2="560" y2="450"/>  <!-- +4 -->
-          <line x1="620" y1="0" x2="620" y2="450"/>  <!-- +5 -->
-          <line x1="260" y1="0" x2="260" y2="450"/>  <!-- -1 -->
-          <line x1="200" y1="0" x2="200" y2="450"/>  <!-- -2 -->
-          <line x1="140" y1="0" x2="140" y2="450"/>  <!-- -3 -->
-          <line x1="80"  y1="0" x2="80"  y2="450"/>  <!-- -4 -->
+          <line x1="380" y1="0" x2="380" y2="450" />
+          <!-- +1 -->
+          <line x1="440" y1="0" x2="440" y2="450" />
+          <!-- +2 -->
+          <line x1="500" y1="0" x2="500" y2="450" />
+          <!-- +3 -->
+          <line x1="560" y1="0" x2="560" y2="450" />
+          <!-- +4 -->
+          <line x1="620" y1="0" x2="620" y2="450" />
+          <!-- +5 -->
+          <line x1="260" y1="0" x2="260" y2="450" />
+          <!-- -1 -->
+          <line x1="200" y1="0" x2="200" y2="450" />
+          <!-- -2 -->
+          <line x1="140" y1="0" x2="140" y2="450" />
+          <!-- -3 -->
+          <line x1="80" y1="0" x2="80" y2="450" />
+          <!-- -4 -->
         </g>
 
         <!-- Draw all horizontal minor grid lines (every 30px from origin) -->
         <g stroke="#eee" stroke-width="0.5">
-          <line x1="0" y1="240" x2="640" y2="240"/>  <!-- +0.5 up -->
-          <line x1="0" y1="180" x2="640" y2="180"/>
-          <line x1="0" y1="120" x2="640" y2="120"/>
-          <line x1="0" y1="60"  x2="640" y2="60"/>
-          <line x1="0" y1="300" x2="640" y2="300"/>  <!-- -0.5 down -->
-          <line x1="0" y1="360" x2="640" y2="360"/>
-          <line x1="0" y1="420" x2="640" y2="420"/>
+          <line x1="0" y1="240" x2="640" y2="240" />
+          <!-- +0.5 up -->
+          <line x1="0" y1="180" x2="640" y2="180" />
+          <line x1="0" y1="120" x2="640" y2="120" />
+          <line x1="0" y1="60" x2="640" y2="60" />
+          <line x1="0" y1="300" x2="640" y2="300" />
+          <!-- -0.5 down -->
+          <line x1="0" y1="360" x2="640" y2="360" />
+          <line x1="0" y1="420" x2="640" y2="420" />
         </g>
 
         <!-- Draw all horizontal major grid lines (every 60px from origin) -->
         <g stroke="#ddd" stroke-width="1">
-          <line x1="0" y1="210" x2="640" y2="210"/>  <!-- +1 -->
-          <line x1="0" y1="150" x2="640" y2="150"/>  <!-- +2 -->
-          <line x1="0" y1="90"  x2="640" y2="90"/>   <!-- +3 -->
-          <line x1="0" y1="30"  x2="640" y2="30"/>   <!-- +4 -->
-          <line x1="0" y1="330" x2="640" y2="330"/>  <!-- -1 -->
-          <line x1="0" y1="390" x2="640" y2="390"/>  <!-- -2 -->
+          <line x1="0" y1="210" x2="640" y2="210" />
+          <!-- +1 -->
+          <line x1="0" y1="150" x2="640" y2="150" />
+          <!-- +2 -->
+          <line x1="0" y1="90" x2="640" y2="90" />
+          <!-- +3 -->
+          <line x1="0" y1="30" x2="640" y2="30" />
+          <!-- +4 -->
+          <line x1="0" y1="330" x2="640" y2="330" />
+          <!-- -1 -->
+          <line x1="0" y1="390" x2="640" y2="390" />
+          <!-- -2 -->
         </g>
 
         <!-- Axes (drawn on top of grid, exactly along the origin major lines) -->
-        <line x1="320" y1="0"   x2="320" y2="450" stroke="#999" stroke-width="1.5"/>
-        <line x1="0"   y1="270" x2="640" y2="270" stroke="#999" stroke-width="1.5"/>
+        <line x1="320" y1="0" x2="320" y2="450" stroke="#999" stroke-width="1.5" />
+        <line x1="0" y1="270" x2="640" y2="270" stroke="#999" stroke-width="1.5" />
 
         <!-- Tick marks — exactly on major grid intersections -->
         <g stroke="#999" stroke-width="1">
           <!-- X axis ticks (at every 60px from origin) -->
-          <line x1="380" y1="267" x2="380" y2="273"/>  <!-- +1 -->
-          <line x1="440" y1="267" x2="440" y2="273"/>  <!-- +2 -->
-          <line x1="500" y1="267" x2="500" y2="273"/>  <!-- +3 -->
-          <line x1="560" y1="267" x2="560" y2="273"/>  <!-- +4 -->
-          <line x1="620" y1="267" x2="620" y2="273"/>  <!-- +5 -->
-          <line x1="260" y1="267" x2="260" y2="273"/>  <!-- -1 -->
-          <line x1="200" y1="267" x2="200" y2="273"/>  <!-- -2 -->
-          <line x1="140" y1="267" x2="140" y2="273"/>  <!-- -3 -->
-          <line x1="80"  y1="267" x2="80"  y2="273"/>  <!-- -4 -->
+          <line x1="380" y1="267" x2="380" y2="273" />
+          <!-- +1 -->
+          <line x1="440" y1="267" x2="440" y2="273" />
+          <!-- +2 -->
+          <line x1="500" y1="267" x2="500" y2="273" />
+          <!-- +3 -->
+          <line x1="560" y1="267" x2="560" y2="273" />
+          <!-- +4 -->
+          <line x1="620" y1="267" x2="620" y2="273" />
+          <!-- +5 -->
+          <line x1="260" y1="267" x2="260" y2="273" />
+          <!-- -1 -->
+          <line x1="200" y1="267" x2="200" y2="273" />
+          <!-- -2 -->
+          <line x1="140" y1="267" x2="140" y2="273" />
+          <!-- -3 -->
+          <line x1="80" y1="267" x2="80" y2="273" />
+          <!-- -4 -->
 
           <!-- Y axis ticks (at every 60px from origin) -->
-          <line x1="317" y1="210" x2="323" y2="210"/>  <!-- +1 -->
-          <line x1="317" y1="150" x2="323" y2="150"/>  <!-- +2 -->
-          <line x1="317" y1="90"  x2="323" y2="90"/>   <!-- +3 -->
-          <line x1="317" y1="30"  x2="323" y2="30"/>   <!-- +4 -->
-          <line x1="317" y1="330" x2="323" y2="330"/>  <!-- -1 -->
-          <line x1="317" y1="390" x2="323" y2="390"/>  <!-- -2 -->
+          <line x1="317" y1="210" x2="323" y2="210" />
+          <!-- +1 -->
+          <line x1="317" y1="150" x2="323" y2="150" />
+          <!-- +2 -->
+          <line x1="317" y1="90" x2="323" y2="90" />
+          <!-- +3 -->
+          <line x1="317" y1="30" x2="323" y2="30" />
+          <!-- +4 -->
+          <line x1="317" y1="330" x2="323" y2="330" />
+          <!-- -1 -->
+          <line x1="317" y1="390" x2="323" y2="390" />
+          <!-- -2 -->
         </g>
 
         <!-- Number labels — centered on tick marks -->
@@ -173,13 +429,13 @@
           <text x="260" y="286">-1</text>
           <text x="200" y="286">-2</text>
           <text x="140" y="286">-3</text>
-          <text x="80"  y="286">-4</text>
+          <text x="80" y="286">-4</text>
 
           <!-- Y axis numbers (x=320 is axis, offset +8px right) -->
           <text x="336" y="214" text-anchor="start">1</text>
           <text x="336" y="154" text-anchor="start">2</text>
-          <text x="336" y="94"  text-anchor="start">3</text>
-          <text x="336" y="34"  text-anchor="start">4</text>
+          <text x="336" y="94" text-anchor="start">3</text>
+          <text x="336" y="34" text-anchor="start">4</text>
           <text x="336" y="334" text-anchor="start">-1</text>
           <text x="336" y="394" text-anchor="start">-2</text>
 
@@ -189,41 +445,118 @@
 
         <!-- Arrow markers -->
         <defs>
-          <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff6b6b"/>
+          <marker
+            id="arrowRed"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff6b6b" />
           </marker>
-          <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ecdc4"/>
+          <marker
+            id="arrowTeal"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ecdc4" />
           </marker>
         </defs>
 
         <!-- Vector a (3, 4): from origin to x=+3*60=180, y=-4*60=-240 → SVG(500, 30) -->
-        <line x1="320" y1="270" x2="500" y2="30" stroke="#ff6b6b" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+        <line
+          x1="320"
+          y1="270"
+          x2="500"
+          y2="30"
+          stroke="#ff6b6b"
+          stroke-width="2.5"
+          marker-end="url(#arrowRed)"
+        />
         <!-- Vector b (-2, 1): from origin to x=-2*60=-120, y=-1*60=-60 → SVG(200, 210) -->
-        <line x1="320" y1="270" x2="200" y2="210" stroke="#4ecdc4" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+        <line
+          x1="320"
+          y1="270"
+          x2="200"
+          y2="210"
+          stroke="#4ecdc4"
+          stroke-width="2.5"
+          marker-end="url(#arrowTeal)"
+        />
 
         <!-- Draggable head rings — exactly on grid intersections -->
-        <circle cx="500" cy="30"  r="8" fill="none" stroke="#ff6b6b" stroke-width="2" opacity="0.7"/>
-        <circle cx="200" cy="210" r="8" fill="none" stroke="#4ecdc4" stroke-width="2" opacity="0.7"/>
+        <circle
+          cx="500"
+          cy="30"
+          r="8"
+          fill="none"
+          stroke="#ff6b6b"
+          stroke-width="2"
+          opacity="0.7"
+        />
+        <circle
+          cx="200"
+          cy="210"
+          r="8"
+          fill="none"
+          stroke="#4ecdc4"
+          stroke-width="2"
+          opacity="0.7"
+        />
 
         <!-- Origin dot -->
-        <circle cx="320" cy="270" r="4" fill="#666"/>
+        <circle cx="320" cy="270" r="4" fill="#666" />
       </svg>
 
       <!-- Hover tooltip -->
-      <div style="position:absolute; top:8%; right:15%; background:#1a1a2e; color:#e0e0e0; padding:0.5rem 0.75rem; border-radius:6px; font-size:0.75rem; box-shadow:0 4px 12px rgba(0,0,0,0.3); pointer-events:none;">
-        <div style="color:#ff6b6b; font-weight:bold;">a⃗ = (3, 4)</div>
+      <div
+        style="
+          position: absolute;
+          top: 8%;
+          right: 15%;
+          background: #1a1a2e;
+          color: #e0e0e0;
+          padding: 0.5rem 0.75rem;
+          border-radius: 6px;
+          font-size: 0.75rem;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+          pointer-events: none;
+        "
+      >
+        <div style="color: #ff6b6b; font-weight: bold">a⃗ = (3, 4)</div>
         <div>|a⃗| = 5.00</div>
         <div>θ = 53.1°</div>
       </div>
 
-      <div style="position:absolute; bottom:8px; right:12px; font-size:0.7rem; color:#aaa; background:rgba(255,255,255,0.8); padding:0.2rem 0.5rem; border-radius:4px;">
+      <div
+        style="
+          position: absolute;
+          bottom: 8px;
+          right: 12px;
+          font-size: 0.7rem;
+          color: #aaa;
+          background: rgba(255, 255, 255, 0.8);
+          padding: 0.2rem 0.5rem;
+          border-radius: 4px;
+        "
+      >
         Drag to pan • Scroll to zoom
       </div>
     </div>
   </div>
 </div>
 
-<div class="section" style="margin-top:1rem;">
-  <p style="font-size:0.85rem; opacity:0.75;"><strong>Fixed:</strong> Every numbered tick mark now sits exactly on a major grid line intersection. The axes run along the origin grid lines. Vector endpoints snap to grid intersections (e.g., a⃗ ends at x=3, y=4 which is exactly where the +3 vertical and +4 horizontal major grid lines cross).</p>
+<div class="section" style="margin-top: 1rem">
+  <p style="font-size: 0.85rem; opacity: 0.75">
+    <strong>Fixed:</strong> Every numbered tick mark now sits exactly on a major grid line
+    intersection. The axes run along the origin grid lines. Vector endpoints snap to grid
+    intersections (e.g., a⃗ ends at x=3, y=4 which is exactly where the +3 vertical and +4
+    horizontal major grid lines cross).
+  </p>
 </div>

@@ -7,54 +7,15 @@ import {
   GridConfig,
   GridState,
 } from '../../../src/canvas/effects/AdaptiveGrid';
-
-// Mock canvas for Node environment
-class MockCanvas {
-  width: number = 800;
-  height: number = 600;
-  private ctx: MockCanvasContext;
-
-  constructor() {
-    this.ctx = new MockCanvasContext();
-  }
-
-  getContext() {
-    return this.ctx;
-  }
-}
-
-class MockCanvasContext {
-  strokeStyle: string = '';
-  fillStyle: string = '';
-  lineWidth: number = 1;
-  font: string = '';
-  textAlign: string = 'start';
-  textBaseline: string = 'alphabetic';
-
-  beginPath() {}
-  moveTo() {}
-  lineTo() {}
-  stroke() {}
-  fill() {}
-  clearRect() {}
-  fillRect() {}
-  arc() {}
-  closePath() {}
-  createLinearGradient() {
-    return {
-      addColorStop: () => {},
-    };
-  }
-  fillText() {}
-}
+import { createMockCanvas } from '../../utils/mockCanvas';
 
 describe('AdaptiveGrid', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should create instance', () => {
@@ -62,7 +23,7 @@ describe('AdaptiveGrid', () => {
   });
 
   test('should create via factory function', () => {
-    const factoryGrid = createAdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    const factoryGrid = createAdaptiveGrid(canvas);
     expect(factoryGrid).toBeInstanceOf(AdaptiveGrid);
   });
 
@@ -77,12 +38,12 @@ describe('AdaptiveGrid', () => {
 });
 
 describe('setZoom', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should update zoom level', () => {
@@ -103,12 +64,12 @@ describe('setZoom', () => {
 });
 
 describe('setOffset', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should update offset', () => {
@@ -126,12 +87,12 @@ describe('setOffset', () => {
 });
 
 describe('calculateSpacing', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas, {
       baseSpacing: 100,
       minSpacing: 20,
       maxSpacing: 500,
@@ -161,12 +122,12 @@ describe('calculateSpacing', () => {
 });
 
 describe('render', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should render without errors', () => {
@@ -185,12 +146,12 @@ describe('render', () => {
 });
 
 describe('resize', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should update canvas dimensions', () => {
@@ -201,12 +162,12 @@ describe('resize', () => {
 });
 
 describe('setConfig', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should update configuration', () => {
@@ -226,12 +187,12 @@ describe('setConfig', () => {
 });
 
 describe('getState', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should return current state', () => {
@@ -294,12 +255,12 @@ describe('GridConfig interface', () => {
 });
 
 describe('visible range calculation', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement);
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas);
   });
 
   test('should calculate visible range for zoom 1', () => {
@@ -321,12 +282,12 @@ describe('visible range calculation', () => {
 });
 
 describe('adaptive behavior', () => {
-  let canvas: MockCanvas;
+  let canvas: HTMLCanvasElement;
   let grid: AdaptiveGrid;
 
   beforeEach(() => {
-    canvas = new MockCanvas() as unknown as HTMLCanvasElement;
-    grid = new AdaptiveGrid(canvas as unknown as HTMLCanvasElement, {
+    canvas = createMockCanvas();
+    grid = new AdaptiveGrid(canvas, {
       baseSpacing: 100,
       subdivisions: 4,
     });

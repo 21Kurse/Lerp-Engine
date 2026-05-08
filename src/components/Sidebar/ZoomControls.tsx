@@ -10,7 +10,14 @@ interface ZoomControlsProps {
   compact?: boolean;
 }
 
-export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset, is3D, compact }: ZoomControlsProps) {
+export function ZoomControls({
+  scale,
+  onZoomIn,
+  onZoomOut,
+  onReset,
+  is3D,
+  compact,
+}: ZoomControlsProps) {
   const { theme } = useTheme();
 
   if (compact) {
@@ -55,10 +62,7 @@ export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset, is3D, compac
     <div className="rounded-lg p-3" style={{ backgroundColor: theme.cardBg }}>
       {/* Zoom row */}
       <div className="flex items-center justify-center gap-2 mb-2">
-        <span
-          className="text-xs font-medium"
-          style={{ color: theme.textPrimary }}
-        >
+        <span className="text-xs font-medium" style={{ color: theme.textPrimary }}>
           Zoom:
         </span>
 
@@ -106,10 +110,7 @@ export function ZoomControls({ scale, onZoomIn, onZoomOut, onReset, is3D, compac
       </button>
 
       {/* Hint */}
-      <p
-        className="text-center text-xs"
-        style={{ color: theme.textMuted, fontSize: '0.65rem' }}
-      >
+      <p className="text-center text-xs" style={{ color: theme.textMuted, fontSize: '0.65rem' }}>
         Scroll to zoom &bull; Drag grid to pan
       </p>
     </div>
