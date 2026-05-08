@@ -388,6 +388,7 @@ function SidebarContent(props: SidebarProps) {
 
   // Geometric properties group
   const geometricItems = [
+    { id: 'transformedGrid', label: 'Transformed Grid' },
     { id: 'eigenvectors', label: 'Eigenvectors' },
     { id: 'basisVectors', label: 'Basis Vectors' },
     { id: 'determinant', label: 'Determinant Volume' },
