@@ -146,6 +146,7 @@ export default function VectorVisualizer() {
 
   // Visibility toggles
   const [visualizerStates, setVisualizerStates] = useState<Record<string, boolean>>({
+    transformedGrid: false,
     eigenvectors: false,
     basisVectors: false,
     determinant: false,

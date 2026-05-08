@@ -14,6 +14,14 @@ import { niceStep } from './grid/niceStep';
 
 // ── Private helpers ────────────────────────────────────────────
 
+/** Resolve which matrix to use: active matrix if set, otherwise first available. */
+function resolveMatrix(state: RenderState): ReturnType<typeof state.matrices.find> {
+  if (state.activeMatrixId) {
+    return state.matrices.find((m) => m.id === state.activeMatrixId);
+  }
+  return state.matrices.length > 0 ? state.matrices[0] : undefined;
+}
+
 function drawArrow(
   ctx: CanvasRenderingContext2D,
   fromX: number,
@@ -214,20 +222,20 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
   ctx.fillText('0', originCanvas.x - 6, originCanvas.y + 14);
 }
 
-/** Semi-transparent transformed grid overlay when a matrix is active. */
+/** Semi-transparent transformed grid overlay — controlled by its own visibility toggle. */
 export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: RenderState): void {
-  if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
+  if (!state.visualizerStates?.transformedGrid) return;
+  const matrix = resolveMatrix(state);
   if (!matrix) return;
 
-  // Hide at extreme zoom or when matrix values are very large — transformed grid becomes visual noise
+  // Hide when matrix values are very large — transformed grid becomes visual noise
   const maxVal = Math.max(
     Math.abs(matrix.a),
     Math.abs(matrix.b),
     Math.abs(matrix.c),
     Math.abs(matrix.d)
   );
-  if (state.viewport.scale > 200 || maxVal > 10) return;
+  if (maxVal > 10) return;
 
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
   const br = canvasToWorld({ x: state.canvasWidth, y: state.canvasHeight }, state.viewport);
@@ -241,14 +249,16 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
 
-  // Collect transformed points for integer grid in visible range
-  // Use niceStep to prevent O(N^2) explosion when zoomed out
+  // Use niceStep to adapt grid density to zoom level — prevents explosion when zoomed out
+  // and ensures lines remain visible when zoomed in
   const step = niceStep(state.viewport.scale, 80);
   const startI = Math.floor(minX / step) * step;
   const endI = Math.ceil(maxX / step) * step;
   const startJ = Math.floor(minY / step) * step;
   const endJ = Math.ceil(maxY / step) * step;
 
+  // Batch all grid line segments into a single path for efficiency
+  ctx.beginPath();
   for (let i = startI; i <= endI + step; i += step) {
     for (let j = startJ; j <= endJ + step; j += step) {
       const p00 = transformPoint(matrix, { x: i, y: j });
@@ -258,23 +268,20 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
       if (i <= endI) {
         const p10 = transformPoint(matrix, { x: i + step, y: j });
         const c10 = worldToCanvas(p10, state.viewport);
-        ctx.beginPath();
         ctx.moveTo(c00.x, c00.y);
         ctx.lineTo(c10.x, c10.y);
-        ctx.stroke();
       }
 
       // Vertical edge
       if (j <= endJ) {
         const p01 = transformPoint(matrix, { x: i, y: j + step });
         const c01 = worldToCanvas(p01, state.viewport);
-        ctx.beginPath();
         ctx.moveTo(c00.x, c00.y);
         ctx.lineTo(c01.x, c01.y);
-        ctx.stroke();
       }
     }
   }
+  ctx.stroke(); // Single stroke call for all grid lines
 
   ctx.setLineDash([]);
 }
@@ -282,8 +289,7 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
 /** Draw basis vectors e1', e2' from origin. */
 export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.basisVectors) return;
-  if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
+  const matrix = resolveMatrix(state);
   if (!matrix) return;
 
   const { e1, e2 } = basisVectors(matrix);
@@ -300,8 +306,7 @@ export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderSta
 export function drawEigenvectors(ctx: CanvasRenderingContext2D, state: RenderState): void {
   // Respect visibility toggle — hide eigenvectors when toggled off
   if (!state.visualizerStates?.eigenvectors) return;
-  if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
+  const matrix = resolveMatrix(state);
   if (!matrix) return;
 
   // Use pre-computed eigenResult if available
@@ -442,8 +447,7 @@ export function drawTooltips(ctx: CanvasRenderingContext2D, state: RenderState):
 /** Draw Determinant Area */
 export function drawDeterminant(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.determinant) return;
-  if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
+  const matrix = resolveMatrix(state);
   if (!matrix) return;
 
   const origin = worldToCanvas({ x: 0, y: 0 }, state.viewport);
@@ -522,8 +526,7 @@ export function drawGramSchmidt(ctx: CanvasRenderingContext2D, state: RenderStat
 /** Draw SVD */
 export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.svd) return;
-  if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
+  const matrix = resolveMatrix(state);
   if (!matrix) return;
 
   // Use pre-computed SVD if available
@@ -548,8 +551,7 @@ export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void
 /** Draw Kernel (Null Space) and Image (Range) for singular matrices */
 export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.kernelImage) return;
-  if (!state.activeMatrixId) return;
-  const matrix = state.matrices.find((m) => m.id === state.activeMatrixId);
+  const matrix = resolveMatrix(state);
   if (!matrix) return;
 
   const det = matrixDeterminant(matrix);

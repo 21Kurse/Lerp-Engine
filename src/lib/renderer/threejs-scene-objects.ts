@@ -1503,24 +1503,27 @@ export function updateScene(
     createVectorArrow(THREE, manager, r, state.hoveredVectorId);
   }
 
-  // ── Active matrix: basis vectors + eigenvectors + determinant + kernel/image ──
-  if (state.activeMatrixId) {
-    const active = state.matrices.find((m) => m.id === state.activeMatrixId);
-    if (active) {
-      if (state.visualizerStates?.basisVectors) {
-        createBasisVectorsVisual(THREE, manager, active, theme);
-      }
-      if (state.visualizerStates?.eigenvectors) {
-        createEigenvectorsVisual(THREE, manager, active);
-      }
-      // ── 3D Determinant Volume ──
-      if (state.visualizerStates?.determinant) {
-        createDeterminantVolume3D(THREE, manager, active, theme);
-      }
-      // ── 3D Kernel & Image ──
-      if (state.visualizerStates?.kernelImage) {
-        createKernelImage3D(THREE, manager, active);
-      }
+  // ── Matrix-dependent visualizers: use active matrix or first available ──
+  const activeMatrix = state.activeMatrixId
+    ? state.matrices.find((m) => m.id === state.activeMatrixId)
+    : state.matrices.length > 0
+      ? state.matrices[0]
+      : undefined;
+
+  if (activeMatrix) {
+    if (state.visualizerStates?.basisVectors) {
+      createBasisVectorsVisual(THREE, manager, activeMatrix, theme);
+    }
+    if (state.visualizerStates?.eigenvectors) {
+      createEigenvectorsVisual(THREE, manager, activeMatrix);
+    }
+    // ── 3D Determinant Volume ──
+    if (state.visualizerStates?.determinant) {
+      createDeterminantVolume3D(THREE, manager, activeMatrix, theme);
+    }
+    // ── 3D Kernel & Image ──
+    if (state.visualizerStates?.kernelImage) {
+      createKernelImage3D(THREE, manager, activeMatrix);
     }
   }
 
