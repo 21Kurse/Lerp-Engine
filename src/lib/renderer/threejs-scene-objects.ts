@@ -1506,7 +1506,9 @@ export function updateScene(
   // ── Matrix-dependent visualizers: use active matrix or first available ──
   const activeMatrix = state.activeMatrixId
     ? state.matrices.find((m) => m.id === state.activeMatrixId)
-    : state.matrices.length > 0 ? state.matrices[0] : undefined;
+    : state.matrices.length > 0
+      ? state.matrices[0]
+      : undefined;
 
   if (activeMatrix) {
     if (state.visualizerStates?.basisVectors) {
