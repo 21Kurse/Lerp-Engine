@@ -138,11 +138,14 @@ export function MatrixCard({
 
   return (
     <div
-      className="rounded-lg p-3 transition-shadow"
+      className={`rounded-xl p-3 transition-all duration-300 z-10 relative shadow-sm hover:shadow-md hover:scale-[1.01]`}
       style={{
-        backgroundColor: isActive ? matrix.color + '18' : theme.cardBg,
-        borderLeft: `3px solid ${matrix.color}`,
-        boxShadow: isActive ? `0 0 12px ${matrix.color}33` : 'none',
+        backgroundColor: isActive ? matrix.color + '22' : theme.cardBg + 'e6',
+        borderLeft: `4px solid ${matrix.color}`,
+        borderTop: `1px solid ${theme.sidebarBorder}`,
+        borderRight: `1px solid ${theme.sidebarBorder}`,
+        borderBottom: `1px solid ${theme.sidebarBorder}`,
+        boxShadow: isActive ? `0 0 16px ${matrix.color}40` : 'none',
       }}
     >
       {/* Header */}

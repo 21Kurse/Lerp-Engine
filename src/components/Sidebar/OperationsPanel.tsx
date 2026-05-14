@@ -142,9 +142,9 @@ export function OperationsPanel({
       {/* Operation buttons */}
       <div className="flex gap-1.5 mb-3">
         {[
-          { label: '+', op: 'add' as const, color: '#4ecdc4' },
-          { label: '−', op: 'sub' as const, color: '#ff6b6b' },
-          { label: '·', op: 'dot' as const, color: '#ffd93d' },
+          { label: '+', op: 'add' as const, color: '#d93600ff' },
+          { label: '−', op: 'sub' as const, color: '#3cb3d3ff' },
+          { label: '•', op: 'dot' as const, color: '#00a63dff' },
           { label: '×', op: 'cross' as const, color: '#a78bfa' },
         ].map(({ label, op, color }) => (
           <button

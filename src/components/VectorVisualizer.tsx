@@ -105,12 +105,8 @@ function projectMatrix3Dto2D(matrices3D: Matrix3x3[]): Matrix2x2[] {
 }
 
 const getRandomColor = () => {
-  const letters = '6789ABCDEF'; // Bright colors
-  let color = '#';
-  for (let i = 0; i < 6; i++) {
-    color += letters[Math.floor(Math.random() * letters.length)];
-  }
-  return color;
+  const safeColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
+  return safeColors[Math.floor(Math.random() * safeColors.length)];
 };
 
 // ── Component ─────────────────────────────────────────────────
@@ -635,6 +631,26 @@ export default function VectorVisualizer() {
       setViewport({ originX: 300, originY: 300, scale: 60 });
     }
   }, [renderMode]);
+
+  // ── Auto-center viewport on initial load ─────────────────────
+  useEffect(() => {
+    let timer: number;
+    const initViewport = () => {
+      if (canvasContainerRef.current) {
+        const rect = canvasContainerRef.current.getBoundingClientRect();
+        // Wait until the container has actual dimensions from the CSS layout
+        if (rect.width > 0 && rect.height > 0) {
+          setViewport((prev) => ({ ...prev, originX: rect.width / 2, originY: rect.height / 2 }));
+        } else {
+          timer = window.setTimeout(initViewport, 50);
+        }
+      } else {
+        timer = window.setTimeout(initViewport, 50);
+      }
+    };
+    initViewport();
+    return () => clearTimeout(timer);
+  }, []);
 
   // ── Hover change ───────────────────────────────────────────
 
