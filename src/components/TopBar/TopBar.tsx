@@ -29,9 +29,9 @@ export function TopBar({
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-2 shadow-lg"
+      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-2 shadow-lg backdrop-blur-md transition-colors duration-300"
       style={{
-        backgroundColor: theme.sidebarBg,
+        backgroundColor: theme.sidebarBg + 'cc',
         borderBottom: `1px solid ${theme.sidebarBorder}`,
       }}
     >
@@ -63,23 +63,42 @@ export function TopBar({
         >
           Mode:
         </span>
-        <button
-          onClick={onToggleRenderMode}
-          className="px-4 py-1.5 rounded text-xs font-bold transition-all duration-200"
+        <div
+          className="relative flex items-center p-1 rounded-full shadow-inner"
           style={{
-            backgroundColor: is3DMode ? theme.accentHighlight : theme.controlBg,
-            color: is3DMode ? theme.sidebarBg : theme.textPrimary,
-            border: `1px solid ${is3DMode ? theme.accentHighlight : theme.sidebarBorder}`,
-          }}
-          onMouseEnter={(e) => {
-            if (!is3DMode) e.currentTarget.style.backgroundColor = theme.controlHoverBg;
-          }}
-          onMouseLeave={(e) => {
-            if (!is3DMode) e.currentTarget.style.backgroundColor = theme.controlBg;
+            backgroundColor: theme.controlBg + 'aa',
+            border: `1px solid ${theme.sidebarBorder}`,
           }}
         >
-          {is3DMode ? '3D' : '2D'}
-        </button>
+          {/* Animated slider pill */}
+          <div
+            className="absolute top-1 bottom-1 w-12 rounded-full transition-transform duration-300 ease-out shadow-sm"
+            style={{
+              backgroundColor: theme.accentHighlight,
+              transform: is3DMode ? 'translateX(100%)' : 'translateX(0)',
+            }}
+          />
+          <button
+            onClick={() => {
+              if (is3DMode) onToggleRenderMode();
+            }}
+            className="relative px-3 py-1 rounded-full text-xs font-bold transition-colors z-10 w-12 flex justify-center items-center"
+            style={{ color: !is3DMode ? theme.sidebarBg : theme.textPrimary }}
+            aria-label="Switch to 2D"
+          >
+            2D
+          </button>
+          <button
+            onClick={() => {
+              if (!is3DMode) onToggleRenderMode();
+            }}
+            className="relative px-3 py-1 rounded-full text-xs font-bold transition-colors z-10 w-12 flex justify-center items-center"
+            style={{ color: is3DMode ? theme.sidebarBg : theme.textPrimary }}
+            aria-label="Switch to 3D"
+          >
+            3D
+          </button>
+        </div>
       </div>
 
       {/* Right section - Zoom controls & Theme */}
@@ -88,14 +107,14 @@ export function TopBar({
         <div className="flex items-center gap-1">
           <button
             onClick={onZoomOut}
-            className="flex items-center justify-center w-7 h-7 rounded transition-colors"
+            className="flex items-center justify-center w-7 h-7 rounded transition-all active:scale-90"
             aria-label="Zoom out"
             style={{
-              backgroundColor: theme.controlBg,
+              backgroundColor: theme.controlBg + 'aa',
               color: theme.textPrimary,
             }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg + 'aa')}
           >
             <ZoomOut size={14} />
           </button>
@@ -109,29 +128,29 @@ export function TopBar({
 
           <button
             onClick={onZoomIn}
-            className="flex items-center justify-center w-7 h-7 rounded transition-colors"
+            className="flex items-center justify-center w-7 h-7 rounded transition-all active:scale-90"
             aria-label="Zoom in"
             style={{
-              backgroundColor: theme.controlBg,
+              backgroundColor: theme.controlBg + 'aa',
               color: theme.textPrimary,
             }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg + 'aa')}
           >
             <ZoomIn size={14} />
           </button>
 
           <button
             onClick={onResetView}
-            className="flex items-center justify-center w-7 h-7 rounded transition-colors ml-1"
+            className="flex items-center justify-center w-7 h-7 rounded transition-all active:scale-90 ml-1"
             aria-label="Reset view"
             title="Reset view"
             style={{
-              backgroundColor: theme.controlBg,
+              backgroundColor: theme.controlBg + 'aa',
               color: theme.textPrimary,
             }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg + 'aa')}
           >
             <RotateCcw size={14} />
           </button>
@@ -140,14 +159,14 @@ export function TopBar({
         {/* Theme toggle */}
         <button
           onClick={toggleTheme}
-          className="ml-2 p-1.5 rounded-lg transition-all duration-300"
+          className="ml-2 p-1.5 rounded-lg transition-all duration-300 active:scale-90"
           style={{
-            backgroundColor: theme.controlBg,
+            backgroundColor: theme.controlBg + 'aa',
             color: theme.textPrimary,
             border: `1px solid ${theme.sidebarBorder}`,
           }}
           onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg + 'aa')}
           aria-label="Toggle theme"
           title="Toggle theme"
         >

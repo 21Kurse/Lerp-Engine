@@ -113,8 +113,14 @@ export function VectorCard3D({
 
   return (
     <div
-      className={`rounded-lg p-3 transition-opacity ${isHovered ? 'opacity-100' : 'opacity-80'}`}
-      style={{ backgroundColor: theme.cardBg, borderLeft: `3px solid ${vector.color}` }}
+      className={`rounded-xl p-3 transition-all duration-300 ${isHovered ? 'opacity-100 shadow-md scale-[1.01] z-10 relative' : 'opacity-85 shadow-sm scale-100 z-0'}`}
+      style={{
+        backgroundColor: theme.cardBg + 'e6',
+        borderLeft: `4px solid ${vector.color}`,
+        borderTop: `1px solid ${theme.sidebarBorder}`,
+        borderRight: `1px solid ${theme.sidebarBorder}`,
+        borderBottom: `1px solid ${theme.sidebarBorder}`,
+      }}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-2">

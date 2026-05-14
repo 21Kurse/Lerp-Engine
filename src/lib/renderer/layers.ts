@@ -6,6 +6,7 @@ import {
   eigenDecomposition,
   transformPoint,
   determinant as matrixDeterminant,
+  inverse,
 } from '../math/matrix2x2';
 import { orthonormalize } from '../math/gram-schmidt';
 import { svd2x2 } from '../math/svd';
@@ -240,48 +241,80 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
 
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
   const br = canvasToWorld({ x: state.canvasWidth, y: state.canvasHeight }, state.viewport);
-  const minX = Math.min(tl.x, br.x) - 1;
-  const maxX = Math.max(tl.x, br.x) + 1;
-  const minY = Math.min(tl.y, br.y) - 1;
-  const maxY = Math.max(tl.y, br.y) + 1;
+  const vpMinX = Math.min(tl.x, br.x);
+  const vpMaxX = Math.max(tl.x, br.x);
+  const vpMinY = Math.min(tl.y, br.y);
+  const vpMaxY = Math.max(tl.y, br.y);
+
+  let minX, maxX, minY, maxY;
+  const inv = inverse(matrix);
+
+  if (inv) {
+    // Transform viewport corners back to original space to find required grid bounds
+    const corners = [
+      { x: vpMinX, y: vpMinY },
+      { x: vpMaxX, y: vpMinY },
+      { x: vpMaxX, y: vpMaxY },
+      { x: vpMinX, y: vpMaxY },
+    ].map((p) => transformPoint(inv, p));
+
+    minX = Math.min(...corners.map((c) => c.x));
+    maxX = Math.max(...corners.map((c) => c.x));
+    minY = Math.min(...corners.map((c) => c.y));
+    maxY = Math.max(...corners.map((c) => c.y));
+  } else {
+    // Fallback for singular matrices
+    const w = vpMaxX - vpMinX;
+    const h = vpMaxY - vpMinY;
+    minX = vpMinX - w;
+    maxX = vpMaxX + w;
+    minY = vpMinY - h;
+    maxY = vpMaxY + h;
+  }
 
   const colorWithAlpha = matrix.color + '66';
   ctx.strokeStyle = colorWithAlpha;
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
 
-  // Use niceStep to adapt grid density to zoom level — prevents explosion when zoomed out
-  // and ensures lines remain visible when zoomed in
+  // Use niceStep to adapt grid density to zoom level
   const step = niceStep(state.viewport.scale, 80);
   const startI = Math.floor(minX / step) * step;
   const endI = Math.ceil(maxX / step) * step;
   const startJ = Math.floor(minY / step) * step;
   const endJ = Math.ceil(maxY / step) * step;
 
-  // Batch all grid line segments into a single path for efficiency
+  // We draw lines that span the calculated domain. Add a little padding to make
+  // sure the lines reach completely off-screen after transformation.
+  const paddingI = Math.max(step, (endI - startI) * 0.1);
+  const paddingJ = Math.max(step, (endJ - startJ) * 0.1);
+  const lineStartI = startI - paddingI;
+  const lineEndI = endI + paddingI;
+  const lineStartJ = startJ - paddingJ;
+  const lineEndJ = endJ + paddingJ;
+
   ctx.beginPath();
-  for (let i = startI; i <= endI + step; i += step) {
-    for (let j = startJ; j <= endJ + step; j += step) {
-      const p00 = transformPoint(matrix, { x: i, y: j });
-      const c00 = worldToCanvas(p00, state.viewport);
 
-      // Horizontal edge
-      if (i <= endI) {
-        const p10 = transformPoint(matrix, { x: i + step, y: j });
-        const c10 = worldToCanvas(p10, state.viewport);
-        ctx.moveTo(c00.x, c00.y);
-        ctx.lineTo(c10.x, c10.y);
-      }
-
-      // Vertical edge
-      if (j <= endJ) {
-        const p01 = transformPoint(matrix, { x: i, y: j + step });
-        const c01 = worldToCanvas(p01, state.viewport);
-        ctx.moveTo(c00.x, c00.y);
-        ctx.lineTo(c01.x, c01.y);
-      }
-    }
+  // Vertical lines of the original grid (x = i)
+  for (let i = startI; i <= endI + step * 0.1; i += step) {
+    const p1 = transformPoint(matrix, { x: i, y: lineStartJ });
+    const p2 = transformPoint(matrix, { x: i, y: lineEndJ });
+    const c1 = worldToCanvas(p1, state.viewport);
+    const c2 = worldToCanvas(p2, state.viewport);
+    ctx.moveTo(c1.x, c1.y);
+    ctx.lineTo(c2.x, c2.y);
   }
+
+  // Horizontal lines of the original grid (y = j)
+  for (let j = startJ; j <= endJ + step * 0.1; j += step) {
+    const p1 = transformPoint(matrix, { x: lineStartI, y: j });
+    const p2 = transformPoint(matrix, { x: lineEndI, y: j });
+    const c1 = worldToCanvas(p1, state.viewport);
+    const c2 = worldToCanvas(p2, state.viewport);
+    ctx.moveTo(c1.x, c1.y);
+    ctx.lineTo(c2.x, c2.y);
+  }
+
   ctx.stroke(); // Single stroke call for all grid lines
 
   ctx.setLineDash([]);

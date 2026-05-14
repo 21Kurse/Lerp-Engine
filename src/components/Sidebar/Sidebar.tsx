@@ -412,23 +412,27 @@ function SidebarContent(props: SidebarProps) {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      {/* Tab bar */}
-      <div className="flex border-b flex-shrink-0" style={{ borderColor: theme.sidebarBorder }}>
-        {(['vectors', 'matrices'] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className="flex-1 px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-200"
-            style={{
-              color: activeTab === tab ? theme.textPrimary : theme.textMuted,
-              backgroundColor: activeTab === tab ? theme.tabActiveBg : 'transparent',
-              borderBottomWidth: '2px',
-              borderBottomColor: activeTab === tab ? theme.accentHighlight : 'transparent',
-            }}
-          >
-            {tab}
-          </button>
-        ))}
+      {/* Tab bar (Segmented Control) */}
+      <div className="flex border-b flex-shrink-0 p-2" style={{ borderColor: theme.sidebarBorder }}>
+        <div
+          className="flex w-full rounded-lg p-1 shadow-inner"
+          style={{ backgroundColor: theme.controlBg + 'aa' }}
+        >
+          {(['vectors', 'matrices'] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className="flex-1 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-all duration-300 rounded-md"
+              style={{
+                color: activeTab === tab ? theme.textPrimary : theme.textMuted,
+                backgroundColor: activeTab === tab ? theme.cardBg : 'transparent',
+                boxShadow: activeTab === tab ? '0 2px 4px rgba(0,0,0,0.1)' : 'none',
+              }}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Scrollable content area - fills remaining space */}
@@ -445,13 +449,22 @@ function SidebarContent(props: SidebarProps) {
                   ? onAddMatrix3D
                   : onAddMatrix
             }
-            className="w-full py-2 rounded text-xs font-medium transition-colors"
+            className="w-full py-2 rounded-lg text-xs font-bold transition-all duration-300 shadow-sm active:scale-[0.98]"
             style={{
-              backgroundColor: theme.controlBg,
+              backgroundColor: theme.controlBg + 'aa',
               color: theme.textPrimary,
+              border: `1px solid ${theme.sidebarBorder}`,
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.controlHoverBg)}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = theme.controlBg)}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = theme.controlHoverBg;
+              e.currentTarget.style.boxShadow = `0 0 10px ${theme.accentHighlight}40`;
+              e.currentTarget.style.borderColor = theme.accentHighlight + '80';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = theme.controlBg + 'aa';
+              e.currentTarget.style.boxShadow = 'none';
+              e.currentTarget.style.borderColor = theme.sidebarBorder;
+            }}
           >
             + Add {activeTab === 'vectors' ? 'Vector' : 'Matrix'} {is3D && '(3D)'}
           </button>
@@ -852,7 +865,7 @@ export function Sidebar({
 
       {/* Desktop sidebar — always visible on ≥lg */}
       <div
-        className="hidden lg:flex lg:flex-col lg:overflow-hidden pt-14"
+        className="hidden lg:flex lg:flex-col lg:overflow-hidden pt-14 transition-colors duration-300"
         style={{
           width: '280px',
           flexShrink: 0,

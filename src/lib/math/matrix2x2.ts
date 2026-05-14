@@ -38,6 +38,18 @@ export function identityMatrix(): Mat {
   return { a: 1, b: 0, c: 0, d: 1 };
 }
 
+/** Compute the inverse of a 2x2 matrix. Returns null if singular. */
+export function inverse(m: Mat): Mat | null {
+  const det = determinant(m);
+  if (Math.abs(det) < 1e-10) return null;
+  return {
+    a: m.d / det,
+    b: -m.b / det,
+    c: -m.c / det,
+    d: m.a / det,
+  };
+}
+
 /**
  * Eigen-decomposition of a 2x2 real matrix.
  * Returns arrays of real eigenpairs and complex eigenvalue pairs.
