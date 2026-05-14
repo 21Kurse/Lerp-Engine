@@ -24,6 +24,7 @@ export class SceneManager {
 
     this._scene = new THREE.Scene();
     (this._scene as any).background = new THREE.Color('#333333');
+    (this._scene as any).fog = new THREE.Fog('#333333', 15, 60);
 
     // Lights for MeshPhongMaterial depth cues
     const ambient = new THREE.AmbientLight(0xffffff, 0.6);
@@ -52,6 +53,9 @@ export class SceneManager {
   setBackground(color: string): void {
     if (!this._scene) return;
     (this._scene as any).background = new (this._scene as any).background.constructor(color);
+    if ((this._scene as any).fog) {
+      (this._scene as any).fog.color = new (this._scene as any).background.constructor(color);
+    }
   }
 
   setSize(width: number, height: number): void {

@@ -207,6 +207,8 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
 
   // ── Trigger rebuild on data changes ───────────────────────────
 
+  const prevComputedResultsRef = useRef<ComputedResult3D[]>([]);
+
   useEffect(() => {
     const c = canvasRef.current;
     if (!c) return;
@@ -221,13 +223,19 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       matrices.length !== prevMatricesRef.current.length ||
       matrices.some((m, i) => m !== prevMatricesRef.current[i]);
 
-    if (vectorsChanged || matricesChanged || activeMatrixId !== activeMatrixIdRef.current) {
+    // Check if computed results changed
+    const computedResultsChanged =
+      computedResults.length !== prevComputedResultsRef.current.length ||
+      computedResults.some((r, i) => r !== prevComputedResultsRef.current[i]);
+
+    if (vectorsChanged || matricesChanged || computedResultsChanged || activeMatrixId !== activeMatrixIdRef.current) {
       // Update previous refs
       prevVectorsRef.current = vectors;
       prevMatricesRef.current = matrices;
+      prevComputedResultsRef.current = computedResults;
       c.dispatchEvent(new Event('rebuild-scene'));
     }
-  }, [vectors, matrices, activeMatrixId]);
+  }, [vectors, matrices, computedResults, activeMatrixId]);
 
   // ── Trigger rebuild on theme changes ──────────────────────────
 

@@ -149,8 +149,8 @@ class SimpleGridPlane {
   }
 
   init(THREE: typeof import('three'), scene: any, theme: Required<CanvasTheme>): void {
-    const majorOpacity = this.isPrimary ? 0.35 : 0.15;
-    const minorOpacity = this.isPrimary ? 0.15 : 0.08;
+    const majorOpacity = this.isPrimary ? 0.75 : 0.35;
+    const minorOpacity = this.isPrimary ? 0.35 : 0.15;
     const majorMat = new THREE.LineBasicMaterial({
       color: theme.gridMajor,
       transparent: true,
@@ -540,7 +540,7 @@ export function createBasisVectorsVisual(
   const bv = getBasisVectors(m);
   const basis = [bv.e1, bv.e2, bv.e3];
   const colors = ['#888888', '#888888', '#888888'];
-  const names = ['î', 'ĵ', 'k̂'];
+  const names = ['î', 'ĵ', 'k'];
 
   for (let i = 0; i < 3; i++) {
     const vec = basis[i];
@@ -556,7 +556,7 @@ export function createBasisVectorsVisual(
     scene.add(arrow);
     manager.track(arrow);
 
-    const texCanvas = createLabelTexture(names[i], colors[i], 64);
+    const texCanvas = createLabelTexture(names[i], colors[i], 42); // Decreased font size
     const texture = new THREE.CanvasTexture(texCanvas);
     const spriteMat = new THREE.SpriteMaterial({
       map: texture,
@@ -564,8 +564,15 @@ export function createBasisVectorsVisual(
       depthTest: false,
     });
     const sprite = new THREE.Sprite(spriteMat);
-    sprite.position.copy(dir).multiplyScalar(len + 0.5);
-    sprite.scale.set(1.6, 0.45, 1);
+    
+    // Offset labels slightly so they don't overlap with axis ticks (like '1')
+    const offset = new THREE.Vector3();
+    if (i === 0) offset.set(0, -0.25, 0);
+    else if (i === 1) offset.set(0.25, 0, 0);
+    else offset.set(0, -0.25, 0);
+    
+    sprite.position.copy(dir).multiplyScalar(len + 0.1).add(offset);
+    sprite.scale.set(0.9, 0.25, 1); // Decreased sprite scale
     scene.add(sprite);
     manager.track(sprite);
     manager.track(texture);

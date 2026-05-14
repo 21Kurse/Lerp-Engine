@@ -781,8 +781,9 @@ export default function VectorVisualizer() {
         color: result.color,
       };
       setVectors((prev) => [...prev, newVector]);
+      handleClearResult(result.id);
     },
-    [vectors.length]
+    [vectors.length, handleClearResult]
   );
 
   // ── 3D Operation handlers ──────────────────────────────────
@@ -899,8 +900,9 @@ export default function VectorVisualizer() {
         color: result.color,
       };
       setVectors3D((prev) => [...prev, newVector]);
+      handleClearResult3D(result.id);
     },
-    [vectors3D.length]
+    [vectors3D.length, handleClearResult3D]
   );
 
   // ── Render ────────────────────────────────────────────────

@@ -32,7 +32,8 @@ function drawArrow(
   color: string,
   label?: string,
   dashed?: boolean,
-  fontStyle?: string
+  fontStyle?: string,
+  labelOffset?: number
 ) {
   const prevDash = ctx.getLineDash();
   if (dashed) {
@@ -64,10 +65,11 @@ function drawArrow(
   ctx.fillStyle = color;
   ctx.fill();
 
-  // Label near arrowhead offset by ~12px
+  // Label near arrowhead offset by ~12px (or custom labelOffset)
   if (label !== undefined) {
-    const offsetX = 12 * Math.cos(leftAngle);
-    const offsetY = 12 * Math.sin(leftAngle);
+    const dist = labelOffset ?? 12;
+    const offsetX = dist * Math.cos(leftAngle);
+    const offsetY = dist * Math.sin(leftAngle);
     ctx.font = fontStyle || 'bold 12px sans-serif';
     ctx.fillStyle = color;
     ctx.fillText(label, toX + offsetX, toY + offsetY);
@@ -332,8 +334,9 @@ export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderSta
   const e1C = worldToCanvas(e1, state.viewport);
   const e2C = worldToCanvas(e2, state.viewport);
 
-  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, '#888888', 'î', false, 'bold 18px sans-serif');
-  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, '#888888', 'ĵ', false, 'bold 18px sans-serif');
+  // Use smaller font (14px) and negative offset for î to move it above the x-axis tick labels
+  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, '#888888', 'î', false, 'bold 14px sans-serif', -14);
+  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, '#888888', 'ĵ', false, 'bold 14px sans-serif', 14);
 }
 
 /** Draw eigenvectors as dashed arrows for real eigenpairs. */
