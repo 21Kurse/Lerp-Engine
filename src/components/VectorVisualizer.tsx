@@ -105,7 +105,16 @@ function projectMatrix3Dto2D(matrices3D: Matrix3x3[]): Matrix2x2[] {
 }
 
 const getRandomColor = () => {
-  const safeColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
+  const safeColors = [
+    '#ef4444',
+    '#3b82f6',
+    '#10b981',
+    '#f59e0b',
+    '#a855f7',
+    '#ec4899',
+    '#14b8a6',
+    '#f97316',
+  ];
   return safeColors[Math.floor(Math.random() * safeColors.length)];
 };
 

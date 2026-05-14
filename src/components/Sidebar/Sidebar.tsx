@@ -414,7 +414,10 @@ function SidebarContent(props: SidebarProps) {
     <div className="flex flex-col h-full overflow-hidden">
       {/* Tab bar (Segmented Control) */}
       <div className="flex border-b flex-shrink-0 p-2" style={{ borderColor: theme.sidebarBorder }}>
-        <div className="flex w-full rounded-lg p-1 shadow-inner" style={{ backgroundColor: theme.controlBg + 'aa' }}>
+        <div
+          className="flex w-full rounded-lg p-1 shadow-inner"
+          style={{ backgroundColor: theme.controlBg + 'aa' }}
+        >
           {(['vectors', 'matrices'] as const).map((tab) => (
             <button
               key={tab}

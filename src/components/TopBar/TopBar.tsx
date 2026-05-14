@@ -63,20 +63,25 @@ export function TopBar({
         >
           Mode:
         </span>
-        <div 
+        <div
           className="relative flex items-center p-1 rounded-full shadow-inner"
-          style={{ backgroundColor: theme.controlBg + 'aa', border: `1px solid ${theme.sidebarBorder}` }}
+          style={{
+            backgroundColor: theme.controlBg + 'aa',
+            border: `1px solid ${theme.sidebarBorder}`,
+          }}
         >
           {/* Animated slider pill */}
-          <div 
+          <div
             className="absolute top-1 bottom-1 w-12 rounded-full transition-transform duration-300 ease-out shadow-sm"
-            style={{ 
+            style={{
               backgroundColor: theme.accentHighlight,
-              transform: is3DMode ? 'translateX(100%)' : 'translateX(0)'
+              transform: is3DMode ? 'translateX(100%)' : 'translateX(0)',
             }}
           />
           <button
-            onClick={() => { if (is3DMode) onToggleRenderMode() }}
+            onClick={() => {
+              if (is3DMode) onToggleRenderMode();
+            }}
             className="relative px-3 py-1 rounded-full text-xs font-bold transition-colors z-10 w-12 flex justify-center items-center"
             style={{ color: !is3DMode ? theme.sidebarBg : theme.textPrimary }}
             aria-label="Switch to 2D"
@@ -84,7 +89,9 @@ export function TopBar({
             2D
           </button>
           <button
-            onClick={() => { if (!is3DMode) onToggleRenderMode() }}
+            onClick={() => {
+              if (!is3DMode) onToggleRenderMode();
+            }}
             className="relative px-3 py-1 rounded-full text-xs font-bold transition-colors z-10 w-12 flex justify-center items-center"
             style={{ color: is3DMode ? theme.sidebarBg : theme.textPrimary }}
             aria-label="Switch to 3D"
