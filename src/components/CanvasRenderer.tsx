@@ -221,6 +221,7 @@ export default function CanvasRenderer({
             scale: viewportRef.current.scale || 60,
           };
           viewportRef.current = newVp;
+          onPointerInteraction('pan', { viewport: newVp });
         }
 
         markDirty(); // Viewport changed

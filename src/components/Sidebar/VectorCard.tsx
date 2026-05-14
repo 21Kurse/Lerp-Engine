@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
-import { X } from 'lucide-react';
-import type { Vector2D } from '../../types/index';
+import { X, Lock, Unlock } from 'lucide-react';
+import type { Vector2D, VectorLockProperty } from '../../types/index';
 import { magnitude, angleDeg } from '../../lib/math/vector2d';
 import { useTheme } from '../../lib/ThemeContext';
 
@@ -10,6 +10,8 @@ interface VectorCardProps {
   onUpdate: (id: string, x: number, y: number) => void;
   onUpdateColor: (id: string, color: string) => void;
   isHovered: boolean;
+  locks: Set<VectorLockProperty>;
+  onToggleLock: (prop: VectorLockProperty) => void;
 }
 
 export function VectorCard({
@@ -18,6 +20,8 @@ export function VectorCard({
   onUpdate,
   onUpdateColor,
   isHovered,
+  locks,
+  onToggleLock,
 }: VectorCardProps) {
   const { theme } = useTheme();
   const [xDisplay, setXDisplay] = useState(vector.x.toFixed(2));
@@ -111,6 +115,37 @@ export function VectorCard({
     }
   };
 
+  /** Shared lock toggle button */
+  function LockButton({ prop }: { prop: VectorLockProperty }) {
+    const isLocked = locks.has(prop);
+    return (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleLock(prop);
+        }}
+        className="flex items-center justify-center w-5 h-5 rounded transition-all duration-200 flex-shrink-0"
+        style={{
+          color: isLocked ? '#ffd978ff' : theme.textSecondary,
+          opacity: isLocked ? 2 : 1,
+          filter: isLocked ? 'drop-shadow(0 0 3px #ffd978ff)' : 'none',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.opacity = '1';
+          if (!isLocked) e.currentTarget.style.color = theme.textPrimary;
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.opacity = isLocked ? '1' : '0.65';
+          e.currentTarget.style.color = isLocked ? '#ffd978ff' : theme.textSecondary;
+        }}
+        title={isLocked ? `Unlock ${prop}` : `Lock ${prop} during drag`}
+        aria-label={isLocked ? `Unlock ${prop}` : `Lock ${prop}`}
+      >
+        {isLocked ? <Lock size={12} /> : <Unlock size={12} />}
+      </button>
+    );
+  }
+
   return (
     <div
       className={`rounded-lg p-3 transition-opacity ${isHovered ? 'opacity-100' : 'opacity-80'}`}
@@ -156,15 +191,20 @@ export function VectorCard({
           const display = axis === 'x' ? xDisplay : yDisplay;
           const invalid = axis === 'x' ? xInvalid : yInvalid;
           const handleChange = axis === 'x' ? handleXChange : handleYChange;
+          const lockProp: VectorLockProperty = axis;
+          const isLocked = locks.has(lockProp);
 
           return (
             <div key={axis} className="flex-1">
-              <label
-                className="block text-xs font-mono mb-0.5"
-                style={{ color: theme.textSecondary }}
-              >
-                {axis.toUpperCase()}
-              </label>
+              <div className="flex items-center justify-between mb-0.5">
+                <label
+                  className="block text-xs font-mono"
+                  style={{ color: theme.textSecondary }}
+                >
+                  {axis.toUpperCase()}
+                </label>
+                <LockButton prop={lockProp} />
+              </div>
               <input
                 type="text"
                 value={display}
@@ -177,12 +217,12 @@ export function VectorCard({
                 }}
                 className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
                 style={{
-                  backgroundColor: theme.inputBg,
+                  backgroundColor: isLocked ? (theme.inputBg + '80') : theme.inputBg,
                   color: theme.inputText,
                   fontSize: '0.8rem',
                   fontFamily: 'monospace',
-                  borderColor: invalid ? '#ef4444' : 'transparent',
-                  borderWidth: invalid ? '1px' : 0,
+                  borderColor: invalid ? '#ef4444' : isLocked ? '#f59e0b50' : 'transparent',
+                  borderWidth: invalid || isLocked ? '1px' : 0,
                   borderStyle: 'solid',
                 }}
               />
@@ -194,6 +234,7 @@ export function VectorCard({
       {/* Info row */}
       <div className="flex gap-2 text-xs font-mono" style={{ color: theme.textSecondary }}>
         <div className="flex-1 flex items-center gap-1">
+          <LockButton prop="norm" />
           <span>|{vector.name}|:</span>
           <input
             type="text"
@@ -202,10 +243,17 @@ export function VectorCard({
             onBlur={() => setIsEditingMag(false)}
             onChange={(e) => handleMagChange(e.target.value)}
             className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
-            style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+            style={{
+              backgroundColor: locks.has('norm') ? (theme.inputBg + '80') : theme.inputBg,
+              color: theme.inputText,
+              borderColor: locks.has('norm') ? '#f59e0b50' : 'transparent',
+              borderWidth: locks.has('norm') ? '1px' : 0,
+              borderStyle: 'solid',
+            }}
           />
         </div>
         <div className="flex-1 flex items-center gap-1">
+          <LockButton prop="angle" />
           <span>&theta;:</span>
           <input
             type="text"
@@ -214,7 +262,13 @@ export function VectorCard({
             onBlur={() => setIsEditingAngle(false)}
             onChange={(e) => handleAngleChange(e.target.value)}
             className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
-            style={{ backgroundColor: theme.inputBg, color: theme.inputText }}
+            style={{
+              backgroundColor: locks.has('angle') ? (theme.inputBg + '80') : theme.inputBg,
+              color: theme.inputText,
+              borderColor: locks.has('angle') ? '#f59e0b50' : 'transparent',
+              borderWidth: locks.has('angle') ? '1px' : 0,
+              borderStyle: 'solid',
+            }}
           />
           <span>&deg;</span>
         </div>

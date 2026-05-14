@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback, useMemo } from 'react';
+import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { Menu } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTheme } from '../lib/ThemeContext';
@@ -22,6 +22,8 @@ import type {
   Vector3D,
   Matrix3x3,
   ComputedResult3D,
+  VectorLockProperty,
+  VectorLocks,
 } from '../types/index';
 import {
   VECTOR_COLORS,
@@ -38,6 +40,8 @@ import {
   scalarMul as vec2dScalarMul,
   dot as vec2dDot,
   cross as vec2dCross,
+  magnitude as vec2dMagnitude,
+  angleDeg as vec2dAngleDeg,
 } from '../lib/math/vector2d';
 import { transformPoint as transformPoint2D } from '../lib/math/matrix2x2';
 import {
@@ -115,25 +119,41 @@ export default function VectorVisualizer() {
   // ── Mode state ─────────────────────────────────────────────
   const [renderMode, setRenderMode] = useState<RenderMode>('2d');
 
+  // Default matrix ID for initial load
+  const DEFAULT_MATRIX_ID = 'default-matrix-a';
+
   // ── 2D State ───────────────────────────────────────────────
   const [vectors, setVectors] = useState<Vector2D[]>([
-    { id: '1', name: nextVectorName(0), x: 3, y: 4.6, color: VECTOR_COLORS[0] },
-    { id: '2', name: nextVectorName(1), x: -0.77, y: 2.2, color: VECTOR_COLORS[1] },
+    { id: '1', name: nextVectorName(0), x: 2, y: 1, color: '#FF6B6B' },
+    { id: '2', name: nextVectorName(1), x: -1, y: 2, color: '#4ECDC4' },
   ]);
-  const [matrices, setMatrices] = useState<Matrix2x2[]>([]);
-  const [activeMatrixId, setActiveMatrixId] = useState<string | null>(null);
-  const [viewport, setViewport] = useState<Viewport>({ originX: 300, originY: 300, scale: 60 });
+  const [matrices, setMatrices] = useState<Matrix2x2[]>([
+    { id: DEFAULT_MATRIX_ID, name: nextMatrixName(0), a: 1, b: 0, c: 0, d: 1, color: MATRIX_COLORS[0] },
+  ]);
+  const [activeMatrixId, setActiveMatrixId] = useState<string | null>(DEFAULT_MATRIX_ID);
+  const [viewport, setViewport] = useState<Viewport>({ originX: 0, originY: 0, scale: 60 });
   const [hoveredVectorId, setHoveredVectorId] = useState<string | null>(null);
   const [computedResults, setComputedResults] = useState<ComputedResult[]>([]);
   const [numericResults, setNumericResults] = useState<NumericResult[]>([]);
 
+  // ── Lock state (per-vector, per-property) ──────────────────
+  const [vectorLocks, setVectorLocks] = useState<VectorLocks>({});
+
   // ── 3D State ───────────────────────────────────────────────
   const [vectors3D, setVectors3D] = useState<Vector3D[]>([
-    { id: '1', name: nextVectorName(0), x: 3, y: 4.6, z: 0, color: VECTOR_COLORS[0] },
-    { id: '2', name: nextVectorName(1), x: -0.77, y: 2.2, z: 0, color: VECTOR_COLORS[1] },
+    { id: '1', name: nextVectorName(0), x: 2, y: 1, z: 0, color: '#FF6B6B' },
+    { id: '2', name: nextVectorName(1), x: -1, y: 2, z: 0, color: '#4ECDC4' },
   ]);
-  const [matrices3D, setMatrices3D] = useState<Matrix3x3[]>([]);
-  const [activeMatrixId3D, setActiveMatrixId3D] = useState<string | null>(null);
+  const [matrices3D, setMatrices3D] = useState<Matrix3x3[]>([
+    {
+      id: DEFAULT_MATRIX_ID, name: nextMatrixName(0),
+      m00: 1, m01: 0, m02: 0,
+      m10: 0, m11: 1, m12: 0,
+      m20: 0, m21: 0, m22: 1,
+      color: MATRIX_COLORS[0],
+    },
+  ]);
+  const [activeMatrixId3D, setActiveMatrixId3D] = useState<string | null>(DEFAULT_MATRIX_ID);
   const [hoveredVectorId3D, setHoveredVectorId3D] = useState<string | null>(null);
   const [computedResults3D, setComputedResults3D] = useState<ComputedResult3D[]>([]);
   const [numericResults3D, setNumericResults3D] = useState<NumericResult[]>([]);
@@ -146,9 +166,9 @@ export default function VectorVisualizer() {
 
   // Visibility toggles
   const [visualizerStates, setVisualizerStates] = useState<Record<string, boolean>>({
-    transformedGrid: false,
+    transformedGrid: true,
     eigenvectors: false,
-    basisVectors: false,
+    basisVectors: true,
     determinant: false,
     svd: false,
     gramSchmidt: false,
@@ -286,6 +306,18 @@ export default function VectorVisualizer() {
 
   const updateVectorColor = useCallback((id: string, color: string) => {
     setVectors((prev) => prev.map((v) => (v.id === id ? { ...v, color } : v)));
+  }, []);
+
+  const toggleVectorLock = useCallback((vectorId: string, prop: VectorLockProperty) => {
+    setVectorLocks((prev) => {
+      const locks = new Set(prev[vectorId] ?? []);
+      if (locks.has(prop)) {
+        locks.delete(prop);
+      } else {
+        locks.add(prop);
+      }
+      return { ...prev, [vectorId]: locks };
+    });
   }, []);
 
   // ── 2D Matrix CRUD ────────────────────────────────────────
@@ -435,17 +467,123 @@ export default function VectorVisualizer() {
 
   // ── Pointer interaction (2D only — 3D handles drag internally) ──
 
+  /**
+   * Apply lock constraints to a proposed (newX, newY) update.
+   * Handles all lock combinations properly — constraints that would conflict
+   * (e.g. norm+x) are solved algebraically rather than sequentially.
+   */
+  const applyLockConstraints = useCallback(
+    (vec: Vector2D, newX: number, newY: number): { x: number; y: number } => {
+      const locks = vectorLocks[vec.id];
+      if (!locks || locks.size === 0) return { x: newX, y: newY };
+
+      const hasX = locks.has('x');
+      const hasY = locks.has('y');
+      const hasNorm = locks.has('norm');
+      const hasAngle = locks.has('angle');
+
+      const oldMag = vec2dMagnitude(vec);
+      const oldAngleRad = Math.atan2(vec.y, vec.x);
+
+      // ─── Fully constrained combinations → freeze vector ───────
+      // x+y, norm+angle, x+angle, y+angle (with norm), etc.
+      if ((hasX && hasY) || (hasNorm && hasAngle) ||
+          (hasX && hasY && hasNorm) || (hasX && hasY && hasAngle)) {
+        return { x: vec.x, y: vec.y };
+      }
+
+      // ─── norm + x: solve y from magnitude constraint ──────────
+      // |v| = sqrt(x² + y²) = oldMag, x = vec.x → y = ±sqrt(oldMag² - x²)
+      if (hasNorm && hasX) {
+        const xFixed = vec.x;
+        const ySq = oldMag * oldMag - xFixed * xFixed;
+        if (ySq < 0) return { x: vec.x, y: vec.y }; // impossible — freeze
+        const yAbs = Math.sqrt(ySq);
+        // Pick sign from the proposed drag direction
+        const ySign = newY >= 0 ? 1 : -1;
+        return { x: xFixed, y: ySign * yAbs };
+      }
+
+      // ─── norm + y: solve x from magnitude constraint ──────────
+      if (hasNorm && hasY) {
+        const yFixed = vec.y;
+        const xSq = oldMag * oldMag - yFixed * yFixed;
+        if (xSq < 0) return { x: vec.x, y: vec.y };
+        const xAbs = Math.sqrt(xSq);
+        const xSign = newX >= 0 ? 1 : -1;
+        return { x: xSign * xAbs, y: yFixed };
+      }
+
+      // ─── angle + x: x is fixed, y is determined by angle ─────
+      if (hasAngle && hasX) {
+        const cosA = Math.cos(oldAngleRad);
+        // If angle points vertically (cos≈0), x-lock overrides
+        if (Math.abs(cosA) < 1e-10) return { x: vec.x, y: vec.y };
+        const yFromAngle = vec.x * Math.tan(oldAngleRad);
+        return { x: vec.x, y: yFromAngle };
+      }
+
+      // ─── angle + y: y is fixed, x is determined by angle ─────
+      if (hasAngle && hasY) {
+        const sinA = Math.sin(oldAngleRad);
+        if (Math.abs(sinA) < 1e-10) return { x: vec.x, y: vec.y };
+        const xFromAngle = vec.y / Math.tan(oldAngleRad);
+        return { x: xFromAngle, y: vec.y };
+      }
+
+      // ─── Single locks ────────────────────────────────────────
+
+      // Lock X only: keep x, allow y to change freely
+      if (hasX) {
+        return { x: vec.x, y: newY };
+      }
+
+      // Lock Y only: keep y, allow x to change freely
+      if (hasY) {
+        return { x: newX, y: vec.y };
+      }
+
+      // Lock Norm only: scale proposed (x,y) to match old magnitude
+      if (hasNorm) {
+        const newMag = Math.sqrt(newX * newX + newY * newY);
+        if (newMag > 1e-10 && oldMag > 1e-10) {
+          const scale = oldMag / newMag;
+          return { x: newX * scale, y: newY * scale };
+        }
+        return { x: vec.x, y: vec.y };
+      }
+
+      // Lock Angle only: project onto old direction, allow magnitude to change
+      if (hasAngle) {
+        const proposedMag = Math.sqrt(newX * newX + newY * newY);
+        return {
+          x: proposedMag * Math.cos(oldAngleRad),
+          y: proposedMag * Math.sin(oldAngleRad),
+        };
+      }
+
+      return { x: newX, y: newY };
+    },
+    [vectorLocks]
+  );
+
   const onPointerInteraction = useCallback((type: 'drag' | 'pan', data: any) => {
     if (type === 'drag') {
       const { vectorId, x, y } = data;
       if (vectorId !== undefined && x !== undefined && y !== undefined) {
-        setVectors((prev) => prev.map((v) => (v.id === vectorId ? { ...v, x, y } : v)));
+        setVectors((prev) =>
+          prev.map((v) => {
+            if (v.id !== vectorId) return v;
+            const constrained = applyLockConstraints(v, x, y);
+            return { ...v, x: constrained.x, y: constrained.y };
+          })
+        );
       }
     } else if (type === 'pan') {
       const vp = data.viewport;
       if (vp) setViewport(vp);
     }
-  }, []);
+  }, [applyLockConstraints]);
 
   // ── Zoom / Viewport (2D) + 3D camera zoom ─────────────────────
 
@@ -758,6 +896,8 @@ export default function VectorVisualizer() {
         onDeleteVector={deleteVector}
         onUpdateVector={updateVector}
         onUpdateVectorColor={updateVectorColor}
+        vectorLocks={vectorLocks}
+        onToggleVectorLock={toggleVectorLock}
         onAddMatrix={addMatrix}
         onDeleteMatrix={deleteMatrix}
         onUpdateMatrix={updateMatrix}

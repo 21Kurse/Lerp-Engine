@@ -12,6 +12,8 @@ import type {
   Vector3D,
   Matrix3x3,
   ComputedResult3D,
+  VectorLockProperty,
+  VectorLocks,
 } from '../../types/index';
 import { VectorCard } from './VectorCard';
 import { MatrixCard } from './MatrixCard';
@@ -41,6 +43,8 @@ interface SidebarProps {
   onDeleteVector: (id: string) => void;
   onUpdateVector: (id: string, x: number, y: number) => void;
   onUpdateVectorColor: (id: string, color: string) => void;
+  vectorLocks: VectorLocks;
+  onToggleVectorLock: (vectorId: string, prop: VectorLockProperty) => void;
   onAddMatrix: () => void;
   onDeleteMatrix: (id: string) => void;
   onUpdateMatrix: (id: string, a: number, b: number, c: number, d: number) => void;
@@ -347,6 +351,8 @@ function SidebarContent(props: SidebarProps) {
     onDeleteVector,
     onUpdateVector,
     onUpdateVectorColor,
+    vectorLocks,
+    onToggleVectorLock,
     onAddMatrix,
     onDeleteMatrix,
     onUpdateMatrix,
@@ -463,6 +469,8 @@ function SidebarContent(props: SidebarProps) {
                 onUpdate={onUpdateVector}
                 onUpdateColor={onUpdateVectorColor}
                 isHovered={hoveredVectorId === v.id}
+                locks={vectorLocks[v.id] ?? new Set()}
+                onToggleLock={(prop) => onToggleVectorLock(v.id, prop)}
               />
             ))}
 
@@ -715,6 +723,8 @@ export function Sidebar({
   onDeleteVector,
   onUpdateVector,
   onUpdateVectorColor,
+  vectorLocks,
+  onToggleVectorLock,
   onAddMatrix,
   onDeleteMatrix,
   onUpdateMatrix,
@@ -779,6 +789,8 @@ export function Sidebar({
     onDeleteVector,
     onUpdateVector,
     onUpdateVectorColor,
+    vectorLocks,
+    onToggleVectorLock,
     onAddMatrix,
     onDeleteMatrix,
     onUpdateMatrix,

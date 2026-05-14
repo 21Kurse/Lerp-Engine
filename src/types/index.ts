@@ -118,6 +118,12 @@ export const MAX_VECTORS = 20;
 export const MAX_MATRICES = 10;
 export const MAX_RESULTS = 50;
 
+// ── Vector Locks ──────────────────────────────────────────
+export type VectorLockProperty = 'x' | 'y' | 'norm' | 'angle';
+
+/** Maps vector ID → set of locked property names */
+export type VectorLocks = Record<string, Set<VectorLockProperty>>;
+
 // ── Helpers ────────────────────────────────────────────────
 
 /**
