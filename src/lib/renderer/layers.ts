@@ -256,12 +256,12 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
       { x: vpMaxX, y: vpMinY },
       { x: vpMaxX, y: vpMaxY },
       { x: vpMinX, y: vpMaxY },
-    ].map(p => transformPoint(inv, p));
+    ].map((p) => transformPoint(inv, p));
 
-    minX = Math.min(...corners.map(c => c.x));
-    maxX = Math.max(...corners.map(c => c.x));
-    minY = Math.min(...corners.map(c => c.y));
-    maxY = Math.max(...corners.map(c => c.y));
+    minX = Math.min(...corners.map((c) => c.x));
+    maxX = Math.max(...corners.map((c) => c.x));
+    minY = Math.min(...corners.map((c) => c.y));
+    maxY = Math.max(...corners.map((c) => c.y));
   } else {
     // Fallback for singular matrices
     const w = vpMaxX - vpMinX;
