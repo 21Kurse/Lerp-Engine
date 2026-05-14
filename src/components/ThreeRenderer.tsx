@@ -228,7 +228,12 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       computedResults.length !== prevComputedResultsRef.current.length ||
       computedResults.some((r, i) => r !== prevComputedResultsRef.current[i]);
 
-    if (vectorsChanged || matricesChanged || computedResultsChanged || activeMatrixId !== activeMatrixIdRef.current) {
+    if (
+      vectorsChanged ||
+      matricesChanged ||
+      computedResultsChanged ||
+      activeMatrixId !== activeMatrixIdRef.current
+    ) {
       // Update previous refs
       prevVectorsRef.current = vectors;
       prevMatricesRef.current = matrices;

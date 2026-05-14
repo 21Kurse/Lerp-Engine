@@ -11,16 +11,19 @@
 ## ✨ Key Features
 
 ### 🔭 Advanced Visualizations
+
 - **Dual-Engine Rendering:** Seamlessly switch between a high-performance 2D Canvas engine and a dynamic 3D Three.js environment.
 - **Infinite Adaptive Grids:** Smooth pan-and-zoom grids with intelligent sub-division fading and dynamic tick labeling.
 - **Linear Transformations:** Visualize how matrices warp space. See the transformed grid, basis vectors ($\hat{i}$, $\hat{j}$, $\hat{k}$), and determinant volumes change in real-time.
 
 ### 📐 Mathematical Power
+
 - **Decompositions:** Real-time computation of **Eigenvalues/Eigenvectors**, **SVD (Singular Value Decomposition)**, and **Gram-Schmidt Orthonormalization**.
 - **Vector Operations:** Interactive addition, subtraction, dot products, and cross products.
 - **Geometric Properties:** Visualize the Kernel (null space), Image (column space), and span shading.
 
 ### 🎮 Immersive UX
+
 - **Interactive Handles:** Drag vector heads directly on the canvas with smart constraints.
 - **Constraint Locking:** Lock magnitude, angle, or specific coordinates while interacting with vectors.
 - **Glassmorphism UI:** A sleek, modern interface with backdrop blurs, refined micro-interactions, and full Dark/Light mode support.
@@ -41,23 +44,27 @@
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js 18.0 or higher
 - npm or yarn
 
 ### Installation
 
 1. **Clone the repository:**
+
    ```bash
    git clone https://github.com/your-username/span.git
    cd span
    ```
 
 2. **Install dependencies:**
+
    ```bash
    npm install
    ```
 
 3. **Run the development server:**
+
    ```bash
    npm run dev
    ```

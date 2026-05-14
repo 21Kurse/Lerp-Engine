@@ -335,8 +335,30 @@ export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderSta
   const e2C = worldToCanvas(e2, state.viewport);
 
   // Use smaller font (14px) and negative offset for î to move it above the x-axis tick labels
-  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, '#888888', 'î', false, 'bold 14px sans-serif', -14);
-  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, '#888888', 'ĵ', false, 'bold 14px sans-serif', 14);
+  drawArrow(
+    ctx,
+    originC.x,
+    originC.y,
+    e1C.x,
+    e1C.y,
+    '#888888',
+    'î',
+    false,
+    'bold 14px sans-serif',
+    -14
+  );
+  drawArrow(
+    ctx,
+    originC.x,
+    originC.y,
+    e2C.x,
+    e2C.y,
+    '#888888',
+    'ĵ',
+    false,
+    'bold 14px sans-serif',
+    14
+  );
 }
 
 /** Draw eigenvectors as dashed arrows for real eigenpairs. */

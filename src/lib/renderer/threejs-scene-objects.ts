@@ -564,14 +564,17 @@ export function createBasisVectorsVisual(
       depthTest: false,
     });
     const sprite = new THREE.Sprite(spriteMat);
-    
+
     // Offset labels slightly so they don't overlap with axis ticks (like '1')
     const offset = new THREE.Vector3();
     if (i === 0) offset.set(0, -0.25, 0);
     else if (i === 1) offset.set(0.25, 0, 0);
     else offset.set(0, -0.25, 0);
-    
-    sprite.position.copy(dir).multiplyScalar(len + 0.1).add(offset);
+
+    sprite.position
+      .copy(dir)
+      .multiplyScalar(len + 0.1)
+      .add(offset);
     sprite.scale.set(0.9, 0.25, 1); // Decreased sprite scale
     scene.add(sprite);
     manager.track(sprite);
