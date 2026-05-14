@@ -25,6 +25,13 @@ export class SceneManager {
     this._scene = new THREE.Scene();
     (this._scene as any).background = new THREE.Color('#333333');
 
+    // Lights for MeshPhongMaterial depth cues
+    const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+    (this._scene as any).add(ambient);
+    const directional = new THREE.DirectionalLight(0xffffff, 0.8);
+    directional.position.set(5, 10, 7);
+    (this._scene as any).add(directional);
+
     this._camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
     (this._camera as any).position.set(8, 6, 8);
     (this._camera as any).lookAt(0, 0, 0);

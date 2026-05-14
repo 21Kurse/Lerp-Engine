@@ -50,6 +50,14 @@ function resolve3DTheme(t?: CanvasTheme): Required<CanvasTheme> {
   return { ...base, ...t };
 }
 
+// ── Axis color coding (RGB convention) ────────────────────────
+
+const AXIS_COLORS: Record<number, string> = {
+  0: '#FF4444', // X = red
+  1: '#44FF44', // Y = green
+  2: '#4488FF', // Z = blue
+};
+
 // ── Helpers ───────────────────────────────────────────────────
 
 function hexToThreeColor(hex: string): number {
@@ -130,24 +138,28 @@ class SimpleGridPlane {
   private axisB: number;
   private fixedAxis: number;
   private fixedVal: number;
+  private isPrimary: boolean;
 
-  constructor(axisA: number, axisB: number, fixedAxis: number, fixedVal = 0) {
+  constructor(axisA: number, axisB: number, fixedAxis: number, fixedVal = 0, isPrimary = false) {
     this.axisA = axisA;
     this.axisB = axisB;
     this.fixedAxis = fixedAxis;
     this.fixedVal = fixedVal;
+    this.isPrimary = isPrimary;
   }
 
   init(THREE: typeof import('three'), scene: any, theme: Required<CanvasTheme>): void {
+    const majorOpacity = this.isPrimary ? 0.35 : 0.15;
+    const minorOpacity = this.isPrimary ? 0.15 : 0.08;
     const majorMat = new THREE.LineBasicMaterial({
       color: theme.gridMajor,
       transparent: true,
-      opacity: 0.25,
+      opacity: majorOpacity,
     });
     const minorMat = new THREE.LineBasicMaterial({
       color: theme.gridMinor,
       transparent: true,
-      opacity: 0.1,
+      opacity: minorOpacity,
     });
 
     this.majorLines = new THREE.LineSegments(new THREE.BufferGeometry(), majorMat);
@@ -256,8 +268,8 @@ class DynamicAxis {
   }
 
   init(THREE: typeof import('three'), scene: any): void {
-    const axisColor = this.theme.axisColor;
-    const tickLabelColor = this.theme.tickLabelColor;
+    const axisColor = AXIS_COLORS[this.axisIndex] ?? this.theme.axisColor;
+    const tickLabelColor = AXIS_COLORS[this.axisIndex] ?? this.theme.tickLabelColor;
 
     const geo = new THREE.BufferGeometry();
     const positions = [0, 0, 0];
@@ -527,7 +539,8 @@ export function createBasisVectorsVisual(
 
   const bv = getBasisVectors(m);
   const basis = [bv.e1, bv.e2, bv.e3];
-  const names = ["e1'", "e2'", "e3'"];
+  const colors = ['#888888', '#888888', '#888888'];
+  const names = ['î', 'ĵ', 'k̂'];
 
   for (let i = 0; i < 3; i++) {
     const vec = basis[i];
@@ -536,14 +549,14 @@ export function createBasisVectorsVisual(
     if (len < 1e-10) continue;
 
     dir.normalize();
-    const colorHex = hexToThreeColor(theme.axisColor);
+    const colorHex = hexToThreeColor(colors[i]);
     const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.25, 0.12);
-    (arrow.line as any).material.opacity = 0.3;
+    (arrow.line as any).material.opacity = 0.8;
     (arrow.line as any).material.transparent = true;
     scene.add(arrow);
     manager.track(arrow);
 
-    const texCanvas = createLabelTexture(names[i], theme.axisColor);
+    const texCanvas = createLabelTexture(names[i], colors[i], 64);
     const texture = new THREE.CanvasTexture(texCanvas);
     const spriteMat = new THREE.SpriteMaterial({
       map: texture,
@@ -552,7 +565,7 @@ export function createBasisVectorsVisual(
     });
     const sprite = new THREE.Sprite(spriteMat);
     sprite.position.copy(dir).multiplyScalar(len + 0.5);
-    sprite.scale.set(1.2, 0.35, 1);
+    sprite.scale.set(1.6, 0.45, 1);
     scene.add(sprite);
     manager.track(sprite);
     manager.track(texture);
@@ -1457,11 +1470,28 @@ export function updateScene(
   // Remove all tracked objects from scene and dispose
   manager.clearTracked();
 
+  // ── Fog for depth cues ──
+  scene.fog = new THREE.FogExp2(hexToThreeColor(theme.canvasBg), 0.018);
+
+  // ── XZ floor plane (subtle ground surface) ──
+  const floorGeo = new THREE.PlaneGeometry(200, 200);
+  floorGeo.rotateX(-Math.PI / 2);
+  const floorMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.04,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  scene.add(floor);
+  manager.track(floor);
+
   // ── Dynamic infinite grid planes (XY at z=0, XZ at y=0, YZ at x=0) ──
   const grids: SimpleGridPlane[] = [
-    new SimpleGridPlane(0, 1, 2, 0), // XY plane (z=0)
-    new SimpleGridPlane(0, 2, 1, 0), // XZ plane (y=0)
-    new SimpleGridPlane(1, 2, 0, 0), // YZ plane (x=0)
+    new SimpleGridPlane(0, 1, 2, 0, false), // XY plane (z=0) — secondary
+    new SimpleGridPlane(0, 2, 1, 0, true), // XZ plane (y=0) — PRIMARY floor
+    new SimpleGridPlane(1, 2, 0, 0, false), // YZ plane (x=0) — secondary
   ];
 
   for (const g of grids) {

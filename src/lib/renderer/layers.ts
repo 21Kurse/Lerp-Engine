@@ -30,7 +30,8 @@ function drawArrow(
   toY: number,
   color: string,
   label?: string,
-  dashed?: boolean
+  dashed?: boolean,
+  fontStyle?: string
 ) {
   const prevDash = ctx.getLineDash();
   if (dashed) {
@@ -66,7 +67,7 @@ function drawArrow(
   if (label !== undefined) {
     const offsetX = 12 * Math.cos(leftAngle);
     const offsetY = 12 * Math.sin(leftAngle);
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = fontStyle || 'bold 12px sans-serif';
     ctx.fillStyle = color;
     ctx.fillText(label, toX + offsetX, toY + offsetY);
   }
@@ -298,8 +299,8 @@ export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderSta
   const e1C = worldToCanvas(e1, state.viewport);
   const e2C = worldToCanvas(e2, state.viewport);
 
-  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, 'rgba(150, 150, 150, 0.4)', "e1'");
-  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, 'rgba(150, 150, 150, 0.4)', "e2'");
+  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, '#888888', 'î', false, 'bold 18px sans-serif');
+  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, '#888888', 'ĵ', false, 'bold 18px sans-serif');
 }
 
 /** Draw eigenvectors as dashed arrows for real eigenpairs. */
