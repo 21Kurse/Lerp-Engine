@@ -540,7 +540,7 @@ export function createBasisVectorsVisual(
   const bv = getBasisVectors(m);
   const basis = [bv.e1, bv.e2, bv.e3];
   const colors = ['#888888', '#888888', '#888888'];
-  const names = ["î", "ĵ", "k̂"];
+  const names = ['î', 'ĵ', 'k̂'];
 
   for (let i = 0; i < 3; i++) {
     const vec = basis[i];
@@ -1490,7 +1490,7 @@ export function updateScene(
   // ── Dynamic infinite grid planes (XY at z=0, XZ at y=0, YZ at x=0) ──
   const grids: SimpleGridPlane[] = [
     new SimpleGridPlane(0, 1, 2, 0, false), // XY plane (z=0) — secondary
-    new SimpleGridPlane(0, 2, 1, 0, true),  // XZ plane (y=0) — PRIMARY floor
+    new SimpleGridPlane(0, 2, 1, 0, true), // XZ plane (y=0) — PRIMARY floor
     new SimpleGridPlane(1, 2, 0, 0, false), // YZ plane (x=0) — secondary
   ];
 

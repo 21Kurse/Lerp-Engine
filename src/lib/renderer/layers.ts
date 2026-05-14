@@ -299,8 +299,8 @@ export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderSta
   const e1C = worldToCanvas(e1, state.viewport);
   const e2C = worldToCanvas(e2, state.viewport);
 
-  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, '#888888', "î", false, 'bold 18px sans-serif');
-  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, '#888888', "ĵ", false, 'bold 18px sans-serif');
+  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, '#888888', 'î', false, 'bold 18px sans-serif');
+  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, '#888888', 'ĵ', false, 'bold 18px sans-serif');
 }
 
 /** Draw eigenvectors as dashed arrows for real eigenpairs. */

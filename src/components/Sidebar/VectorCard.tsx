@@ -197,10 +197,7 @@ export function VectorCard({
           return (
             <div key={axis} className="flex-1">
               <div className="flex items-center justify-between mb-0.5">
-                <label
-                  className="block text-xs font-mono"
-                  style={{ color: theme.textSecondary }}
-                >
+                <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
                   {axis.toUpperCase()}
                 </label>
                 <LockButton prop={lockProp} />
@@ -217,7 +214,7 @@ export function VectorCard({
                 }}
                 className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
                 style={{
-                  backgroundColor: isLocked ? (theme.inputBg + '80') : theme.inputBg,
+                  backgroundColor: isLocked ? theme.inputBg + '80' : theme.inputBg,
                   color: theme.inputText,
                   fontSize: '0.8rem',
                   fontFamily: 'monospace',
@@ -244,7 +241,7 @@ export function VectorCard({
             onChange={(e) => handleMagChange(e.target.value)}
             className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
             style={{
-              backgroundColor: locks.has('norm') ? (theme.inputBg + '80') : theme.inputBg,
+              backgroundColor: locks.has('norm') ? theme.inputBg + '80' : theme.inputBg,
               color: theme.inputText,
               borderColor: locks.has('norm') ? '#f59e0b50' : 'transparent',
               borderWidth: locks.has('norm') ? '1px' : 0,
@@ -263,7 +260,7 @@ export function VectorCard({
             onChange={(e) => handleAngleChange(e.target.value)}
             className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
             style={{
-              backgroundColor: locks.has('angle') ? (theme.inputBg + '80') : theme.inputBg,
+              backgroundColor: locks.has('angle') ? theme.inputBg + '80' : theme.inputBg,
               color: theme.inputText,
               borderColor: locks.has('angle') ? '#f59e0b50' : 'transparent',
               borderWidth: locks.has('angle') ? '1px' : 0,

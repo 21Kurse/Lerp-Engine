@@ -128,7 +128,15 @@ export default function VectorVisualizer() {
     { id: '2', name: nextVectorName(1), x: -1, y: 2, color: '#4ECDC4' },
   ]);
   const [matrices, setMatrices] = useState<Matrix2x2[]>([
-    { id: DEFAULT_MATRIX_ID, name: nextMatrixName(0), a: 1, b: 0, c: 0, d: 1, color: MATRIX_COLORS[0] },
+    {
+      id: DEFAULT_MATRIX_ID,
+      name: nextMatrixName(0),
+      a: 1,
+      b: 0,
+      c: 0,
+      d: 1,
+      color: MATRIX_COLORS[0],
+    },
   ]);
   const [activeMatrixId, setActiveMatrixId] = useState<string | null>(DEFAULT_MATRIX_ID);
   const [viewport, setViewport] = useState<Viewport>({ originX: 0, originY: 0, scale: 60 });
@@ -146,10 +154,17 @@ export default function VectorVisualizer() {
   ]);
   const [matrices3D, setMatrices3D] = useState<Matrix3x3[]>([
     {
-      id: DEFAULT_MATRIX_ID, name: nextMatrixName(0),
-      m00: 1, m01: 0, m02: 0,
-      m10: 0, m11: 1, m12: 0,
-      m20: 0, m21: 0, m22: 1,
+      id: DEFAULT_MATRIX_ID,
+      name: nextMatrixName(0),
+      m00: 1,
+      m01: 0,
+      m02: 0,
+      m10: 0,
+      m11: 1,
+      m12: 0,
+      m20: 0,
+      m21: 0,
+      m22: 1,
       color: MATRIX_COLORS[0],
     },
   ]);
@@ -487,8 +502,12 @@ export default function VectorVisualizer() {
 
       // ─── Fully constrained combinations → freeze vector ───────
       // x+y, norm+angle, x+angle, y+angle (with norm), etc.
-      if ((hasX && hasY) || (hasNorm && hasAngle) ||
-          (hasX && hasY && hasNorm) || (hasX && hasY && hasAngle)) {
+      if (
+        (hasX && hasY) ||
+        (hasNorm && hasAngle) ||
+        (hasX && hasY && hasNorm) ||
+        (hasX && hasY && hasAngle)
+      ) {
         return { x: vec.x, y: vec.y };
       }
 
@@ -567,23 +586,26 @@ export default function VectorVisualizer() {
     [vectorLocks]
   );
 
-  const onPointerInteraction = useCallback((type: 'drag' | 'pan', data: any) => {
-    if (type === 'drag') {
-      const { vectorId, x, y } = data;
-      if (vectorId !== undefined && x !== undefined && y !== undefined) {
-        setVectors((prev) =>
-          prev.map((v) => {
-            if (v.id !== vectorId) return v;
-            const constrained = applyLockConstraints(v, x, y);
-            return { ...v, x: constrained.x, y: constrained.y };
-          })
-        );
+  const onPointerInteraction = useCallback(
+    (type: 'drag' | 'pan', data: any) => {
+      if (type === 'drag') {
+        const { vectorId, x, y } = data;
+        if (vectorId !== undefined && x !== undefined && y !== undefined) {
+          setVectors((prev) =>
+            prev.map((v) => {
+              if (v.id !== vectorId) return v;
+              const constrained = applyLockConstraints(v, x, y);
+              return { ...v, x: constrained.x, y: constrained.y };
+            })
+          );
+        }
+      } else if (type === 'pan') {
+        const vp = data.viewport;
+        if (vp) setViewport(vp);
       }
-    } else if (type === 'pan') {
-      const vp = data.viewport;
-      if (vp) setViewport(vp);
-    }
-  }, [applyLockConstraints]);
+    },
+    [applyLockConstraints]
+  );
 
   // ── Zoom / Viewport (2D) + 3D camera zoom ─────────────────────
 
