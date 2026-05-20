@@ -5,6 +5,7 @@ export interface Vector2D {
   readonly x: number;
   readonly y: number;
   readonly color: string;
+  readonly visible?: boolean;
 }
 
 // ── Matrix2x2 ──────────────────────────────────────────────
@@ -68,6 +69,7 @@ export interface Vector3D {
   readonly y: number;
   readonly z: number;
   readonly color: string;
+  readonly visible?: boolean;
 }
 
 // ── Matrix3x3 ──────────────────────────────────────────────
@@ -119,7 +121,7 @@ export const MAX_MATRICES = 10;
 export const MAX_RESULTS = 50;
 
 // ── Vector Locks ──────────────────────────────────────────
-export type VectorLockProperty = 'x' | 'y' | 'norm' | 'angle';
+export type VectorLockProperty = 'x' | 'y' | 'z' | 'norm' | 'angle';
 
 /** Maps vector ID → set of locked property names */
 export type VectorLocks = Record<string, Set<VectorLockProperty>>;
@@ -128,18 +130,18 @@ export type VectorLocks = Record<string, Set<VectorLockProperty>>;
 
 /**
  * Returns a lowercase letter for vector naming.
- * Cycles through a..h and wraps.
+ * Cycles through a..z and wraps.
  */
 export function nextVectorName(index: number): string {
-  const charCode = 97 + (((index % 8) + 8) % 8); // 'a' = 97, cycle of 8
+  const charCode = 97 + (((index % 26) + 26) % 26); // 'a' = 97, cycle of 26
   return String.fromCharCode(charCode);
 }
 
 /**
  * Returns an uppercase letter for matrix naming.
- * Cycles through A..D and wraps.
+ * Cycles through A..Z and wraps.
  */
 export function nextMatrixName(index: number): string {
-  const charCode = 65 + (((index % 4) + 4) % 4); // 'A' = 65, cycle of 4
+  const charCode = 65 + (((index % 26) + 26) % 26); // 'A' = 65, cycle of 26
   return String.fromCharCode(charCode);
 }

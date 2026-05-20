@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Vector Visualizer',
+  title: 'LERP',
   description: 'Interactive vector visualization tool',
 };
 

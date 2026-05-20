@@ -374,7 +374,9 @@ export function drawEigenvectors(ctx: CanvasRenderingContext2D, state: RenderSta
 
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
 
-  for (const ep of eigen.real) {
+  const subscripts = ['₁', '₂', '₃'];
+  for (let i = 0; i < eigen.real.length; i++) {
+    const ep = eigen.real[i];
     const dir = normalize(ep.vector);
     // Scale to ~2 units from origin in world space
     const scaled = { x: dir.x * 2, y: dir.y * 2 };
@@ -386,8 +388,8 @@ export function drawEigenvectors(ctx: CanvasRenderingContext2D, state: RenderSta
       originC.y,
       headC.x,
       headC.y,
-      matrix.color + 'aa',
-      'λ=' + ep.value.toFixed(2),
+      '#FF69B4aa',
+      'λ' + (subscripts[i] || ''),
       true // dashed
     );
   }
@@ -400,6 +402,8 @@ export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): 
 
   // Draw user vectors first (behind computed results)
   for (const v of state.vectors) {
+    // Skip hidden vectors
+    if ((v as any).visible === false) continue;
     const headC = worldToCanvas({ x: v.x, y: v.y }, state.viewport);
 
     drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, v.color, v.name);

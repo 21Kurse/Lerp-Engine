@@ -474,7 +474,7 @@ describe('configuration', () => {
 
   test('should return default configuration', () => {
     const config = sync.getConfig();
-    expect(config.storageKey).toBe('demon-lakha-workspace');
+    expect(config.storageKey).toBe('lerp-workspace');
     expect(config.version).toBe(1);
     expect(config.autoSave).toBe(true);
     expect(config.debounceMs).toBe(500);
@@ -514,7 +514,7 @@ describe('configuration', () => {
     sync.saveState(state);
 
     // Should not save to localStorage when autoSave is false
-    expect(localStorage.getItem('demon-lakha-workspace')).toBeNull();
+    expect(localStorage.getItem('lerp-workspace')).toBeNull();
     expect(sync.getState()).toBeTruthy();
   });
 });

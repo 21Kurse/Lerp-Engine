@@ -254,10 +254,7 @@ function setLines(lines: any, THREE: typeof import('three'), positions: number[]
 
 class DynamicAxis {
   private line: any = null;
-  private arrowHead: any = null;
-  private nameSprite: any = null;
   private tickLines: any = null;
-  private labelSprites: SpriteLabel[] = [];
   private theme: Required<CanvasTheme>;
 
   private axisIndex: number;
@@ -289,32 +286,6 @@ class DynamicAxis {
     const tickMat = new THREE.LineBasicMaterial({ color: axisColor });
     this.tickLines = new THREE.LineSegments(tickGeo, tickMat);
     scene.add(this.tickLines);
-
-    const name = ['X', 'Y', 'Z'][this.axisIndex];
-    const texCanvas = createLabelTexture(name, tickLabelColor);
-    const texture = new THREE.CanvasTexture(texCanvas);
-    const spriteMat = new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true,
-      depthTest: false,
-    });
-    this.nameSprite = new THREE.Sprite(spriteMat);
-    this.nameSprite.scale.set(1.5, 0.4, 1);
-    scene.add(this.nameSprite);
-
-    if (this.axisIndex === 0) {
-      const zeroCanvas = createLabelTexture('0', tickLabelColor, 42);
-      const zeroTex = new THREE.CanvasTexture(zeroCanvas);
-      const zeroMat = new THREE.SpriteMaterial({
-        map: zeroTex,
-        transparent: true,
-        depthTest: false,
-      });
-      const zeroSprite = new THREE.Sprite(zeroMat);
-      zeroSprite.position.set(-0.6, -0.35, 0.2);
-      zeroSprite.scale.set(0.7, 0.3, 1);
-      scene.add(zeroSprite);
-    }
   }
 
   update(
@@ -335,10 +306,6 @@ class DynamicAxis {
     geo.setAttribute('position', new THREE.Float32BufferAttribute([...negPos, ...posPos], 3));
     geo.attributes.position.needsUpdate = true;
 
-    const labelPos = [0, 0, 0];
-    labelPos[this.axisIndex] = maxExtent + 1.5;
-    this.nameSprite.position.set(labelPos[0], labelPos[1], labelPos[2]);
-
     const range = maxExtent + minExtent;
     const step = adaptiveStep(range);
     const tickLen = Math.max(0.15, step * 0.08);
@@ -349,11 +316,6 @@ class DynamicAxis {
     const startT = Math.floor(-minExtent / step) * step;
     const endT = Math.ceil(maxExtent / step) * step;
 
-    for (const sl of this.labelSprites) {
-      sl.sprite.visible = false;
-    }
-
-    let spriteIdx = 0;
     for (let t = startT; t <= endT + step * 0.5; t += step) {
       const rounded = Math.round(t / step) * step;
       if (Math.abs(rounded) < 1e-9) continue;
@@ -369,26 +331,6 @@ class DynamicAxis {
         }
       }
       tickPositions.push(...tickStart, ...tickEnd);
-
-      if (spriteIdx < this.labelSprites.length) {
-        const sl = this.labelSprites[spriteIdx];
-        sl.sprite.visible = true;
-        const labelPosArr = [0, 0, 0];
-        labelPosArr[this.axisIndex] = rounded;
-        for (let d = 0; d < 3; d++) {
-          if (d !== this.axisIndex) {
-            labelPosArr[d] = offsetDir[d] * tickLen * 2.5;
-          }
-        }
-        sl.sprite.position.set(labelPosArr[0], labelPosArr[1], labelPosArr[2]);
-        sl.updateText(THREE, String(Math.round(rounded)));
-      }
-
-      spriteIdx++;
-    }
-
-    for (let i = spriteIdx; i < this.labelSprites.length; i++) {
-      this.labelSprites[i].sprite.visible = false;
     }
 
     const tickGeo = this.tickLines.geometry;
@@ -402,47 +344,7 @@ class DynamicAxis {
   }
 
   getObjects(): any[] {
-    const objs: any[] = [this.line!, this.tickLines!, this.nameSprite!];
-    for (const sl of this.labelSprites) objs.push(sl.sprite);
-    return objs;
-  }
-
-  ensureLabels(scene: any, THREE: typeof import('three'), count: number): void {
-    while (this.labelSprites.length < count) {
-      const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: new THREE.CanvasTexture(createLabelTexture('0', this.theme.tickLabelColor, 40)),
-          transparent: true,
-          depthTest: false,
-        })
-      );
-      sprite.scale.set(0.6, 0.25, 1);
-      sprite.visible = false;
-      scene.add(sprite);
-      this.labelSprites.push(new SpriteLabel(sprite, this.theme.tickLabelColor));
-    }
-  }
-
-  warmup(scene: any, THREE: typeof import('three')): void {
-    this.ensureLabels(scene, THREE, 60);
-  }
-}
-
-class SpriteLabel {
-  sprite: any;
-  currentText = '';
-  private color: string;
-  constructor(sprite: any, color: string) {
-    this.sprite = sprite;
-    this.color = color;
-  }
-  updateText(THREE: typeof import('three'), text: string): void {
-    if (text === this.currentText) return;
-    this.currentText = text;
-    const canvas = createLabelTexture(text, this.color, 40);
-    const tex = new THREE.CanvasTexture(canvas);
-    (this.sprite.material as any).map = tex;
-    (this.sprite.material as any).needsUpdate = true;
+    return [this.line!, this.tickLines!];
   }
 }
 
@@ -540,7 +442,7 @@ export function createBasisVectorsVisual(
   const bv = getBasisVectors(m);
   const basis = [bv.e1, bv.e2, bv.e3];
   const colors = ['#888888', '#888888', '#888888'];
-  const names = ['î', 'ĵ', 'k'];
+  const names = ['î', 'ĵ', 'k̂'];
 
   for (let i = 0; i < 3; i++) {
     const vec = basis[i];
@@ -594,6 +496,7 @@ export function createEigenvectorsVisual(
 
   const eigen = eigenDecomposition(m);
 
+  const subscripts = ['₁', '₂', '₃'];
   for (let i = 0; i < eigen.real.length; i++) {
     const ep = eigen.real[i];
     const dir = new THREE.Vector3(ep.vector.x, ep.vector.y, ep.vector.z);
@@ -615,7 +518,7 @@ export function createEigenvectorsVisual(
     scene.add(arrow);
     manager.track(arrow);
 
-    const label = `λ${i + 1}=${ep.value.toFixed(1)}`;
+    const label = `λ${subscripts[i] || ''}`;
     const texCanvas = createLabelTexture(label, '#ffaa00', 36);
     const texture = new THREE.CanvasTexture(texCanvas);
     const spriteMat = new THREE.SpriteMaterial({
@@ -1272,22 +1175,6 @@ export function createLeastSquares3D(
     scene.add(sphere);
     manager.track(sphere);
   }
-
-  // Label
-  const label = `y = ${slope.toFixed(2)}x + ${intercept.toFixed(2)}`;
-  const texCanvas = createLabelTexture(label, '#3498db', 32);
-  const texture = new THREE.CanvasTexture(texCanvas);
-  const spriteMat = new THREE.SpriteMaterial({
-    map: texture,
-    transparent: true,
-    depthTest: false,
-  });
-  const sprite = new THREE.Sprite(spriteMat);
-  sprite.position.set(xMax + 0.5, yMax, 0);
-  sprite.scale.set(2.5, 0.5, 1);
-  scene.add(sprite);
-  manager.track(sprite);
-  manager.track(texture);
 }
 
 // ── 3D Projection Snapper ─────────────────────────────────────
@@ -1518,7 +1405,6 @@ export function updateScene(
 
   for (const ax of axes) {
     ax.init(THREE, scene);
-    ax.warmup(scene, THREE);
     for (const obj of ax.getObjects()) manager.track(obj);
   }
 
@@ -1535,6 +1421,8 @@ export function updateScene(
 
   // ── Vectors ──
   for (const v of state.vectors) {
+    // Skip hidden vectors
+    if ((v as any).visible === false) continue;
     createVectorArrow(THREE, manager, v, state.hoveredVectorId);
   }
 

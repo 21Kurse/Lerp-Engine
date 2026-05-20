@@ -89,6 +89,7 @@ function project3Dto2D(vectors3D: Vector3D[]): Vector2D[] {
     x: v.x,
     y: v.y,
     color: v.color,
+    visible: v.visible,
   }));
 }
 
@@ -151,6 +152,7 @@ export default function VectorVisualizer() {
 
   // ── Lock state (per-vector, per-property) ──────────────────
   const [vectorLocks, setVectorLocks] = useState<VectorLocks>({});
+
 
   // ── 3D State ───────────────────────────────────────────────
   const [vectors3D, setVectors3D] = useState<Vector3D[]>([
@@ -328,6 +330,12 @@ export default function VectorVisualizer() {
     setVectors((prev) => prev.map((v) => (v.id === id ? { ...v, color } : v)));
   }, []);
 
+  const toggleVectorVisibility = useCallback((id: string) => {
+    setVectors((prev) =>
+      prev.map((v) => (v.id === id ? { ...v, visible: v.visible === false ? true : false } : v))
+    );
+  }, []);
+
   const toggleVectorLock = useCallback((vectorId: string, prop: VectorLockProperty) => {
     setVectorLocks((prev) => {
       const locks = new Set(prev[vectorId] ?? []);
@@ -426,6 +434,14 @@ export default function VectorVisualizer() {
   const updateVectorColor3D = useCallback((id: string, color: string) => {
     setVectors3D((prev) => prev.map((v) => (v.id === id ? { ...v, color } : v)));
   }, []);
+
+  const toggleVectorVisibility3D = useCallback((id: string) => {
+    setVectors3D((prev) =>
+      prev.map((v) => (v.id === id ? { ...v, visible: v.visible === false ? true : false } : v))
+    );
+  }, []);
+
+
 
   // ── 3D Matrix CRUD ────────────────────────────────────────
 
@@ -945,6 +961,7 @@ export default function VectorVisualizer() {
         onDeleteVector={deleteVector}
         onUpdateVector={updateVector}
         onUpdateVectorColor={updateVectorColor}
+        onToggleVectorVisibility={toggleVectorVisibility}
         vectorLocks={vectorLocks}
         onToggleVectorLock={toggleVectorLock}
         onAddMatrix={addMatrix}
@@ -968,6 +985,8 @@ export default function VectorVisualizer() {
         onDeleteVector3D={deleteVector3D}
         onUpdateVector3D={updateVector3D}
         onUpdateVectorColor3D={updateVectorColor3D}
+        onToggleVectorVisibility3D={toggleVectorVisibility3D}
+
         onAddMatrix3D={addMatrix3D}
         onDeleteMatrix3D={deleteMatrix3D}
         onUpdateMatrix3D={updateMatrix3D}
@@ -1022,6 +1041,7 @@ export default function VectorVisualizer() {
             computedResults={computedResults3D}
             hoveredVectorId={hoveredVectorId3D}
             onHoverChange={onHoverChange3D}
+            onDragVector={updateVector3D}
             canvasTheme={canvasTheme}
             visualizerStates={visualizerStates}
             visualizerArgs={visualizerArgs}

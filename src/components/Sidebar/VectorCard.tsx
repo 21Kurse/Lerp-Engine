@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { X, Lock, Unlock } from 'lucide-react';
+import { X, Lock, Unlock, Eye, EyeOff, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Vector2D, VectorLockProperty } from '../../types/index';
 import { magnitude, angleDeg } from '../../lib/math/vector2d';
 import { useTheme } from '../../lib/ThemeContext';
@@ -9,9 +9,12 @@ interface VectorCardProps {
   onDelete: (id: string) => void;
   onUpdate: (id: string, x: number, y: number) => void;
   onUpdateColor: (id: string, color: string) => void;
+  onToggleVisibility: (id: string) => void;
   isHovered: boolean;
   locks: Set<VectorLockProperty>;
   onToggleLock: (prop: VectorLockProperty) => void;
+  isExpanded: boolean;
+  onToggleExpand: () => void;
 }
 
 export function VectorCard({
@@ -19,11 +22,15 @@ export function VectorCard({
   onDelete,
   onUpdate,
   onUpdateColor,
+  onToggleVisibility,
   isHovered,
   locks,
   onToggleLock,
+  isExpanded,
+  onToggleExpand,
 }: VectorCardProps) {
   const { theme } = useTheme();
+  const isVisible = vector.visible !== false;
   const [xDisplay, setXDisplay] = useState(vector.x.toFixed(2));
   const [yDisplay, setYDisplay] = useState(vector.y.toFixed(2));
   const [xInvalid, setXInvalid] = useState(false);
@@ -56,6 +63,7 @@ export function VectorCard({
   // Debounce timers per input
   const xTimer = useRef<number | null>(null);
   const yTimer = useRef<number | null>(null);
+  const polarTimer = useRef<number | null>(null);
 
   const handleXChange = (value: string) => {
     setXDisplay(value);
@@ -93,26 +101,29 @@ export function VectorCard({
     }, 300);
   };
 
-  const handleMagChange = (value: string) => {
-    setMagDisplay(value);
-    const parsedMag = parseFloat(value);
-    if (!isNaN(parsedMag) && parsedMag >= 0) {
-      const currentAngle = (angle * Math.PI) / 180;
-      onUpdate(vector.id, parsedMag * Math.cos(currentAngle), parsedMag * Math.sin(currentAngle));
-    }
-  };
+  const debouncedPolarUpdate = (type: 'mag' | 'angle', value: string) => {
+    if (type === 'mag') setMagDisplay(value);
+    if (type === 'angle') setAngleDisplay(value);
 
-  const handleAngleChange = (value: string) => {
-    setAngleDisplay(value);
-    const parsedAngle = parseFloat(value);
-    if (!isNaN(parsedAngle)) {
-      const currentMag = mag;
-      onUpdate(
-        vector.id,
-        currentMag * Math.cos((parsedAngle * Math.PI) / 180),
-        currentMag * Math.sin((parsedAngle * Math.PI) / 180)
-      );
-    }
+    const parsed = parseFloat(value);
+    if (isNaN(parsed)) return;
+
+    if (polarTimer.current !== null) clearTimeout(polarTimer.current);
+    polarTimer.current = window.setTimeout(() => {
+      let m = mag;
+      let a = (angle * Math.PI) / 180;
+
+      if (type === 'mag') {
+        if (parsed < 0) return;
+        m = parsed;
+      }
+      if (type === 'angle') {
+        a = (parsed * Math.PI) / 180;
+      }
+
+      onUpdate(vector.id, m * Math.cos(a), m * Math.sin(a));
+      polarTimer.current = null;
+    }, 300);
   };
 
   /** Shared lock toggle button */
@@ -148,21 +159,48 @@ export function VectorCard({
 
   return (
     <div
-      className={`rounded-xl p-3 transition-all duration-300 ${isHovered ? 'opacity-100 shadow-md scale-[1.01] z-10 relative' : 'opacity-85 shadow-sm scale-100 z-0'}`}
+      className={`rounded-xl p-3 transition-all duration-300 ${isHovered ? 'opacity-100 z-10 relative' : 'opacity-85 shadow-sm scale-100 z-0'}`}
       style={{
-        backgroundColor: theme.cardBg + 'e6',
-        borderLeft: `4px solid ${vector.color}`,
+        backgroundColor: isHovered ? theme.cardBg : theme.cardBg + 'e6',
+        borderLeft: `4px solid ${isVisible ? vector.color : vector.color + '44'}`,
+        boxShadow: isHovered ? `0 0 20px ${vector.color}60` : 'none',
+        transform: isHovered ? 'scale(1.02) translateX(4px)' : 'none',
         borderTop: `1px solid ${theme.sidebarBorder}`,
         borderRight: `1px solid ${theme.sidebarBorder}`,
         borderBottom: `1px solid ${theme.sidebarBorder}`,
+        opacity: isVisible ? undefined : 0.5,
       }}
     >
       {/* Header row */}
-      <div className="flex items-center justify-between mb-2">
-        <span className="font-bold text-sm" style={{ color: vector.color }}>
-          Vector {vector.name}
-        </span>
+      <div 
+        className="flex items-center justify-between mb-2 cursor-pointer select-none"
+        onClick={onToggleExpand}
+      >
         <div className="flex items-center gap-1.5">
+          <button 
+            className="transition-colors"
+            style={{ color: theme.textMuted }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = theme.textMuted)}
+          >
+            {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          <span className="font-bold text-sm" style={{ color: vector.color }}>
+            {vector.name}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={(e) => { e.stopPropagation(); onToggleVisibility(vector.id); }}
+            className="transition-colors"
+            style={{ color: isVisible ? theme.textSecondary : theme.textMuted }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = isVisible ? theme.textSecondary : theme.textMuted)}
+            title={isVisible ? 'Hide vector' : 'Show vector'}
+            aria-label={isVisible ? `Hide ${vector.name}` : `Show ${vector.name}`}
+          >
+            {isVisible ? <Eye size={14} /> : <EyeOff size={14} />}
+          </button>
           <label
             className="cursor-pointer w-3 h-3 rounded-full border transition-colors"
             style={{ backgroundColor: vector.color, borderColor: theme.textMuted }}
@@ -171,12 +209,13 @@ export function VectorCard({
             <input
               type="color"
               value={vector.color}
+              onClick={(e) => e.stopPropagation()}
               onChange={(e) => onUpdateColor(vector.id, e.target.value)}
               className="opacity-0 w-0 h-0 pointer-events-none"
             />
           </label>
           <button
-            onClick={() => onDelete(vector.id)}
+            onClick={(e) => { e.stopPropagation(); onDelete(vector.id); }}
             className="transition-colors"
             style={{ color: theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = '#ef4444')}
@@ -188,8 +227,11 @@ export function VectorCard({
         </div>
       </div>
 
-      {/* Input fields */}
-      <div className="flex gap-2 mb-2">
+      {/* Collapsible Content */}
+      {isExpanded && (
+        <>
+          {/* Input fields */}
+          <div className="flex gap-2 mb-2">
         {(['x', 'y'] as const).map((axis) => {
           const display = axis === 'x' ? xDisplay : yDisplay;
           const invalid = axis === 'x' ? xInvalid : yInvalid;
@@ -232,47 +274,60 @@ export function VectorCard({
       </div>
 
       {/* Info row */}
-      <div className="flex gap-2 text-xs font-mono" style={{ color: theme.textSecondary }}>
-        <div className="flex-1 flex items-center gap-1">
-          <LockButton prop="norm" />
-          <span>|{vector.name}|:</span>
+      <div className="flex gap-2">
+        <div className="flex-1">
+          <div className="flex items-center justify-between mb-0.5">
+            <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
+              ‖{vector.name}‖
+            </label>
+            <LockButton prop="norm" />
+          </div>
           <input
             type="text"
             value={magDisplay}
             onFocus={() => setIsEditingMag(true)}
             onBlur={() => setIsEditingMag(false)}
-            onChange={(e) => handleMagChange(e.target.value)}
-            className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
+            onChange={(e) => debouncedPolarUpdate('mag', e.target.value)}
+            className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
             style={{
               backgroundColor: locks.has('norm') ? theme.inputBg + '80' : theme.inputBg,
               color: theme.inputText,
+              fontSize: '0.8rem',
+              fontFamily: 'monospace',
               borderColor: locks.has('norm') ? '#f59e0b50' : 'transparent',
               borderWidth: locks.has('norm') ? '1px' : 0,
               borderStyle: 'solid',
             }}
           />
         </div>
-        <div className="flex-1 flex items-center gap-1">
-          <LockButton prop="angle" />
-          <span>&theta;:</span>
+        <div className="flex-1">
+          <div className="flex items-center justify-between mb-0.5">
+            <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
+              &theta; (&deg;)
+            </label>
+            <LockButton prop="angle" />
+          </div>
           <input
             type="text"
             value={angleDisplay}
             onFocus={() => setIsEditingAngle(true)}
             onBlur={() => setIsEditingAngle(false)}
-            onChange={(e) => handleAngleChange(e.target.value)}
-            className="w-full px-1 py-0.5 rounded outline-none text-right focus:ring-1 focus:ring-[#4ecdc4]"
+            onChange={(e) => debouncedPolarUpdate('angle', e.target.value)}
+            className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
             style={{
               backgroundColor: locks.has('angle') ? theme.inputBg + '80' : theme.inputBg,
               color: theme.inputText,
+              fontSize: '0.8rem',
+              fontFamily: 'monospace',
               borderColor: locks.has('angle') ? '#f59e0b50' : 'transparent',
               borderWidth: locks.has('angle') ? '1px' : 0,
               borderStyle: 'solid',
             }}
           />
-          <span>&deg;</span>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

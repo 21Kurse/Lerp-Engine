@@ -59,6 +59,8 @@ function findVectorUnderMouse(
   viewport: Viewport
 ): string | null {
   for (let i = vectors.length - 1; i >= 0; i--) {
+    // Skip hidden vectors
+    if (vectors[i].visible === false) continue;
     const headC = worldToCanvas({ x: vectors[i].x, y: vectors[i].y }, viewport);
     const dx = mouseX - headC.x;
     const dy = mouseY - headC.y;

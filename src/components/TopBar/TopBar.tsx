@@ -51,7 +51,7 @@ export function TopBar({
         </button>
 
         <h1 className="text-sm font-bold tracking-tight" style={{ color: theme.textPrimary }}>
-          Demon-Lakha Vectors
+          LERP
         </h1>
       </div>
 

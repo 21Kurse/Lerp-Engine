@@ -24,12 +24,16 @@ export class SceneManager {
 
     this._scene = new THREE.Scene();
     (this._scene as any).background = new THREE.Color('#333333');
-    (this._scene as any).fog = new THREE.Fog('#333333', 15, 60);
+    (this._scene as any).fog = new THREE.Fog('#333333', 10, 50);
 
     // Lights for MeshPhongMaterial depth cues
-    const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.4);
     (this._scene as any).add(ambient);
-    const directional = new THREE.DirectionalLight(0xffffff, 0.8);
+    
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.5);
+    (this._scene as any).add(hemiLight);
+
+    const directional = new THREE.DirectionalLight(0xffffff, 0.5);
     directional.position.set(5, 10, 7);
     (this._scene as any).add(directional);
 

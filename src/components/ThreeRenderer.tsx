@@ -14,6 +14,7 @@ export interface ThreeRendererHandle {
 }
 import { SceneManager } from '../lib/renderer/threejs-scene-manager';
 import { updateScene } from '../lib/renderer/threejs-scene-objects';
+import { fitLine } from '../lib/math/least-squares';
 
 // ── Props ────────────────────────────────────────────────────────
 
@@ -24,6 +25,7 @@ interface ThreeRendererProps {
   computedResults: ComputedResult3D[];
   hoveredVectorId: string | null;
   onHoverChange: (vectorId: string | null) => void;
+  onDragVector?: (id: string, x: number, y: number, z: number) => void;
   canvasTheme?: any;
   visualizerStates?: Record<string, boolean>;
   visualizerArgs?: Record<string, string[]>;
@@ -39,6 +41,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
     computedResults,
     hoveredVectorId,
     onHoverChange,
+    onDragVector,
     canvasTheme,
     visualizerStates,
     visualizerArgs,
@@ -285,17 +288,24 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
     };
   }, []);
 
-  // ── Raycasting for hover detection ────────────────────────────
+  // ── Raycasting for hover & drag detection ────────────────────────────
+
+  const onDragVectorRef = useRef(onDragVector);
+  useEffect(() => {
+    onDragVectorRef.current = onDragVector;
+  }, [onDragVector]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const _c: HTMLCanvasElement = canvas; // narrow for closure scope
+    let draggingId: string | null = null;
+    let dragPlane: any = null; // THREE.Plane
 
-    function onPointerMove(e: PointerEvent) {
+    function getIntersects(e: PointerEvent, raycaster: any) {
       const THREE = THREERef.current;
       const manager = managerRef.current;
-      if (!THREE || !manager) return;
+      if (!THREE || !manager) return null;
 
       const rect = _c.getBoundingClientRect();
       const mouse = new (THREE as any).Vector2(
@@ -305,12 +315,10 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
 
       const camera = manager.getCamera() as any;
       const scene = manager.getScene() as any;
-      if (!camera || !scene) return;
+      if (!camera || !scene) return null;
 
-      const raycaster = new (THREE as any).Raycaster();
       raycaster.setFromCamera(mouse, camera);
 
-      // Collect renderable objects from scene
       const arrowObjects: any[] = [];
       scene.traverse((obj: any) => {
         if (obj.isArrowHelper || obj.isLine || obj.isMesh) {
@@ -318,9 +326,73 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
         }
       });
 
-      const intersects = raycaster.intersectObjects(arrowObjects, false);
+      return raycaster.intersectObjects(arrowObjects, false);
+    }
 
-      // Identify which vector was hit by walking up to find userData.vectorId
+    function onPointerDown(e: PointerEvent) {
+      const THREE = THREERef.current;
+      if (!THREE) return;
+      
+      const raycaster = new (THREE as any).Raycaster();
+      const intersects = getIntersects(e, raycaster);
+      if (!intersects) return;
+
+      let hitVectorId: string | null = null;
+      let hitPoint = new (THREE as any).Vector3();
+
+      if (intersects.length > 0 && intersects[0].distance < 1) {
+        let obj: any = intersects[0].object;
+        while (obj) {
+          if (obj.userData?.vectorId) {
+            hitVectorId = obj.userData.vectorId;
+            hitPoint.copy(intersects[0].point);
+            break;
+          }
+          obj = obj.parent;
+        }
+      }
+
+      if (hitVectorId) {
+        draggingId = hitVectorId;
+        const manager = managerRef.current;
+        if (manager) {
+          const camera = manager.getCamera() as any;
+          const controls = manager.getControls() as any;
+          if (controls) controls.enabled = false;
+
+          const normal = camera.getWorldDirection(new (THREE as any).Vector3()).negate();
+          dragPlane = new (THREE as any).Plane().setFromNormalAndCoplanarPoint(normal, hitPoint);
+        }
+        _c.setPointerCapture(e.pointerId);
+      }
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      const THREE = THREERef.current;
+      if (!THREE) return;
+
+      const raycaster = new (THREE as any).Raycaster();
+
+      if (draggingId && dragPlane) {
+        const manager = managerRef.current;
+        if (!manager) return;
+        const rect = _c.getBoundingClientRect();
+        const mouse = new (THREE as any).Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        raycaster.setFromCamera(mouse, manager.getCamera() as any);
+        
+        const point = raycaster.ray.intersectPlane(dragPlane, new (THREE as any).Vector3());
+        if (point && onDragVectorRef.current) {
+          onDragVectorRef.current(draggingId, point.x, point.y, point.z);
+        }
+        return; // skip hover while dragging
+      }
+
+      const intersects = getIntersects(e, raycaster);
+      if (!intersects) return;
+
       let hitVectorId: string | null = null;
       if (intersects.length > 0 && intersects[0].distance < 1) {
         let obj: any = intersects[0].object;
@@ -341,17 +413,95 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       _c.style.cursor = hitVectorId ? 'pointer' : 'grab';
     }
 
+    function onPointerUp(e: PointerEvent) {
+      if (draggingId) {
+        draggingId = null;
+        dragPlane = null;
+        const manager = managerRef.current;
+        if (manager) {
+          const controls = manager.getControls() as any;
+          if (controls) controls.enabled = true;
+        }
+        _c.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    _c.addEventListener('pointerdown', onPointerDown);
     _c.addEventListener('pointermove', onPointerMove);
+    _c.addEventListener('pointerup', onPointerUp);
+    _c.addEventListener('pointercancel', onPointerUp);
+
     return () => {
+      _c.removeEventListener('pointerdown', onPointerDown);
       _c.removeEventListener('pointermove', onPointerMove);
+      _c.removeEventListener('pointerup', onPointerUp);
+      _c.removeEventListener('pointercancel', onPointerUp);
     };
   }, [onHoverChange]);
+
+  // Least Squares calculation
+  const showLeastSquares = !!(visualizerStates?.leastSquares && vectors.length >= 2);
+  let leastSquaresFit: { slope: number; intercept: number; r2: number } | null = null;
+  if (showLeastSquares) {
+    const args = visualizerArgs?.['leastSquares'];
+    const dataVectors =
+      args && args.length > 0 ? vectors.filter((v) => args.includes(v.id)) : vectors;
+    
+    if (dataVectors.length >= 2) {
+      try {
+        const points = dataVectors.map((v) => [v.x, v.y] as [number, number]);
+        const fit = fitLine(points);
+        leastSquaresFit = {
+          slope: fit.slope,
+          intercept: fit.intercept,
+          r2: fit.r2,
+        };
+      } catch (err) {
+        console.error('Least squares fit error in React:', err);
+      }
+    }
+  }
+
+  let equationText = '';
+  let r2Text = '';
+  if (leastSquaresFit) {
+    const { slope, intercept, r2 } = leastSquaresFit;
+    const sign = intercept >= 0 ? '+' : '-';
+    equationText = `y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`;
+    r2Text = `R² = ${r2.toFixed(4)}`;
+  }
 
   // ── Render ─────────────────────────────────────────────────────
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+    <div ref={containerRef} className="relative w-full h-full overflow-hidden" style={{ width: '100%', height: '100%', overflow: 'hidden', position: 'relative' }}>
       <canvas ref={canvasRef} style={{ display: 'block', cursor: 'grab' }} />
+      {leastSquaresFit && (
+        <div 
+          className="absolute bottom-4 left-4 z-10 p-3 rounded-lg border backdrop-blur-md transition-all duration-300"
+          style={{
+            position: 'absolute',
+            bottom: '16px',
+            left: '16px',
+            zIndex: 10,
+            padding: '12px',
+            borderRadius: '8px',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            backdropFilter: 'blur(8px)',
+            backgroundColor: canvasTheme?.tooltipBg ? `${canvasTheme.tooltipBg}dd` : 'rgba(26, 26, 46, 0.85)',
+            borderColor: canvasTheme?.axisColor ? `${canvasTheme.axisColor}33` : 'rgba(255, 255, 255, 0.1)',
+            color: canvasTheme?.tooltipText ?? '#eee',
+            fontFamily: 'monospace',
+            fontSize: '12px',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+          }}
+        >
+          <div style={{ color: '#3498db', fontWeight: 'bold', marginBottom: '4px' }}>Least Squares Fit</div>
+          <div style={{ color: canvasTheme?.tickLabelColor ?? '#aaa' }}>{equationText}</div>
+          <div style={{ color: canvasTheme?.tickLabelColor ?? '#aaa', marginTop: '2px' }}>{r2Text}</div>
+        </div>
+      )}
     </div>
   );
 });

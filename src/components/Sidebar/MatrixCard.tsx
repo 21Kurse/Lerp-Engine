@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { Check, X, Plus } from 'lucide-react';
+import { Check, X, Plus, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Matrix2x2 } from '../../types/index';
 import { determinant, eigenDecomposition } from '../../lib/math/matrix2x2';
 import { useTheme } from '../../lib/ThemeContext';
@@ -11,6 +11,8 @@ interface MatrixCardProps {
   isActive: boolean;
   onToggleActive: (id: string) => void;
   onAddVectorWithCoords?: (x: number, y: number) => void;
+  isExpanded: boolean;
+  onToggleExpand: () => void;
 }
 
 const inputs = ['a', 'b', 'c', 'd'] as const;
@@ -22,6 +24,8 @@ export function MatrixCard({
   isActive,
   onToggleActive,
   onAddVectorWithCoords,
+  isExpanded,
+  onToggleExpand,
 }: MatrixCardProps) {
   const { theme } = useTheme();
   const [displayA, setDisplayA] = useState(matrix.a.toFixed(2));
@@ -149,12 +153,25 @@ export function MatrixCard({
       }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-2">
-        <span className="font-bold text-sm" style={{ color: matrix.color }}>
-          {matrix.name}
-        </span>
+      <div 
+        className="flex items-center justify-between mb-2 cursor-pointer select-none"
+        onClick={onToggleExpand}
+      >
+        <div className="flex items-center gap-1.5">
+          <button 
+            className="transition-colors"
+            style={{ color: theme.textMuted }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = theme.textMuted)}
+          >
+            {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          <span className="font-bold text-sm" style={{ color: matrix.color }}>
+            {matrix.name}
+          </span>
+        </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
           {/* Active toggle */}
           <button
             onClick={() => onToggleActive(matrix.id)}
@@ -179,80 +196,84 @@ export function MatrixCard({
         </div>
       </div>
 
-      {/* Matrix inputs — 2×2 grid */}
-      <div className="grid grid-cols-2 gap-1.5 mb-3 w-fit" style={{ fontFamily: 'monospace' }}>
-        {inputs.map((key) => {
-          const state = inputStates[key];
-          return (
-            <input
-              key={key}
-              type="text"
-              value={state.display}
-              onChange={(e) =>
-                debouncedUpdate(
-                  key,
-                  e.target.value,
-                  state.setDisplay,
-                  state.setInvalid,
-                  state.timerRef
-                )
-              }
-              onBlur={() => state.setInvalid(false)}
-              className="w-16 px-2 py-1 rounded text-right outline-none focus:ring-1 focus:ring-[#4ecdc4]"
-              style={{
-                backgroundColor: theme.inputBg,
-                color: theme.inputText,
-                fontSize: '0.8rem',
-                borderColor: state.invalid ? '#ef4444' : 'transparent',
-                borderWidth: state.invalid ? '1px' : 0,
-              }}
-            />
-          );
-        })}
-      </div>
+      {isExpanded && (
+        <>
+          {/* Matrix inputs — 2×2 grid */}
+          <div className="grid grid-cols-2 gap-1.5 mb-3 w-fit" style={{ fontFamily: 'monospace' }}>
+            {inputs.map((key) => {
+              const state = inputStates[key];
+              return (
+                <input
+                  key={key}
+                  type="text"
+                  value={state.display}
+                  onChange={(e) =>
+                    debouncedUpdate(
+                      key,
+                      e.target.value,
+                      state.setDisplay,
+                      state.setInvalid,
+                      state.timerRef
+                    )
+                  }
+                  onBlur={() => state.setInvalid(false)}
+                  className="w-16 px-2 py-1 rounded text-right outline-none focus:ring-1 focus:ring-[#4ecdc4]"
+                  style={{
+                    backgroundColor: theme.inputBg,
+                    color: theme.inputText,
+                    fontSize: '0.8rem',
+                    borderColor: state.invalid ? '#ef4444' : 'transparent',
+                    borderWidth: state.invalid ? '1px' : 0,
+                  }}
+                />
+              );
+            })}
+          </div>
 
-      {/* Computed info */}
-      <div className="text-xs" style={{ fontFamily: 'monospace', color: theme.textSecondary }}>
-        {/* Determinant */}
-        <div className="mb-1">
-          det = {det.toFixed(2)}
-          {isSingular && (
-            <span className="ml-1" style={{ color: '#f59e0b' }}>
-              (singular)
-            </span>
-          )}
-        </div>
-
-        {/* Eigenvalues / Eigenvectors */}
-        <div className="mb-1 flex flex-col gap-0.5">
-          {eigen.real.map((pair, i) => (
-            <div key={i} className="flex items-center justify-between group/eigen">
-              <span>
-                λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=(
-                {pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)})
-              </span>
-              <button
-                onClick={() => onAddVectorWithCoords?.(pair.vector.x, pair.vector.y)}
-                className="opacity-0 group-hover/eigen:opacity-100 p-0.5 rounded hover:bg-gray-500/20 transition-all text-gray-400 hover:text-white"
-                title="Add eigenvector to space"
-              >
-                <Plus size={12} />
-              </button>
+          {/* Computed info */}
+          <div className="text-xs" style={{ fontFamily: 'monospace', color: theme.textSecondary }}>
+            {/* Determinant */}
+            <div className="mb-1">
+              det = {det.toFixed(2)}
+              {isSingular && (
+                <span className="ml-1" style={{ color: '#f59e0b' }}>
+                  (singular)
+                </span>
+              )}
             </div>
-          ))}
-          {complexEigenText && <div>{complexEigenText}</div>}
-        </div>
 
-        {/* Basis vectors */}
-        <div className="flex gap-3">
-          <span>
-            e1' = ({matrix.a.toFixed(2)}, {matrix.c.toFixed(2)})
-          </span>
-          <span>
-            e2' = ({matrix.b.toFixed(2)}, {matrix.d.toFixed(2)})
-          </span>
-        </div>
-      </div>
+            {/* Eigenvalues / Eigenvectors */}
+            <div className="mb-1 flex flex-col gap-0.5">
+              {eigen.real.map((pair, i) => (
+                <div key={i} className="flex items-center justify-between group/eigen">
+                  <span>
+                    λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=(
+                    {pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)})
+                  </span>
+                  <button
+                    onClick={() => onAddVectorWithCoords?.(pair.vector.x, pair.vector.y)}
+                    className="opacity-0 group-hover/eigen:opacity-100 p-0.5 rounded hover:bg-gray-500/20 transition-all text-gray-400 hover:text-white"
+                    title="Add eigenvector to space"
+                  >
+                    <Plus size={12} />
+                  </button>
+                </div>
+              ))}
+              {complexEigenText && <div>{complexEigenText}</div>}
+            </div>
+
+            {/* Basis vectors */}
+            <div className="flex gap-3">
+              <span>
+                î = ({matrix.a.toFixed(2)}, {matrix.c.toFixed(2)})
+              </span>
+              <span>
+                ĵ = ({matrix.b.toFixed(2)}, {matrix.d.toFixed(2)})
+              </span>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
