@@ -414,12 +414,17 @@ function SidebarContent(props: SidebarProps) {
   };
 
   const handleCollapseAll = () => {
-    const activeIds = activeTab === 'vectors'
-      ? (is3D ? vectors3D.map(v => v.id) : vectors.map(v => v.id))
-      : (is3D ? matrices3D.map(m => m.id) : matrices.map(m => m.id));
+    const activeIds =
+      activeTab === 'vectors'
+        ? is3D
+          ? vectors3D.map((v) => v.id)
+          : vectors.map((v) => v.id)
+        : is3D
+          ? matrices3D.map((m) => m.id)
+          : matrices.map((m) => m.id);
     setCollapsedCardIds((prev) => {
       const next = new Set(prev);
-      activeIds.forEach(id => next.add(id));
+      activeIds.forEach((id) => next.add(id));
       return next;
     });
   };
@@ -496,7 +501,7 @@ function SidebarContent(props: SidebarProps) {
               e.currentTarget.style.boxShadow = 'none';
               e.currentTarget.style.borderColor = theme.sidebarBorder;
             }}
-            title={isAllExpanded ? "Collapse All" : "Expand All"}
+            title={isAllExpanded ? 'Collapse All' : 'Expand All'}
           >
             {isAllExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>

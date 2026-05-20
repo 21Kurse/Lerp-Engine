@@ -332,7 +332,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
     function onPointerDown(e: PointerEvent) {
       const THREE = THREERef.current;
       if (!THREE) return;
-      
+
       const raycaster = new (THREE as any).Raycaster();
       const intersects = getIntersects(e, raycaster);
       if (!intersects) return;
@@ -382,7 +382,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
           -((e.clientY - rect.top) / rect.height) * 2 + 1
         );
         raycaster.setFromCamera(mouse, manager.getCamera() as any);
-        
+
         const point = raycaster.ray.intersectPlane(dragPlane, new (THREE as any).Vector3());
         if (point && onDragVectorRef.current) {
           onDragVectorRef.current(draggingId, point.x, point.y, point.z);
@@ -446,7 +446,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
     const args = visualizerArgs?.['leastSquares'];
     const dataVectors =
       args && args.length > 0 ? vectors.filter((v) => args.includes(v.id)) : vectors;
-    
+
     if (dataVectors.length >= 2) {
       try {
         const points = dataVectors.map((v) => [v.x, v.y] as [number, number]);
@@ -474,10 +474,14 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   // ── Render ─────────────────────────────────────────────────────
 
   return (
-    <div ref={containerRef} className="relative w-full h-full overflow-hidden" style={{ width: '100%', height: '100%', overflow: 'hidden', position: 'relative' }}>
+    <div
+      ref={containerRef}
+      className="relative w-full h-full overflow-hidden"
+      style={{ width: '100%', height: '100%', overflow: 'hidden', position: 'relative' }}
+    >
       <canvas ref={canvasRef} style={{ display: 'block', cursor: 'grab' }} />
       {leastSquaresFit && (
-        <div 
+        <div
           className="absolute bottom-4 left-4 z-10 p-3 rounded-lg border backdrop-blur-md transition-all duration-300"
           style={{
             position: 'absolute',
@@ -489,17 +493,25 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
             borderWidth: '1px',
             borderStyle: 'solid',
             backdropFilter: 'blur(8px)',
-            backgroundColor: canvasTheme?.tooltipBg ? `${canvasTheme.tooltipBg}dd` : 'rgba(26, 26, 46, 0.85)',
-            borderColor: canvasTheme?.axisColor ? `${canvasTheme.axisColor}33` : 'rgba(255, 255, 255, 0.1)',
+            backgroundColor: canvasTheme?.tooltipBg
+              ? `${canvasTheme.tooltipBg}dd`
+              : 'rgba(26, 26, 46, 0.85)',
+            borderColor: canvasTheme?.axisColor
+              ? `${canvasTheme.axisColor}33`
+              : 'rgba(255, 255, 255, 0.1)',
             color: canvasTheme?.tooltipText ?? '#eee',
             fontFamily: 'monospace',
             fontSize: '12px',
             boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
           }}
         >
-          <div style={{ color: '#3498db', fontWeight: 'bold', marginBottom: '4px' }}>Least Squares Fit</div>
+          <div style={{ color: '#3498db', fontWeight: 'bold', marginBottom: '4px' }}>
+            Least Squares Fit
+          </div>
           <div style={{ color: canvasTheme?.tickLabelColor ?? '#aaa' }}>{equationText}</div>
-          <div style={{ color: canvasTheme?.tickLabelColor ?? '#aaa', marginTop: '2px' }}>{r2Text}</div>
+          <div style={{ color: canvasTheme?.tickLabelColor ?? '#aaa', marginTop: '2px' }}>
+            {r2Text}
+          </div>
         </div>
       )}
     </div>

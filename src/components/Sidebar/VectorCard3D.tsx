@@ -131,8 +131,6 @@ export function VectorCard3D({
     }, 300);
   };
 
-
-
   return (
     <div
       className={`rounded-xl p-3 transition-all duration-300 ${isHovered ? 'opacity-100 z-10 relative' : 'opacity-85 shadow-sm scale-100 z-0'}`}
@@ -148,12 +146,12 @@ export function VectorCard3D({
       }}
     >
       {/* Header */}
-      <div 
+      <div
         className="flex items-center justify-between mb-2 cursor-pointer select-none"
         onClick={onToggleExpand}
       >
         <div className="flex items-center gap-1.5">
-          <button 
+          <button
             className="transition-colors"
             style={{ color: theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
@@ -167,11 +165,16 @@ export function VectorCard3D({
         </div>
         <div className="flex items-center gap-1.5">
           <button
-            onClick={(e) => { e.stopPropagation(); onToggleVisibility(vector.id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleVisibility(vector.id);
+            }}
             className="transition-colors"
             style={{ color: isVisible ? theme.textSecondary : theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = isVisible ? theme.textSecondary : theme.textMuted)}
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.color = isVisible ? theme.textSecondary : theme.textMuted)
+            }
             title={isVisible ? 'Hide vector' : 'Show vector'}
             aria-label={isVisible ? `Hide ${vector.name}` : `Show ${vector.name}`}
           >
@@ -191,7 +194,10 @@ export function VectorCard3D({
             />
           </label>
           <button
-            onClick={(e) => { e.stopPropagation(); onDelete(vector.id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(vector.id);
+            }}
             className="text-gray-500 hover:text-red-400 transition-colors"
             aria-label={`Delete ${vector.name}`}
           >
@@ -205,162 +211,162 @@ export function VectorCard3D({
         <>
           {/* Input fields — x, y, z */}
           <div className="flex gap-2 mb-2">
-        {(['x', 'y', 'z'] as const).map((axis) => {
-          const display = axis === 'x' ? xDisplay : axis === 'y' ? yDisplay : zDisplay;
-          const invalid = axis === 'x' ? xInvalid : axis === 'y' ? yInvalid : zInvalid;
-          const timer = axis === 'x' ? xTimer : axis === 'y' ? yTimer : zTimer;
-          const setDisp = axis === 'x' ? setXDisplay : axis === 'y' ? setYDisplay : setZDisplay;
-          const setInv = axis === 'x' ? setXInvalid : axis === 'y' ? setYInvalid : setZInvalid;
-          const setEditing = axis === 'x' ? setIsEditingX : axis === 'y' ? setIsEditingY : setIsEditingZ;
+            {(['x', 'y', 'z'] as const).map((axis) => {
+              const display = axis === 'x' ? xDisplay : axis === 'y' ? yDisplay : zDisplay;
+              const invalid = axis === 'x' ? xInvalid : axis === 'y' ? yInvalid : zInvalid;
+              const timer = axis === 'x' ? xTimer : axis === 'y' ? yTimer : zTimer;
+              const setDisp = axis === 'x' ? setXDisplay : axis === 'y' ? setYDisplay : setZDisplay;
+              const setInv = axis === 'x' ? setXInvalid : axis === 'y' ? setYInvalid : setZInvalid;
+              const setEditing =
+                axis === 'x' ? setIsEditingX : axis === 'y' ? setIsEditingY : setIsEditingZ;
 
-          return (
-            <div key={axis} className="flex-1">
+              return (
+                <div key={axis} className="flex-1">
+                  <div className="flex items-center justify-between mb-0.5">
+                    <ScrubbableLabel
+                      label={axis.toUpperCase()}
+                      className="block text-xs font-mono"
+                      style={{ color: theme.textSecondary }}
+                      step={0.1}
+                      onScrub={(delta) => {
+                        const parsed = parseFloat(display);
+                        if (!isNaN(parsed)) {
+                          const newVal = (parsed + delta).toFixed(2);
+                          debouncedUpdate(axis, newVal, setDisp, setInv, timer);
+                        }
+                      }}
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={display}
+                    onFocus={() => setEditing(true)}
+                    onChange={(e) => debouncedUpdate(axis, e.target.value, setDisp, setInv, timer)}
+                    onBlur={() => {
+                      setEditing(false);
+                      setInv(false);
+                    }}
+                    className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
+                    style={{
+                      backgroundColor: theme.inputBg,
+                      color: theme.inputText,
+                      fontSize: '0.8rem',
+                      fontFamily: 'monospace',
+                      borderColor: invalid ? '#ef4444' : 'transparent',
+                      borderWidth: invalid ? '1px' : 0,
+                      borderStyle: 'solid',
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Info row — magnitude + spherical angles */}
+          <div className="flex gap-2">
+            <div className="flex-1">
               <div className="flex items-center justify-between mb-0.5">
                 <ScrubbableLabel
-                  label={axis.toUpperCase()}
+                  label={`‖${vector.name}‖`}
                   className="block text-xs font-mono"
                   style={{ color: theme.textSecondary }}
                   step={0.1}
                   onScrub={(delta) => {
-                    const parsed = parseFloat(display);
+                    const parsed = parseFloat(magDisplay);
                     if (!isNaN(parsed)) {
-                      const newVal = (parsed + delta).toFixed(2);
-                      debouncedUpdate(axis, newVal, setDisp, setInv, timer);
+                      const newVal = Math.max(0, parsed + delta).toFixed(2);
+                      handlePolarChange('mag', newVal);
                     }
                   }}
                 />
               </div>
               <input
                 type="text"
-                value={display}
-                onFocus={() => setEditing(true)}
-                onChange={(e) => debouncedUpdate(axis, e.target.value, setDisp, setInv, timer)}
-                onBlur={() => {
-                  setEditing(false);
-                  setInv(false);
-                }}
+                value={magDisplay}
+                onFocus={() => setIsEditingMag(true)}
+                onBlur={() => setIsEditingMag(false)}
+                onChange={(e) => handlePolarChange('mag', e.target.value)}
                 className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
                 style={{
                   backgroundColor: theme.inputBg,
                   color: theme.inputText,
                   fontSize: '0.8rem',
                   fontFamily: 'monospace',
-                  borderColor: invalid ? '#ef4444' : 'transparent',
-                  borderWidth: invalid ? '1px' : 0,
+                  borderColor: 'transparent',
+                  borderWidth: 0,
                   borderStyle: 'solid',
                 }}
               />
             </div>
-          );
-        })}
-      </div>
-
-      {/* Info row — magnitude + spherical angles */}
-      <div className="flex gap-2">
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-0.5">
-            <ScrubbableLabel
-              label={`‖${vector.name}‖`}
-              className="block text-xs font-mono"
-              style={{ color: theme.textSecondary }}
-              step={0.1}
-              onScrub={(delta) => {
-                const parsed = parseFloat(magDisplay);
-                if (!isNaN(parsed)) {
-                  const newVal = Math.max(0, parsed + delta).toFixed(2);
-                  handlePolarChange('mag', newVal);
-                }
-              }}
-            />
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-0.5">
+                <ScrubbableLabel
+                  label="φ (°)"
+                  title="Azimuth (xy-plane angle)"
+                  className="block text-xs font-mono"
+                  style={{ color: theme.textSecondary }}
+                  step={1}
+                  onScrub={(delta) => {
+                    const parsed = parseFloat(aziDisplay);
+                    if (!isNaN(parsed)) {
+                      const newVal = (parsed + delta).toFixed(1);
+                      handlePolarChange('azi', newVal);
+                    }
+                  }}
+                />
+              </div>
+              <input
+                type="text"
+                value={aziDisplay}
+                onFocus={() => setIsEditingAzi(true)}
+                onBlur={() => setIsEditingAzi(false)}
+                onChange={(e) => handlePolarChange('azi', e.target.value)}
+                className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
+                style={{
+                  backgroundColor: theme.inputBg,
+                  color: theme.inputText,
+                  fontSize: '0.8rem',
+                  fontFamily: 'monospace',
+                  borderColor: 'transparent',
+                  borderWidth: 0,
+                  borderStyle: 'solid',
+                }}
+              />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-0.5">
+                <ScrubbableLabel
+                  label="θ (°)"
+                  title="Elevation (angle from xy-plane)"
+                  className="block text-xs font-mono"
+                  style={{ color: theme.textSecondary }}
+                  step={1}
+                  onScrub={(delta) => {
+                    const parsed = parseFloat(eleDisplay);
+                    if (!isNaN(parsed)) {
+                      const newVal = (parsed + delta).toFixed(1);
+                      handlePolarChange('ele', newVal);
+                    }
+                  }}
+                />
+              </div>
+              <input
+                type="text"
+                value={eleDisplay}
+                onFocus={() => setIsEditingEle(true)}
+                onBlur={() => setIsEditingEle(false)}
+                onChange={(e) => handlePolarChange('ele', e.target.value)}
+                className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
+                style={{
+                  backgroundColor: theme.inputBg,
+                  color: theme.inputText,
+                  fontSize: '0.8rem',
+                  fontFamily: 'monospace',
+                }}
+              />
+            </div>
           </div>
-          <input
-            type="text"
-            value={magDisplay}
-            onFocus={() => setIsEditingMag(true)}
-            onBlur={() => setIsEditingMag(false)}
-            onChange={(e) => handlePolarChange('mag', e.target.value)}
-            className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
-            style={{
-              backgroundColor: theme.inputBg,
-              color: theme.inputText,
-              fontSize: '0.8rem',
-              fontFamily: 'monospace',
-              borderColor: 'transparent',
-              borderWidth: 0,
-              borderStyle: 'solid',
-            }}
-          />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-0.5">
-            <ScrubbableLabel
-              label="φ (°)"
-              title="Azimuth (xy-plane angle)"
-              className="block text-xs font-mono"
-              style={{ color: theme.textSecondary }}
-              step={1}
-              onScrub={(delta) => {
-                const parsed = parseFloat(aziDisplay);
-                if (!isNaN(parsed)) {
-                  const newVal = (parsed + delta).toFixed(1);
-                  handlePolarChange('azi', newVal);
-                }
-              }}
-            />
-          </div>
-          <input
-            type="text"
-            value={aziDisplay}
-            onFocus={() => setIsEditingAzi(true)}
-            onBlur={() => setIsEditingAzi(false)}
-            onChange={(e) => handlePolarChange('azi', e.target.value)}
-            className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
-            style={{
-              backgroundColor: theme.inputBg,
-              color: theme.inputText,
-              fontSize: '0.8rem',
-              fontFamily: 'monospace',
-              borderColor: 'transparent',
-              borderWidth: 0,
-              borderStyle: 'solid',
-            }}
-          />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-0.5">
-            <ScrubbableLabel
-              label="θ (°)"
-              title="Elevation (angle from xy-plane)"
-              className="block text-xs font-mono"
-              style={{ color: theme.textSecondary }}
-              step={1}
-              onScrub={(delta) => {
-                const parsed = parseFloat(eleDisplay);
-                if (!isNaN(parsed)) {
-                  const newVal = (parsed + delta).toFixed(1);
-                  handlePolarChange('ele', newVal);
-                }
-              }}
-            />
-
-          </div>
-          <input
-            type="text"
-            value={eleDisplay}
-            onFocus={() => setIsEditingEle(true)}
-            onBlur={() => setIsEditingEle(false)}
-            onChange={(e) => handlePolarChange('ele', e.target.value)}
-            className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
-            style={{
-              backgroundColor: theme.inputBg,
-              color: theme.inputText,
-              fontSize: '0.8rem',
-              fontFamily: 'monospace',
-            }}
-          />
-        </div>
-      </div>
-      </>
+        </>
       )}
     </div>
   );

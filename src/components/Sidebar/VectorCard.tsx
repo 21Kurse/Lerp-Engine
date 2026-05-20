@@ -172,12 +172,12 @@ export function VectorCard({
       }}
     >
       {/* Header row */}
-      <div 
+      <div
         className="flex items-center justify-between mb-2 cursor-pointer select-none"
         onClick={onToggleExpand}
       >
         <div className="flex items-center gap-1.5">
-          <button 
+          <button
             className="transition-colors"
             style={{ color: theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
@@ -191,11 +191,16 @@ export function VectorCard({
         </div>
         <div className="flex items-center gap-1.5">
           <button
-            onClick={(e) => { e.stopPropagation(); onToggleVisibility(vector.id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleVisibility(vector.id);
+            }}
             className="transition-colors"
             style={{ color: isVisible ? theme.textSecondary : theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = isVisible ? theme.textSecondary : theme.textMuted)}
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.color = isVisible ? theme.textSecondary : theme.textMuted)
+            }
             title={isVisible ? 'Hide vector' : 'Show vector'}
             aria-label={isVisible ? `Hide ${vector.name}` : `Show ${vector.name}`}
           >
@@ -215,7 +220,10 @@ export function VectorCard({
             />
           </label>
           <button
-            onClick={(e) => { e.stopPropagation(); onDelete(vector.id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(vector.id);
+            }}
             className="transition-colors"
             style={{ color: theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = '#ef4444')}
@@ -232,101 +240,104 @@ export function VectorCard({
         <>
           {/* Input fields */}
           <div className="flex gap-2 mb-2">
-        {(['x', 'y'] as const).map((axis) => {
-          const display = axis === 'x' ? xDisplay : yDisplay;
-          const invalid = axis === 'x' ? xInvalid : yInvalid;
-          const handleChange = axis === 'x' ? handleXChange : handleYChange;
-          const lockProp: VectorLockProperty = axis;
-          const isLocked = locks.has(lockProp);
+            {(['x', 'y'] as const).map((axis) => {
+              const display = axis === 'x' ? xDisplay : yDisplay;
+              const invalid = axis === 'x' ? xInvalid : yInvalid;
+              const handleChange = axis === 'x' ? handleXChange : handleYChange;
+              const lockProp: VectorLockProperty = axis;
+              const isLocked = locks.has(lockProp);
 
-          return (
-            <div key={axis} className="flex-1">
+              return (
+                <div key={axis} className="flex-1">
+                  <div className="flex items-center justify-between mb-0.5">
+                    <label
+                      className="block text-xs font-mono"
+                      style={{ color: theme.textSecondary }}
+                    >
+                      {axis.toUpperCase()}
+                    </label>
+                    <LockButton prop={lockProp} />
+                  </div>
+                  <input
+                    type="text"
+                    value={display}
+                    onFocus={() => (axis === 'x' ? setIsEditingX(true) : setIsEditingY(true))}
+                    onChange={(e) => handleChange(e.target.value)}
+                    onBlur={() => {
+                      axis === 'x' ? setIsEditingX(false) : setIsEditingY(false);
+                      if (axis === 'x') setXInvalid(false);
+                      else setYInvalid(false);
+                    }}
+                    className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
+                    style={{
+                      backgroundColor: isLocked ? theme.inputBg + '80' : theme.inputBg,
+                      color: theme.inputText,
+                      fontSize: '0.8rem',
+                      fontFamily: 'monospace',
+                      borderColor: invalid ? '#ef4444' : isLocked ? '#f59e0b50' : 'transparent',
+                      borderWidth: invalid || isLocked ? '1px' : 0,
+                      borderStyle: 'solid',
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Info row */}
+          <div className="flex gap-2">
+            <div className="flex-1">
               <div className="flex items-center justify-between mb-0.5">
                 <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
-                  {axis.toUpperCase()}
+                  ‖{vector.name}‖
                 </label>
-                <LockButton prop={lockProp} />
+                <LockButton prop="norm" />
               </div>
               <input
                 type="text"
-                value={display}
-                onFocus={() => (axis === 'x' ? setIsEditingX(true) : setIsEditingY(true))}
-                onChange={(e) => handleChange(e.target.value)}
-                onBlur={() => {
-                  axis === 'x' ? setIsEditingX(false) : setIsEditingY(false);
-                  if (axis === 'x') setXInvalid(false);
-                  else setYInvalid(false);
-                }}
+                value={magDisplay}
+                onFocus={() => setIsEditingMag(true)}
+                onBlur={() => setIsEditingMag(false)}
+                onChange={(e) => debouncedPolarUpdate('mag', e.target.value)}
                 className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
                 style={{
-                  backgroundColor: isLocked ? theme.inputBg + '80' : theme.inputBg,
+                  backgroundColor: locks.has('norm') ? theme.inputBg + '80' : theme.inputBg,
                   color: theme.inputText,
                   fontSize: '0.8rem',
                   fontFamily: 'monospace',
-                  borderColor: invalid ? '#ef4444' : isLocked ? '#f59e0b50' : 'transparent',
-                  borderWidth: invalid || isLocked ? '1px' : 0,
+                  borderColor: locks.has('norm') ? '#f59e0b50' : 'transparent',
+                  borderWidth: locks.has('norm') ? '1px' : 0,
                   borderStyle: 'solid',
                 }}
               />
             </div>
-          );
-        })}
-      </div>
-
-      {/* Info row */}
-      <div className="flex gap-2">
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-0.5">
-            <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
-              ‖{vector.name}‖
-            </label>
-            <LockButton prop="norm" />
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-0.5">
+                <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
+                  &theta; (&deg;)
+                </label>
+                <LockButton prop="angle" />
+              </div>
+              <input
+                type="text"
+                value={angleDisplay}
+                onFocus={() => setIsEditingAngle(true)}
+                onBlur={() => setIsEditingAngle(false)}
+                onChange={(e) => debouncedPolarUpdate('angle', e.target.value)}
+                className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
+                style={{
+                  backgroundColor: locks.has('angle') ? theme.inputBg + '80' : theme.inputBg,
+                  color: theme.inputText,
+                  fontSize: '0.8rem',
+                  fontFamily: 'monospace',
+                  borderColor: locks.has('angle') ? '#f59e0b50' : 'transparent',
+                  borderWidth: locks.has('angle') ? '1px' : 0,
+                  borderStyle: 'solid',
+                }}
+              />
+            </div>
           </div>
-          <input
-            type="text"
-            value={magDisplay}
-            onFocus={() => setIsEditingMag(true)}
-            onBlur={() => setIsEditingMag(false)}
-            onChange={(e) => debouncedPolarUpdate('mag', e.target.value)}
-            className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
-            style={{
-              backgroundColor: locks.has('norm') ? theme.inputBg + '80' : theme.inputBg,
-              color: theme.inputText,
-              fontSize: '0.8rem',
-              fontFamily: 'monospace',
-              borderColor: locks.has('norm') ? '#f59e0b50' : 'transparent',
-              borderWidth: locks.has('norm') ? '1px' : 0,
-              borderStyle: 'solid',
-            }}
-          />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-0.5">
-            <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
-              &theta; (&deg;)
-            </label>
-            <LockButton prop="angle" />
-          </div>
-          <input
-            type="text"
-            value={angleDisplay}
-            onFocus={() => setIsEditingAngle(true)}
-            onBlur={() => setIsEditingAngle(false)}
-            onChange={(e) => debouncedPolarUpdate('angle', e.target.value)}
-            className="w-full px-2 py-1 rounded text-right outline-none focus:ring-1"
-            style={{
-              backgroundColor: locks.has('angle') ? theme.inputBg + '80' : theme.inputBg,
-              color: theme.inputText,
-              fontSize: '0.8rem',
-              fontFamily: 'monospace',
-              borderColor: locks.has('angle') ? '#f59e0b50' : 'transparent',
-              borderWidth: locks.has('angle') ? '1px' : 0,
-              borderStyle: 'solid',
-            }}
-          />
-        </div>
-      </div>
-      </>
+        </>
       )}
     </div>
   );

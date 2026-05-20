@@ -29,7 +29,7 @@ export class SceneManager {
     // Lights for MeshPhongMaterial depth cues
     const ambient = new THREE.AmbientLight(0xffffff, 0.4);
     (this._scene as any).add(ambient);
-    
+
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.5);
     (this._scene as any).add(hemiLight);
 

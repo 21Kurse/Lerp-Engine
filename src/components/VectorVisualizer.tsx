@@ -153,7 +153,6 @@ export default function VectorVisualizer() {
   // ── Lock state (per-vector, per-property) ──────────────────
   const [vectorLocks, setVectorLocks] = useState<VectorLocks>({});
 
-
   // ── 3D State ───────────────────────────────────────────────
   const [vectors3D, setVectors3D] = useState<Vector3D[]>([
     { id: '1', name: nextVectorName(0), x: 2, y: 1, z: 0, color: '#FF6B6B' },
@@ -440,8 +439,6 @@ export default function VectorVisualizer() {
       prev.map((v) => (v.id === id ? { ...v, visible: v.visible === false ? true : false } : v))
     );
   }, []);
-
-
 
   // ── 3D Matrix CRUD ────────────────────────────────────────
 
@@ -986,7 +983,6 @@ export default function VectorVisualizer() {
         onUpdateVector3D={updateVector3D}
         onUpdateVectorColor3D={updateVectorColor3D}
         onToggleVectorVisibility3D={toggleVectorVisibility3D}
-
         onAddMatrix3D={addMatrix3D}
         onDeleteMatrix3D={deleteMatrix3D}
         onUpdateMatrix3D={updateMatrix3D}

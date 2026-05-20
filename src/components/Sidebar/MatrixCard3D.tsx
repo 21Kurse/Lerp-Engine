@@ -62,19 +62,19 @@ export function MatrixCard3D({
   const [roll, setRoll] = useState(0);
 
   const applyTransform = (s: number, y: number, p: number, r: number) => {
-    const cy = Math.cos(y * Math.PI / 180);
-    const sy = Math.sin(y * Math.PI / 180);
-    const cp = Math.cos(p * Math.PI / 180);
-    const sp = Math.sin(p * Math.PI / 180);
-    const cr = Math.cos(r * Math.PI / 180);
-    const sr = Math.sin(r * Math.PI / 180);
+    const cy = Math.cos((y * Math.PI) / 180);
+    const sy = Math.sin((y * Math.PI) / 180);
+    const cp = Math.cos((p * Math.PI) / 180);
+    const sp = Math.sin((p * Math.PI) / 180);
+    const cr = Math.cos((r * Math.PI) / 180);
+    const sr = Math.sin((r * Math.PI) / 180);
 
     const m00 = s * (cy * cr + sy * sp * sr);
     const m01 = s * (cr * sy * sp - cy * sr);
     const m02 = s * (cp * sy);
     const m10 = s * (cp * sr);
     const m11 = s * (cp * cr);
-    const m12 = s * (-sp);
+    const m12 = s * -sp;
     const m20 = s * (cy * sp * sr - cr * sy);
     const m21 = s * (sy * sr + cy * cr * sp);
     const m22 = s * (cy * cp);
@@ -168,12 +168,12 @@ export function MatrixCard3D({
       }}
     >
       {/* Header */}
-      <div 
+      <div
         className="flex items-center justify-between mb-2 cursor-pointer select-none"
         onClick={onToggleExpand}
       >
         <div className="flex items-center gap-1.5">
-          <button 
+          <button
             className="transition-colors"
             style={{ color: theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}
@@ -192,9 +192,12 @@ export function MatrixCard3D({
             className="text-gray-500 hover:text-gray-300 transition-colors"
             title="Toggle Intuitive Transform Mode"
           >
-            <Sliders size={14} style={{ color: isTransformMode ? matrix.color : theme.textSecondary }} />
+            <Sliders
+              size={14}
+              style={{ color: isTransformMode ? matrix.color : theme.textSecondary }}
+            />
           </button>
-          
+
           <button
             onClick={() => onToggleActive(matrix.id)}
             className="w-4 h-4 border rounded flex items-center justify-center"
@@ -222,48 +225,92 @@ export function MatrixCard3D({
           {isTransformMode ? (
             <div className="mb-3 flex flex-col gap-2 text-xs" style={{ fontFamily: 'monospace' }}>
               <div className="flex items-center gap-2">
-                <span className="w-12" style={{ color: theme.textSecondary }}>Scale</span>
-                <input type="range" min="0.1" max="5" step="0.1" value={transformScale} 
-                  onChange={e => {
-                     const v = parseFloat(e.target.value);
-                     setTransformScale(v);
-                     applyTransform(v, yaw, pitch, roll);
-                  }} 
-                  className="flex-1 accent-current" style={{ color: matrix.color }} />
-                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>{transformScale.toFixed(1)}</span>
+                <span className="w-12" style={{ color: theme.textSecondary }}>
+                  Scale
+                </span>
+                <input
+                  type="range"
+                  min="0.1"
+                  max="5"
+                  step="0.1"
+                  value={transformScale}
+                  onChange={(e) => {
+                    const v = parseFloat(e.target.value);
+                    setTransformScale(v);
+                    applyTransform(v, yaw, pitch, roll);
+                  }}
+                  className="flex-1 accent-current"
+                  style={{ color: matrix.color }}
+                />
+                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>
+                  {transformScale.toFixed(1)}
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-12" style={{ color: theme.textSecondary }}>Yaw</span>
-                <input type="range" min="-180" max="180" step="1" value={yaw} 
-                  onChange={e => {
-                     const v = parseFloat(e.target.value);
-                     setYaw(v);
-                     applyTransform(transformScale, v, pitch, roll);
-                  }} 
-                  className="flex-1 accent-current" style={{ color: matrix.color }} />
-                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>{yaw}°</span>
+                <span className="w-12" style={{ color: theme.textSecondary }}>
+                  Yaw
+                </span>
+                <input
+                  type="range"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  value={yaw}
+                  onChange={(e) => {
+                    const v = parseFloat(e.target.value);
+                    setYaw(v);
+                    applyTransform(transformScale, v, pitch, roll);
+                  }}
+                  className="flex-1 accent-current"
+                  style={{ color: matrix.color }}
+                />
+                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>
+                  {yaw}°
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-12" style={{ color: theme.textSecondary }}>Pitch</span>
-                <input type="range" min="-180" max="180" step="1" value={pitch} 
-                  onChange={e => {
-                     const v = parseFloat(e.target.value);
-                     setPitch(v);
-                     applyTransform(transformScale, yaw, v, roll);
-                  }} 
-                  className="flex-1 accent-current" style={{ color: matrix.color }} />
-                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>{pitch}°</span>
+                <span className="w-12" style={{ color: theme.textSecondary }}>
+                  Pitch
+                </span>
+                <input
+                  type="range"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  value={pitch}
+                  onChange={(e) => {
+                    const v = parseFloat(e.target.value);
+                    setPitch(v);
+                    applyTransform(transformScale, yaw, v, roll);
+                  }}
+                  className="flex-1 accent-current"
+                  style={{ color: matrix.color }}
+                />
+                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>
+                  {pitch}°
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-12" style={{ color: theme.textSecondary }}>Roll</span>
-                <input type="range" min="-180" max="180" step="1" value={roll} 
-                  onChange={e => {
-                     const v = parseFloat(e.target.value);
-                     setRoll(v);
-                     applyTransform(transformScale, yaw, pitch, v);
-                  }} 
-                  className="flex-1 accent-current" style={{ color: matrix.color }} />
-                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>{roll}°</span>
+                <span className="w-12" style={{ color: theme.textSecondary }}>
+                  Roll
+                </span>
+                <input
+                  type="range"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  value={roll}
+                  onChange={(e) => {
+                    const v = parseFloat(e.target.value);
+                    setRoll(v);
+                    applyTransform(transformScale, yaw, pitch, v);
+                  }}
+                  className="flex-1 accent-current"
+                  style={{ color: matrix.color }}
+                />
+                <span className="w-8 text-right" style={{ color: theme.textPrimary }}>
+                  {roll}°
+                </span>
               </div>
             </div>
           ) : (
@@ -301,7 +348,8 @@ export function MatrixCard3D({
                 <div key={i} className="flex items-center justify-between group/eigen">
                   <span className="truncate mr-2">
                     λ{eigen.real.length > 1 ? i + 1 : ''}={pair.value.toFixed(2)}: v=(
-                    {pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)}, {pair.vector.z.toFixed(2)})
+                    {pair.vector.x.toFixed(2)}, {pair.vector.y.toFixed(2)},{' '}
+                    {pair.vector.z.toFixed(2)})
                   </span>
                   <button
                     onClick={() =>

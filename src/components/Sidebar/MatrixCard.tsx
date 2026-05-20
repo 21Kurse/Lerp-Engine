@@ -153,12 +153,12 @@ export function MatrixCard({
       }}
     >
       {/* Header */}
-      <div 
+      <div
         className="flex items-center justify-between mb-2 cursor-pointer select-none"
         onClick={onToggleExpand}
       >
         <div className="flex items-center gap-1.5">
-          <button 
+          <button
             className="transition-colors"
             style={{ color: theme.textMuted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = theme.textPrimary)}

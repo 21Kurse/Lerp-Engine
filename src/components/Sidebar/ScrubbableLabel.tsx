@@ -9,14 +9,21 @@ interface ScrubbableLabelProps {
   step?: number;
 }
 
-export function ScrubbableLabel({ label, onScrub, className, style, title, step = 1 }: ScrubbableLabelProps) {
+export function ScrubbableLabel({
+  label,
+  onScrub,
+  className,
+  style,
+  title,
+  step = 1,
+}: ScrubbableLabelProps) {
   const isDragging = useRef(false);
   const lastX = useRef<number | null>(null);
 
   useEffect(() => {
     const handleGlobalPointerMove = (e: PointerEvent) => {
       if (!isDragging.current) return;
-      
+
       // Calculate delta manually to avoid issues with e.movementX across browsers
       if (lastX.current !== null) {
         const rawDelta = e.clientX - lastX.current;
