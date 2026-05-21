@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Check, X, Plus, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Matrix2x2 } from '../../types/index';
 import { determinant, eigenDecomposition } from '../../lib/math/matrix2x2';
@@ -17,7 +17,7 @@ interface MatrixCardProps {
 
 const inputs = ['a', 'b', 'c', 'd'] as const;
 
-export function MatrixCard({
+export const MatrixCard = React.memo(function MatrixCard({
   matrix,
   onDelete,
   onUpdate,
@@ -276,4 +276,4 @@ export function MatrixCard({
       )}
     </div>
   );
-}
+});

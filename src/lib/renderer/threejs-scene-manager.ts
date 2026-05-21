@@ -1,6 +1,8 @@
 // ── Three.js Scene Manager ──────────────────────────────────
 // Manages WebGLRenderer, PerspectiveCamera, Scene lifecycle.
 // Tracks all added objects for clean disposal on mode toggle.
+// Uses two-tier tracking: infrastructure (persists across data updates)
+// and data (cleared on vector/matrix changes to avoid full teardown).
 // Receives the Three.js module at init time to avoid SSR issues.
 
 export class SceneManager {
@@ -8,7 +10,11 @@ export class SceneManager {
   private _camera: unknown = null;
   private _renderer: unknown = null;
   private _controls: unknown = null;
-  private _tracked: Set<object> = new Set();
+
+  // Two-tier tracking: infrastructure persists, data gets cleared on updates
+  private _infrastructure: Set<object> = new Set();
+  private _data: Set<object> = new Set();
+
   /** Per-frame callback for dynamic objects (e.g. infinite grid). */
   private _frameUpdateFn: ((THREE: typeof import('three')) => void) | null = null;
 
@@ -111,34 +117,58 @@ export class SceneManager {
     return this._frameUpdateFn;
   }
 
-  /** Track an object for disposal. Returns the object for convenience. */
-  track<T>(obj: T): T {
+  /** Track an infrastructure object (grids, axes, floor — persists across data updates). */
+  trackInfrastructure<T>(obj: T): T {
     if (obj && typeof obj === 'object') {
-      this._tracked.add(obj as object);
+      this._infrastructure.add(obj as object);
     }
     return obj;
+  }
+
+  /** Track a data-driven object (vector arrows, visualizer geometry — cleared on data changes). */
+  track<T>(obj: T): T {
+    if (obj && typeof obj === 'object') {
+      this._data.add(obj as object);
+    }
+    return obj;
+  }
+
+  /** Dispose only data-tracked objects and remove from scene. Keeps infrastructure alive. */
+  clearData(): void {
+    const scene = this._scene as any;
+    for (const obj of this._data) {
+      if (scene && typeof scene.remove === 'function') {
+        try {
+          scene.remove(obj);
+        } catch { /* ignore */ }
+      }
+      if ('dispose' in obj && typeof (obj as any).dispose === 'function') {
+        try {
+          (obj as any).dispose();
+        } catch { /* ignore */ }
+      }
+    }
+    this._data.clear();
   }
 
   /** Dispose only tracked objects and remove from scene. Keeps renderer alive. */
   clearTracked(): void {
     const scene = this._scene as any;
-    for (const obj of this._tracked) {
+    const all = [...this._infrastructure, ...this._data];
+    for (const obj of all) {
       if (scene && typeof scene.remove === 'function') {
         try {
           scene.remove(obj);
-        } catch {
-          /* ignore */
-        }
+        } catch { /* ignore */ }
       }
       if ('dispose' in obj && typeof (obj as any).dispose === 'function') {
         try {
           (obj as any).dispose();
-        } catch {
-          /* ignore */
-        }
+        } catch { /* ignore */ }
       }
     }
-    this._tracked.clear();
+    this._infrastructure.clear();
+    this._data.clear();
   }
 
   /** Dispose all tracked objects, renderer, and clear references. */

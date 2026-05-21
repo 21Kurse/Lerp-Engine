@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { X, Eye, EyeOff, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Vector3D } from '../../types/index';
 import { magnitude, sphericalAngles } from '../../lib/math/vector3d';
@@ -16,7 +16,7 @@ interface VectorCard3DProps {
   onToggleExpand: () => void;
 }
 
-export function VectorCard3D({
+export const VectorCard3D = React.memo(function VectorCard3D({
   vector,
   onDelete,
   onUpdate,
@@ -370,4 +370,4 @@ export function VectorCard3D({
       )}
     </div>
   );
-}
+});

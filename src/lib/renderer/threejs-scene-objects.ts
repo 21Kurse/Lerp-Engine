@@ -1354,7 +1354,8 @@ export function createProjectionSnapper3D(
 export function updateScene(
   THREE: typeof import('three'),
   manager: SceneManager,
-  state: RenderState3D
+  state: RenderState3D,
+  rebuildInfrastructure = true
 ): void {
   const scene = manager.getScene() as any;
   if (!scene) return;
@@ -1364,60 +1365,65 @@ export function updateScene(
   // Update scene background to match theme
   manager.setBackground(theme.canvasBg);
 
-  // Remove all tracked objects from scene and dispose
-  manager.clearTracked();
+  if (rebuildInfrastructure) {
+    // Full teardown — needed on theme change, mode switch, or first build
+    manager.clearTracked();
 
-  // ── Fog for depth cues ──
-  scene.fog = new THREE.FogExp2(hexToThreeColor(theme.canvasBg), 0.018);
+    // ── Fog for depth cues ──
+    scene.fog = new THREE.FogExp2(hexToThreeColor(theme.canvasBg), 0.018);
 
-  // ── XZ floor plane (subtle ground surface) ──
-  const floorGeo = new THREE.PlaneGeometry(200, 200);
-  floorGeo.rotateX(-Math.PI / 2);
-  const floorMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0.04,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const floor = new THREE.Mesh(floorGeo, floorMat);
-  scene.add(floor);
-  manager.track(floor);
+    // ── XZ floor plane (subtle ground surface) ──
+    const floorGeo = new THREE.PlaneGeometry(200, 200);
+    floorGeo.rotateX(-Math.PI / 2);
+    const floorMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.04,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    scene.add(floor);
+    manager.trackInfrastructure(floor);
 
-  // ── Dynamic infinite grid planes (XY at z=0, XZ at y=0, YZ at x=0) ──
-  const grids: SimpleGridPlane[] = [
-    new SimpleGridPlane(0, 1, 2, 0, false), // XY plane (z=0) — secondary
-    new SimpleGridPlane(0, 2, 1, 0, true), // XZ plane (y=0) — PRIMARY floor
-    new SimpleGridPlane(1, 2, 0, 0, false), // YZ plane (x=0) — secondary
-  ];
+    // ── Dynamic infinite grid planes (XY at z=0, XZ at y=0, YZ at x=0) ──
+    const grids: SimpleGridPlane[] = [
+      new SimpleGridPlane(0, 1, 2, 0, false), // XY plane (z=0) — secondary
+      new SimpleGridPlane(0, 2, 1, 0, true), // XZ plane (y=0) — PRIMARY floor
+      new SimpleGridPlane(1, 2, 0, 0, false), // YZ plane (x=0) — secondary
+    ];
 
-  for (const g of grids) {
-    g.init(THREE, scene, theme);
-    for (const obj of g.getObjects()) manager.track(obj);
+    for (const g of grids) {
+      g.init(THREE, scene, theme);
+      for (const obj of g.getObjects()) manager.trackInfrastructure(obj);
+    }
+
+    // ── Dynamic infinite axes with numbered ticks ──
+    const axes: DynamicAxis[] = [
+      new DynamicAxis(0, theme), // X
+      new DynamicAxis(1, theme), // Y
+      new DynamicAxis(2, theme), // Z
+    ];
+
+    for (const ax of axes) {
+      ax.init(THREE, scene);
+      for (const obj of ax.getObjects()) manager.trackInfrastructure(obj);
+    }
+
+    // ── Per-frame update: refresh grids + axes based on camera ──
+    manager.setFrameUpdate((three) => {
+      const cam = manager.getCamera() as any;
+      if (!cam) return;
+
+      const extent = getVisibleExtent(cam);
+
+      for (const g of grids) g.update(three, extent);
+      for (const ax of axes) ax.update(three, extent);
+    });
+  } else {
+    // Data-only update — keep infrastructure, only clear data objects
+    manager.clearData();
   }
-
-  // ── Dynamic infinite axes with numbered ticks ──
-  const axes: DynamicAxis[] = [
-    new DynamicAxis(0, theme), // X
-    new DynamicAxis(1, theme), // Y
-    new DynamicAxis(2, theme), // Z
-  ];
-
-  for (const ax of axes) {
-    ax.init(THREE, scene);
-    for (const obj of ax.getObjects()) manager.track(obj);
-  }
-
-  // ── Per-frame update: refresh grids + axes based on camera ──
-  manager.setFrameUpdate((three) => {
-    const cam = manager.getCamera() as any;
-    if (!cam) return;
-
-    const extent = getVisibleExtent(cam);
-
-    for (const g of grids) g.update(three, extent);
-    for (const ax of axes) ax.update(three, extent);
-  });
 
   // ── Vectors ──
   for (const v of state.vectors) {

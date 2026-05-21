@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { Sun, Moon, ZoomIn, ZoomOut, RotateCcw, Menu } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 
@@ -14,7 +15,7 @@ interface TopBarProps {
   is3D?: boolean;
 }
 
-export function TopBar({
+export const TopBar = React.memo(function TopBar({
   renderMode,
   onToggleRenderMode,
   scale,
@@ -175,4 +176,4 @@ export function TopBar({
       </div>
     </div>
   );
-}
+});

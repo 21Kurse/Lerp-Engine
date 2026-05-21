@@ -129,12 +129,17 @@ export type VectorLocks = Record<string, Set<VectorLockProperty>>;
 // ── Helpers ────────────────────────────────────────────────
 
 /**
- * Returns a lowercase letter for vector naming.
- * Cycles through a..z and wraps.
+ * Returns a subscript-indexed vector name: v₁, v₂, …, v₂₀.
+ * Uses Unicode subscript digits for clean, minimal display.
  */
 export function nextVectorName(index: number): string {
-  const charCode = 97 + (((index % 26) + 26) % 26); // 'a' = 97, cycle of 26
-  return String.fromCharCode(charCode);
+  const SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+  const n = index + 1; // 1-based
+  const sub = String(n)
+    .split('')
+    .map((ch) => SUBSCRIPT_DIGITS[Number(ch)])
+    .join('');
+  return `v${sub}`;
 }
 
 /**

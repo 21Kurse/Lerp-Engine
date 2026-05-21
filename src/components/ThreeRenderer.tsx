@@ -58,6 +58,9 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   const computedResultsRef = useRef(computedResults);
   const managerRef = useRef<SceneManager | null>(null);
   const rAFRef = useRef<number>(0);
+  const needsRenderRef = useRef<boolean>(true);
+  const resumeCleanupRef = useRef<(() => void) | null>(null);
+  const resumeAnimationRef = useRef<(() => void) | null>(null);
 
   // Previous state refs for delta comparison
   const prevVectorsRef = useRef<Vector3D[]>([]);
@@ -115,7 +118,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
 
   // ── Build callback (stable reference) ────────────────────────
 
-  const buildScene = useCallback(() => {
+  const buildScene = useCallback((rebuildInfrastructure = true) => {
     const THREE = THREERef.current;
     const manager = managerRef.current;
     if (!THREE || !manager) return;
@@ -131,7 +134,13 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       visualizerStates: visualizerStatesRef.current,
       visualizerArgs: visualizerArgsRef.current,
     } satisfies import('../lib/renderer/types').RenderState3D;
-    updateScene(THREE, manager, state);
+    updateScene(THREE, manager, state, rebuildInfrastructure);
+    // Resume animation if idle — data changes need to be rendered
+    const c = canvasRef.current;
+    if (c && rAFRef.current === 0) {
+      needsRenderRef.current = true;
+      resumeAnimationRef.current?.();
+    }
   }, []);
 
   // ── Mount: dynamic import + init ─────────────────────────────
@@ -170,52 +179,78 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       // Initial scene build
       buildScene();
 
-      // Animation loop
-      function animate() {
-        const controls = manager.getControls() as any;
-        if (controls && controls.update) controls.update();
+      // Idle-aware animation loop — stops rendering when camera settles
+  let lastCamPos = { x: 0, y: 0, z: 0 };
+  let idleFrames = 0;
+  const IDLE_THRESHOLD = 5;
 
-        // Per-frame dynamic updates (e.g. infinite grid refresh)
-        const frameFn = manager.getFrameUpdate();
-        if (frameFn) frameFn(THREE);
+  function animate() {
+    const controls = manager.getControls() as any;
+    if (controls && controls.update) controls.update();
 
-        const renderer = manager.getRenderer();
-        const camera = manager.getCamera();
-        const scene = manager.getScene();
-        if (renderer && camera && scene) {
-          (renderer as any).render(scene, camera);
-        }
+    const frameFn = manager.getFrameUpdate();
+    if (frameFn) frameFn(THREE);
 
-        rAFRef.current = requestAnimationFrame(animate);
-      }
-      animate();
+    const renderer = manager.getRenderer();
+    const camera = manager.getCamera();
+    const scene = manager.getScene();
+    if (renderer && camera && scene) {
+      (renderer as any).render(scene, camera);
+    }
 
-      // Listen for external rebuild requests via custom event
-      function rebuild() {
-        buildScene();
-      }
-      canvas.addEventListener('rebuild-scene', rebuild);
-      return () => {
-        canvas.removeEventListener('rebuild-scene', rebuild);
-      };
+    // Idle detection: stop the loop when camera stops moving
+    const cam = manager.getCamera() as any;
+    if (cam) {
+      const pos = cam.position;
+      const moved = pos.x !== lastCamPos.x || pos.y !== lastCamPos.y || pos.z !== lastCamPos.z;
+      lastCamPos = { x: pos.x, y: pos.y, z: pos.z };
+      idleFrames = moved ? 0 : idleFrames + 1;
+    }
+
+    if (idleFrames < IDLE_THRESHOLD || needsRenderRef.current) {
+      needsRenderRef.current = false;
+      rAFRef.current = requestAnimationFrame(animate);
+    } else {
+      rAFRef.current = 0;
+    }
+  }
+  animate();
+
+  // Resume animation on any pointer interaction
+  function resumeAnimation() {
+    if (rAFRef.current === 0) {
+      idleFrames = 0;
+      rAFRef.current = requestAnimationFrame(animate);
+    }
+  }
+  resumeAnimationRef.current = resumeAnimation;
+  canvas.addEventListener('pointerdown', resumeAnimation);
+  canvas.addEventListener('pointermove', resumeAnimation);
+  canvas.addEventListener('wheel', resumeAnimation);
+    resumeCleanupRef.current = () => {
+      canvas.removeEventListener('pointerdown', resumeAnimation);
+      canvas.removeEventListener('pointermove', resumeAnimation);
+      canvas.removeEventListener('wheel', resumeAnimation);
+    };
+
+      // Rebuild requests now handled directly via buildScene() calls in effects
     });
 
     return () => {
       mounted = false;
+    resumeCleanupRef.current?.();
+    resumeCleanupRef.current = null;
       if (rAFRef.current) cancelAnimationFrame(rAFRef.current);
       managerRef.current?.dispose();
       managerRef.current = null;
     };
   }, [buildScene]);
 
-  // ── Trigger rebuild on data changes ───────────────────────────
+  // ── Trigger rebuild on data changes (data-only, keep infrastructure) ──
 
   const prevComputedResultsRef = useRef<ComputedResult3D[]>([]);
 
   useEffect(() => {
-    const c = canvasRef.current;
-    if (!c) return;
-
     // Check if vectors actually changed (shallow comparison)
     const vectorsChanged =
       vectors.length !== prevVectorsRef.current.length ||
@@ -241,25 +276,22 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       prevVectorsRef.current = vectors;
       prevMatricesRef.current = matrices;
       prevComputedResultsRef.current = computedResults;
-      c.dispatchEvent(new Event('rebuild-scene'));
+      // Data-only rebuild — keeps grids, axes, floor alive
+      buildScene(false);
     }
-  }, [vectors, matrices, computedResults, activeMatrixId]);
+  }, [vectors, matrices, computedResults, activeMatrixId, buildScene]);
 
-  // ── Trigger rebuild on theme changes ──────────────────────────
-
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c) return;
-    c.dispatchEvent(new Event('rebuild-scene'));
-  }, [canvasTheme]);
-
-  // ── Trigger rebuild on visualizer toggle changes ────────────
+  // ── Trigger full rebuild on theme changes (infrastructure + data) ──
 
   useEffect(() => {
-    const c = canvasRef.current;
-    if (!c) return;
-    c.dispatchEvent(new Event('rebuild-scene'));
-  }, [visualizerStates, visualizerArgs]);
+    buildScene(true);
+  }, [canvasTheme, buildScene]);
+
+  // ── Trigger full rebuild on visualizer toggle changes ──
+
+  useEffect(() => {
+    buildScene(true);
+  }, [visualizerStates, visualizerArgs, buildScene]);
 
   // ── ResizeObserver ────────────────────────────────────────────
 

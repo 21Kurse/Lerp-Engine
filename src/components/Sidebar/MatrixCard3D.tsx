@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Check, X, Plus, Sliders, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Matrix3x3 } from '../../types/index';
 import {
@@ -32,7 +32,7 @@ interface MatrixCard3DProps {
 
 const cells = ['m00', 'm01', 'm02', 'm10', 'm11', 'm12', 'm20', 'm21', 'm22'] as const;
 
-export function MatrixCard3D({
+export const MatrixCard3D = React.memo(function MatrixCard3D({
   matrix,
   onDelete,
   onUpdate,
@@ -382,4 +382,4 @@ export function MatrixCard3D({
       )}
     </div>
   );
-}
+});

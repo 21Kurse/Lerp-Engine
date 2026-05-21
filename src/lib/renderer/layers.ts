@@ -23,6 +23,27 @@ function resolveMatrix(state: RenderState): ReturnType<typeof state.matrices.fin
   return state.matrices.length > 0 ? state.matrices[0] : undefined;
 }
 
+// ── Label collision avoidance accumulator ─────────────────────
+// Tracks placed label bounding boxes so drawArrow can nudge overlapping labels
+
+interface PlacedLabel {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const LABEL_PAD = 4; // px padding around each label for collision checks
+
+function labelsOverlap(a: PlacedLabel, b: PlacedLabel): boolean {
+  return (
+    a.x - LABEL_PAD < b.x + b.w + LABEL_PAD &&
+    a.x + a.w + LABEL_PAD > b.x - LABEL_PAD &&
+    a.y - LABEL_PAD < b.y + b.h + LABEL_PAD &&
+    a.y + a.h + LABEL_PAD > b.y - LABEL_PAD
+  );
+}
+
 function drawArrow(
   ctx: CanvasRenderingContext2D,
   fromX: number,
@@ -33,7 +54,8 @@ function drawArrow(
   label?: string,
   dashed?: boolean,
   fontStyle?: string,
-  labelOffset?: number
+  labelOffset?: number,
+  placedLabels?: PlacedLabel[]
 ) {
   const prevDash = ctx.getLineDash();
   if (dashed) {
@@ -65,14 +87,38 @@ function drawArrow(
   ctx.fillStyle = color;
   ctx.fill();
 
-  // Label near arrowhead offset by ~12px (or custom labelOffset)
+  // Label near arrowhead with collision avoidance
   if (label !== undefined) {
     const dist = labelOffset ?? 12;
-    const offsetX = dist * Math.cos(leftAngle);
-    const offsetY = dist * Math.sin(leftAngle);
     ctx.font = fontStyle || 'bold 12px sans-serif';
+    const textW = ctx.measureText(label).width;
+    const textH = 14; // approximate line height for 12px font
+
+    // Start at default offset position
+    let lx = toX + dist * Math.cos(leftAngle);
+    let ly = toY + dist * Math.sin(leftAngle);
+
+    // Nudge along the vector direction if overlapping with placed labels
+    if (placedLabels) {
+      const nudgeDir = { x: Math.cos(angle), y: Math.sin(angle) };
+      const nudgeStep = 8; // px per nudge step
+      const maxNudges = 6;
+      for (let n = 0; n < maxNudges; n++) {
+        const candidate: PlacedLabel = { x: lx, y: ly - textH * 0.7, w: textW, h: textH };
+        const overlaps = placedLabels.some((pl) => labelsOverlap(candidate, pl));
+        if (!overlaps) break;
+        lx += nudgeDir.x * nudgeStep;
+        ly += nudgeDir.y * nudgeStep;
+      }
+    }
+
     ctx.fillStyle = color;
-    ctx.fillText(label, toX + offsetX, toY + offsetY);
+    ctx.fillText(label, lx, ly);
+
+    // Record this label's bounding box for future collision checks
+    if (placedLabels) {
+      placedLabels.push({ x: lx, y: ly - textH * 0.7, w: textW, h: textH });
+    }
   }
 }
 
@@ -400,13 +446,16 @@ export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): 
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
   const arrowLen = 10;
 
+  // Accumulate placed labels for collision avoidance across all vectors
+  const placedLabels: PlacedLabel[] = [];
+
   // Draw user vectors first (behind computed results)
   for (const v of state.vectors) {
     // Skip hidden vectors
     if ((v as any).visible === false) continue;
     const headC = worldToCanvas({ x: v.x, y: v.y }, state.viewport);
 
-    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, v.color, v.name);
+    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, v.color, v.name, undefined, undefined, undefined, placedLabels);
 
     // Drag ring at the vector head
     const isDragging = state.draggingVectorId === v.id;
@@ -437,7 +486,7 @@ export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): 
     const headC = worldToCanvas(cr.vector, state.viewport);
     const alphaColor = cr.color + 'aa';
 
-    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, alphaColor, cr.label);
+    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, alphaColor, cr.label, undefined, undefined, undefined, placedLabels);
   }
 }
 

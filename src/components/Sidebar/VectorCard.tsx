@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { X, Lock, Unlock, Eye, EyeOff, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Vector2D, VectorLockProperty } from '../../types/index';
 import { magnitude, angleDeg } from '../../lib/math/vector2d';
@@ -17,7 +17,7 @@ interface VectorCardProps {
   onToggleExpand: () => void;
 }
 
-export function VectorCard({
+export const VectorCard = React.memo(function VectorCard({
   vector,
   onDelete,
   onUpdate,
@@ -341,4 +341,4 @@ export function VectorCard({
       )}
     </div>
   );
-}
+});

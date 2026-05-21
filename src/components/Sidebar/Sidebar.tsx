@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, Box, Layers, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
 import type {
   Vector2D,
@@ -797,7 +797,7 @@ function SidebarContent(props: SidebarProps) {
   );
 }
 
-export function Sidebar({
+export const Sidebar = React.memo(function Sidebar({
   renderMode,
   onToggleRenderMode,
   sidebarOpen = false,
@@ -963,4 +963,4 @@ export function Sidebar({
       </div>
     </>
   );
-}
+});

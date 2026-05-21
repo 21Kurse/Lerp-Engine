@@ -609,13 +609,15 @@ export default function VectorVisualizer() {
       if (type === 'drag') {
         const { vectorId, x, y } = data;
         if (vectorId !== undefined && x !== undefined && y !== undefined) {
-          setVectors((prev) =>
-            prev.map((v) => {
+          setVectors((prev) => {
+            const hasChanged = prev.some((v) => v.id === vectorId && (v.x !== x || v.y !== y));
+            if (!hasChanged) return prev;
+            return prev.map((v) => {
               if (v.id !== vectorId) return v;
               const constrained = applyLockConstraints(v, x, y);
               return { ...v, x: constrained.x, y: constrained.y };
-            })
-          );
+            });
+          });
         }
       } else if (type === 'pan') {
         const vp = data.viewport;
