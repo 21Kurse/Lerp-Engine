@@ -140,12 +140,16 @@ export class SceneManager {
       if (scene && typeof scene.remove === 'function') {
         try {
           scene.remove(obj);
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
       }
       if ('dispose' in obj && typeof (obj as any).dispose === 'function') {
         try {
           (obj as any).dispose();
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
       }
     }
     this._data.clear();
@@ -159,12 +163,16 @@ export class SceneManager {
       if (scene && typeof scene.remove === 'function') {
         try {
           scene.remove(obj);
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
       }
       if ('dispose' in obj && typeof (obj as any).dispose === 'function') {
         try {
           (obj as any).dispose();
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
       }
     }
     this._infrastructure.clear();

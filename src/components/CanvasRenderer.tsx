@@ -113,21 +113,21 @@ export default function CanvasRenderer({
   const panStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const panViewportStartRef = useRef<Viewport>({ originX: 0, originY: 0, scale: 1 });
 
-// Drag interpolation: smooth vector follows cursor with elastic damping
-const dragTargetRef = useRef<{ x: number; y: number } | null>(null);
-const dragSmoothedRef = useRef<{ x: number; y: number } | null>(null);
-const DRAG_SMOOTHING = 0.35;
+  // Drag interpolation: smooth vector follows cursor with elastic damping
+  const dragTargetRef = useRef<{ x: number; y: number } | null>(null);
+  const dragSmoothedRef = useRef<{ x: number; y: number } | null>(null);
+  const DRAG_SMOOTHING = 0.35;
 
   // Render loop refs
   const rAFRef = useRef<number>(0);
   const dirtyRef = useRef<boolean>(false);
 
   // Offscreen canvas for caching static layers (axes, ticks) — only redrawn on viewport/theme change
-const staticCanvasRef = useRef<HTMLCanvasElement | null>(null);
-const staticCtxRef = useRef<CanvasRenderingContext2D | null>(null);
-const staticDirtyRef = useRef<boolean>(true);
+  const staticCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const staticCtxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const staticDirtyRef = useRef<boolean>(true);
 
-// Track last-rendered viewport/theme to skip redundant WebGL grid redraws
+  // Track last-rendered viewport/theme to skip redundant WebGL grid redraws
   const lastGridViewportRef = useRef<Viewport | null>(null);
   const lastGridThemeRef = useRef<string | undefined>(undefined);
 
@@ -343,26 +343,28 @@ const staticDirtyRef = useRef<boolean>(true);
     state.hoveredVectorId = hoveredVectorIdRef.current;
 
     // Render grid background using GridRenderer (WebGL) — skip if viewport/theme unchanged
-  if (gridRendererRef.current) {
-    const vp = viewportRef.current;
-    const themeKey = (canvasThemeRef.current?.canvasBg ?? '') + (canvasThemeRef.current?.gridMinor ?? '');
-    const vpChanged = lastGridViewportRef.current !== vp;
-    const themeChanged = lastGridThemeRef.current !== themeKey;
-    if (vpChanged || themeChanged) {
-      gridRendererRef.current.setConfig({
-        bgColor: canvasThemeRef.current?.canvasBg ?? '#1a202c',
-        lineColor: canvasThemeRef.current?.gridMinor ?? '#4a5568',
-      });
-      gridRendererRef.current.render(vp);
-      lastGridViewportRef.current = vp;
-      lastGridThemeRef.current = themeKey;
+    if (gridRendererRef.current) {
+      const vp = viewportRef.current;
+      const themeKey =
+        (canvasThemeRef.current?.canvasBg ?? '') + (canvasThemeRef.current?.gridMinor ?? '');
+      const vpChanged = lastGridViewportRef.current !== vp;
+      const themeChanged = lastGridThemeRef.current !== themeKey;
+      if (vpChanged || themeChanged) {
+        gridRendererRef.current.setConfig({
+          bgColor: canvasThemeRef.current?.canvasBg ?? '#1a202c',
+          lineColor: canvasThemeRef.current?.gridMinor ?? '#4a5568',
+        });
+        gridRendererRef.current.render(vp);
+        lastGridViewportRef.current = vp;
+        lastGridThemeRef.current = themeKey;
+      }
     }
-  }
 
     // Draw static layers (axes, ticks) to offscreen canvas — only when viewport/theme changes
     // Check if static layers need redraw
     const vp = viewportRef.current;
-    const themeKey = (canvasThemeRef.current?.canvasBg ?? '') + (canvasThemeRef.current?.gridMinor ?? '');
+    const themeKey =
+      (canvasThemeRef.current?.canvasBg ?? '') + (canvasThemeRef.current?.gridMinor ?? '');
     const staticVpChanged = staticDirtyRef.current;
     if (staticVpChanged && staticCanvasRef.current && staticCtxRef.current) {
       const sCtx = staticCtxRef.current;
@@ -437,8 +439,14 @@ const staticDirtyRef = useRef<boolean>(true);
   function updateCursor(): void {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (isPanningRef.current) { canvas.style.cursor = 'grabbing'; return; }
-    if (hoveredVectorIdRef.current) { canvas.style.cursor = 'pointer'; return; }
+    if (isPanningRef.current) {
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
+    if (hoveredVectorIdRef.current) {
+      canvas.style.cursor = 'pointer';
+      return;
+    }
     canvas.style.cursor = 'grab';
   }
 

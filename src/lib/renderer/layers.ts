@@ -455,7 +455,19 @@ export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): 
     if ((v as any).visible === false) continue;
     const headC = worldToCanvas({ x: v.x, y: v.y }, state.viewport);
 
-    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, v.color, v.name, undefined, undefined, undefined, placedLabels);
+    drawArrow(
+      ctx,
+      originC.x,
+      originC.y,
+      headC.x,
+      headC.y,
+      v.color,
+      v.name,
+      undefined,
+      undefined,
+      undefined,
+      placedLabels
+    );
 
     // Drag ring at the vector head
     const isDragging = state.draggingVectorId === v.id;
@@ -486,7 +498,19 @@ export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): 
     const headC = worldToCanvas(cr.vector, state.viewport);
     const alphaColor = cr.color + 'aa';
 
-    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, alphaColor, cr.label, undefined, undefined, undefined, placedLabels);
+    drawArrow(
+      ctx,
+      originC.x,
+      originC.y,
+      headC.x,
+      headC.y,
+      alphaColor,
+      cr.label,
+      undefined,
+      undefined,
+      undefined,
+      placedLabels
+    );
   }
 }
 

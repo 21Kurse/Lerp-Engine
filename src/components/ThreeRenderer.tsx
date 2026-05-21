@@ -180,66 +180,66 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       buildScene();
 
       // Idle-aware animation loop — stops rendering when camera settles
-  let lastCamPos = { x: 0, y: 0, z: 0 };
-  let idleFrames = 0;
-  const IDLE_THRESHOLD = 5;
+      let lastCamPos = { x: 0, y: 0, z: 0 };
+      let idleFrames = 0;
+      const IDLE_THRESHOLD = 5;
 
-  function animate() {
-    const controls = manager.getControls() as any;
-    if (controls && controls.update) controls.update();
+      function animate() {
+        const controls = manager.getControls() as any;
+        if (controls && controls.update) controls.update();
 
-    const frameFn = manager.getFrameUpdate();
-    if (frameFn) frameFn(THREE);
+        const frameFn = manager.getFrameUpdate();
+        if (frameFn) frameFn(THREE);
 
-    const renderer = manager.getRenderer();
-    const camera = manager.getCamera();
-    const scene = manager.getScene();
-    if (renderer && camera && scene) {
-      (renderer as any).render(scene, camera);
-    }
+        const renderer = manager.getRenderer();
+        const camera = manager.getCamera();
+        const scene = manager.getScene();
+        if (renderer && camera && scene) {
+          (renderer as any).render(scene, camera);
+        }
 
-    // Idle detection: stop the loop when camera stops moving
-    const cam = manager.getCamera() as any;
-    if (cam) {
-      const pos = cam.position;
-      const moved = pos.x !== lastCamPos.x || pos.y !== lastCamPos.y || pos.z !== lastCamPos.z;
-      lastCamPos = { x: pos.x, y: pos.y, z: pos.z };
-      idleFrames = moved ? 0 : idleFrames + 1;
-    }
+        // Idle detection: stop the loop when camera stops moving
+        const cam = manager.getCamera() as any;
+        if (cam) {
+          const pos = cam.position;
+          const moved = pos.x !== lastCamPos.x || pos.y !== lastCamPos.y || pos.z !== lastCamPos.z;
+          lastCamPos = { x: pos.x, y: pos.y, z: pos.z };
+          idleFrames = moved ? 0 : idleFrames + 1;
+        }
 
-    if (idleFrames < IDLE_THRESHOLD || needsRenderRef.current) {
-      needsRenderRef.current = false;
-      rAFRef.current = requestAnimationFrame(animate);
-    } else {
-      rAFRef.current = 0;
-    }
-  }
-  animate();
+        if (idleFrames < IDLE_THRESHOLD || needsRenderRef.current) {
+          needsRenderRef.current = false;
+          rAFRef.current = requestAnimationFrame(animate);
+        } else {
+          rAFRef.current = 0;
+        }
+      }
+      animate();
 
-  // Resume animation on any pointer interaction
-  function resumeAnimation() {
-    if (rAFRef.current === 0) {
-      idleFrames = 0;
-      rAFRef.current = requestAnimationFrame(animate);
-    }
-  }
-  resumeAnimationRef.current = resumeAnimation;
-  canvas.addEventListener('pointerdown', resumeAnimation);
-  canvas.addEventListener('pointermove', resumeAnimation);
-  canvas.addEventListener('wheel', resumeAnimation);
-    resumeCleanupRef.current = () => {
-      canvas.removeEventListener('pointerdown', resumeAnimation);
-      canvas.removeEventListener('pointermove', resumeAnimation);
-      canvas.removeEventListener('wheel', resumeAnimation);
-    };
+      // Resume animation on any pointer interaction
+      function resumeAnimation() {
+        if (rAFRef.current === 0) {
+          idleFrames = 0;
+          rAFRef.current = requestAnimationFrame(animate);
+        }
+      }
+      resumeAnimationRef.current = resumeAnimation;
+      canvas.addEventListener('pointerdown', resumeAnimation);
+      canvas.addEventListener('pointermove', resumeAnimation);
+      canvas.addEventListener('wheel', resumeAnimation);
+      resumeCleanupRef.current = () => {
+        canvas.removeEventListener('pointerdown', resumeAnimation);
+        canvas.removeEventListener('pointermove', resumeAnimation);
+        canvas.removeEventListener('wheel', resumeAnimation);
+      };
 
       // Rebuild requests now handled directly via buildScene() calls in effects
     });
 
     return () => {
       mounted = false;
-    resumeCleanupRef.current?.();
-    resumeCleanupRef.current = null;
+      resumeCleanupRef.current?.();
+      resumeCleanupRef.current = null;
       if (rAFRef.current) cancelAnimationFrame(rAFRef.current);
       managerRef.current?.dispose();
       managerRef.current = null;
