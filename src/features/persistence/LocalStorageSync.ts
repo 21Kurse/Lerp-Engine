@@ -79,7 +79,7 @@ export class LocalStorageSync {
 
   constructor(config?: Partial<LocalStorageSyncConfig>) {
     this.config = {
-      storageKey: config?.storageKey ?? 'demon-lakha-workspace',
+      storageKey: config?.storageKey ?? 'lerp-workspace',
       version: config?.version ?? 1,
       autoSave: config?.autoSave ?? true,
       debounceMs: config?.debounceMs ?? 500,

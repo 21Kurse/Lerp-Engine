@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Eye, EyeOff, Box, Layers, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Eye, EyeOff, Box, Layers, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
 import type {
   Vector2D,
   Matrix2x2,
@@ -43,6 +43,7 @@ interface SidebarProps {
   onDeleteVector: (id: string) => void;
   onUpdateVector: (id: string, x: number, y: number) => void;
   onUpdateVectorColor: (id: string, color: string) => void;
+  onToggleVectorVisibility: (id: string) => void;
   vectorLocks: VectorLocks;
   onToggleVectorLock: (vectorId: string, prop: VectorLockProperty) => void;
   onAddMatrix: () => void;
@@ -67,6 +68,8 @@ interface SidebarProps {
   onDeleteVector3D: (id: string) => void;
   onUpdateVector3D: (id: string, x: number, y: number, z: number) => void;
   onUpdateVectorColor3D: (id: string, color: string) => void;
+  onToggleVectorVisibility3D: (id: string) => void;
+
   onAddMatrix3D: () => void;
   onDeleteMatrix3D: (id: string) => void;
   onUpdateMatrix3D: (
@@ -334,6 +337,7 @@ function VisibilitySection({ title, children, defaultOpen = false }: VisibilityS
 /** Shared inner content for both mobile drawer and desktop sidebar */
 function SidebarContent(props: SidebarProps) {
   const [activeTab, setActiveTab] = useState<'vectors' | 'matrices'>('vectors');
+  const [collapsedCardIds, setCollapsedCardIds] = useState<Set<string>>(new Set());
   const { theme } = useTheme();
 
   const {
@@ -351,6 +355,7 @@ function SidebarContent(props: SidebarProps) {
     onDeleteVector,
     onUpdateVector,
     onUpdateVectorColor,
+    onToggleVectorVisibility,
     vectorLocks,
     onToggleVectorLock,
     onAddMatrix,
@@ -373,6 +378,8 @@ function SidebarContent(props: SidebarProps) {
     onDeleteVector3D,
     onUpdateVector3D,
     onUpdateVectorColor3D,
+    onToggleVectorVisibility3D,
+
     onAddMatrix3D,
     onDeleteMatrix3D,
     onUpdateMatrix3D,
@@ -389,6 +396,40 @@ function SidebarContent(props: SidebarProps) {
   } = props;
 
   const is3D = renderMode === '3d';
+
+  const handleToggleExpand = (id: string) => {
+    setCollapsedCardIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const handleExpandAll = () => {
+    setCollapsedCardIds(new Set());
+  };
+
+  const handleCollapseAll = () => {
+    const activeIds =
+      activeTab === 'vectors'
+        ? is3D
+          ? vectors3D.map((v) => v.id)
+          : vectors.map((v) => v.id)
+        : is3D
+          ? matrices3D.map((m) => m.id)
+          : matrices.map((m) => m.id);
+    setCollapsedCardIds((prev) => {
+      const next = new Set(prev);
+      activeIds.forEach((id) => next.add(id));
+      return next;
+    });
+  };
+
+  const isAllExpanded = collapsedCardIds.size === 0;
 
   // Wrap toggle to show warning for high-performance visualizers in 3D
 
@@ -437,8 +478,35 @@ function SidebarContent(props: SidebarProps) {
 
       {/* Scrollable content area - fills remaining space */}
       <div className="flex-1 overflow-y-auto min-h-0 pb-2">
-        {/* Add button */}
-        <div className="p-3">
+        {/* Row containing toggle and add button */}
+        <div className="p-3 pb-2 flex items-center gap-2">
+          {/* Minimalist toggle button */}
+          <button
+            onClick={isAllExpanded ? handleCollapseAll : handleExpandAll}
+            className="flex items-center justify-center rounded-lg transition-all duration-300 shadow-sm active:scale-[0.95] flex-shrink-0"
+            style={{
+              backgroundColor: theme.controlBg + 'aa',
+              color: theme.textPrimary,
+              border: `1px solid ${theme.sidebarBorder}`,
+              width: '32px',
+              height: '32px',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = theme.controlHoverBg;
+              e.currentTarget.style.boxShadow = `0 0 10px ${theme.accentHighlight}40`;
+              e.currentTarget.style.borderColor = theme.accentHighlight + '80';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = theme.controlBg + 'aa';
+              e.currentTarget.style.boxShadow = 'none';
+              e.currentTarget.style.borderColor = theme.sidebarBorder;
+            }}
+            title={isAllExpanded ? 'Collapse All' : 'Expand All'}
+          >
+            {isAllExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+
+          {/* Add button */}
           <button
             onClick={
               activeTab === 'vectors'
@@ -449,11 +517,12 @@ function SidebarContent(props: SidebarProps) {
                   ? onAddMatrix3D
                   : onAddMatrix
             }
-            className="w-full py-2 rounded-lg text-xs font-bold transition-all duration-300 shadow-sm active:scale-[0.98]"
+            className="flex-1 py-2 rounded-lg text-xs font-bold transition-all duration-300 shadow-sm active:scale-[0.98]"
             style={{
               backgroundColor: theme.controlBg + 'aa',
               color: theme.textPrimary,
               border: `1px solid ${theme.sidebarBorder}`,
+              height: '32px',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.backgroundColor = theme.controlHoverBg;
@@ -481,9 +550,12 @@ function SidebarContent(props: SidebarProps) {
                 onDelete={onDeleteVector}
                 onUpdate={onUpdateVector}
                 onUpdateColor={onUpdateVectorColor}
+                onToggleVisibility={onToggleVectorVisibility}
                 isHovered={hoveredVectorId === v.id}
                 locks={vectorLocks[v.id] ?? new Set()}
                 onToggleLock={(prop) => onToggleVectorLock(v.id, prop)}
+                isExpanded={!collapsedCardIds.has(v.id)}
+                onToggleExpand={() => handleToggleExpand(v.id)}
               />
             ))}
 
@@ -498,6 +570,8 @@ function SidebarContent(props: SidebarProps) {
                 isActive={activeMatrixId === m.id}
                 onToggleActive={onToggleMatrixActive}
                 onAddVectorWithCoords={onAddVectorWithCoords}
+                isExpanded={!collapsedCardIds.has(m.id)}
+                onToggleExpand={() => handleToggleExpand(m.id)}
               />
             ))}
 
@@ -510,7 +584,10 @@ function SidebarContent(props: SidebarProps) {
                 onDelete={onDeleteVector3D}
                 onUpdate={onUpdateVector3D}
                 onUpdateColor={onUpdateVectorColor3D}
+                onToggleVisibility={onToggleVectorVisibility3D}
                 isHovered={hoveredVectorId3D === v.id}
+                isExpanded={!collapsedCardIds.has(v.id)}
+                onToggleExpand={() => handleToggleExpand(v.id)}
               />
             ))}
 
@@ -525,6 +602,8 @@ function SidebarContent(props: SidebarProps) {
                 isActive={activeMatrixId3D === m.id}
                 onToggleActive={onToggleMatrixActive3D}
                 onAddVectorWithCoords3D={onAddVectorWithCoords3D}
+                isExpanded={!collapsedCardIds.has(m.id)}
+                onToggleExpand={() => handleToggleExpand(m.id)}
               />
             ))}
         </div>
@@ -718,7 +797,7 @@ function SidebarContent(props: SidebarProps) {
   );
 }
 
-export function Sidebar({
+export const Sidebar = React.memo(function Sidebar({
   renderMode,
   onToggleRenderMode,
   sidebarOpen = false,
@@ -736,6 +815,7 @@ export function Sidebar({
   onDeleteVector,
   onUpdateVector,
   onUpdateVectorColor,
+  onToggleVectorVisibility,
   vectorLocks,
   onToggleVectorLock,
   onAddMatrix,
@@ -757,6 +837,8 @@ export function Sidebar({
   onDeleteVector3D,
   onUpdateVector3D,
   onUpdateVectorColor3D,
+  onToggleVectorVisibility3D,
+
   onAddMatrix3D,
   onDeleteMatrix3D,
   onUpdateMatrix3D,
@@ -802,6 +884,7 @@ export function Sidebar({
     onDeleteVector,
     onUpdateVector,
     onUpdateVectorColor,
+    onToggleVectorVisibility,
     vectorLocks,
     onToggleVectorLock,
     onAddMatrix,
@@ -824,6 +907,7 @@ export function Sidebar({
     onDeleteVector3D,
     onUpdateVector3D,
     onUpdateVectorColor3D,
+    onToggleVectorVisibility3D,
     onAddMatrix3D,
     onDeleteMatrix3D,
     onUpdateMatrix3D,
@@ -879,4 +963,4 @@ export function Sidebar({
       </div>
     </>
   );
-}
+});

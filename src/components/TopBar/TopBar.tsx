@@ -1,6 +1,7 @@
 'use client';
 
-import { Sun, Moon, ZoomIn, ZoomOut, RotateCcw, Menu } from 'lucide-react';
+import React from 'react';
+import { Sun, Moon, ZoomIn, ZoomOut, RotateCcw, Menu, Sparkles, ZapOff } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 
 interface TopBarProps {
@@ -12,9 +13,11 @@ interface TopBarProps {
   onResetView: () => void;
   onToggleSidebar?: () => void;
   is3D?: boolean;
+  animationsEnabled?: boolean;
+  onToggleAnimations?: () => void;
 }
 
-export function TopBar({
+export const TopBar = React.memo(function TopBar({
   renderMode,
   onToggleRenderMode,
   scale,
@@ -23,6 +26,8 @@ export function TopBar({
   onResetView,
   onToggleSidebar,
   is3D = false,
+  animationsEnabled = true,
+  onToggleAnimations,
 }: TopBarProps) {
   const { mode, theme, toggleTheme } = useTheme();
   const is3DMode = renderMode === '3d';
@@ -51,7 +56,7 @@ export function TopBar({
         </button>
 
         <h1 className="text-sm font-bold tracking-tight" style={{ color: theme.textPrimary }}>
-          Demon-Lakha Vectors
+          LERP
         </h1>
       </div>
 
@@ -156,6 +161,25 @@ export function TopBar({
           </button>
         </div>
 
+        {/* Animation toggle */}
+        {onToggleAnimations && (
+          <button
+            onClick={onToggleAnimations}
+            className="ml-2 p-1.5 rounded-lg transition-all duration-300 active:scale-90"
+            style={{
+              backgroundColor: animationsEnabled
+                ? theme.accentHighlight + '33'
+                : theme.controlBg + 'aa',
+              color: animationsEnabled ? theme.accentHighlight : theme.textSecondary,
+              border: `1px solid ${animationsEnabled ? theme.accentHighlight + '66' : theme.sidebarBorder}`,
+            }}
+            aria-label={animationsEnabled ? 'Disable animations' : 'Enable animations'}
+            title={animationsEnabled ? 'Animations on' : 'Animations off'}
+          >
+            {animationsEnabled ? <Sparkles size={16} /> : <ZapOff size={16} />}
+          </button>
+        )}
+
         {/* Theme toggle */}
         <button
           onClick={toggleTheme}
@@ -175,4 +199,4 @@ export function TopBar({
       </div>
     </div>
   );
-}
+});

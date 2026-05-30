@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "mcp__plugin_playwright_playwright__browser_snapshot",
+      "mcp__plugin_playwright_playwright__browser_click",
+      "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\(JSON.stringify\\(p.scripts, null, 2\\)\\)\")",
+      "Bash(xxd \"d:/Demon-Lakha-Vectors/src/lib/engine/LerpEngine.ts\")",
+      "mcp__plugin_playwright_playwright__browser_take_screenshot",
+      "Bash(python3 -c ' *)",
+      "Bash(node -e \"const fs = require\\('fs'\\); const lines = fs.readFileSync\\('d:/Demon-Lakha-Vectors/src/components/VectorVisualizer.tsx', 'utf8'\\).split\\('\\\\n'\\); console.log\\(JSON.stringify\\(lines[804]\\)\\)\")",
+      "Bash(node _fix_layers.js)",
+      "Bash(node -e \"const fs=require\\('fs'\\);const c=fs.readFileSync\\('d:/Demon-Lakha-Vectors/src/lib/renderer/layers.ts','utf8'\\);const lines=c.split\\('\\\\n'\\);for\\(let i=293;i<297;i++\\)console.log\\(i+1,JSON.stringify\\(lines[i]\\)\\)\")",
+      "Bash(node -e 'const fs=require\\(\"fs\"\\);let c=fs.readFileSync\\(\"src/components/CanvasRenderer.tsx\",\"utf8\"\\);const i=c.indexOf\\(\"Interpolate dragged vector\"\\);if\\(i===-1\\){console.log\\(\"NOT FOUND\"\\);process.exit\\(1\\);}console.log\\(JSON.stringify\\(c.substring\\(i,i+600\\)\\).slice\\(0,800\\)\\);')",
+      "Bash(node _fix_smoothing.mjs)"
+    ]
+  }
+}

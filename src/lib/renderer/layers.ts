@@ -23,6 +23,27 @@ function resolveMatrix(state: RenderState): ReturnType<typeof state.matrices.fin
   return state.matrices.length > 0 ? state.matrices[0] : undefined;
 }
 
+// ── Label collision avoidance accumulator ─────────────────────
+// Tracks placed label bounding boxes so drawArrow can nudge overlapping labels
+
+interface PlacedLabel {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const LABEL_PAD = 4; // px padding around each label for collision checks
+
+function labelsOverlap(a: PlacedLabel, b: PlacedLabel): boolean {
+  return (
+    a.x - LABEL_PAD < b.x + b.w + LABEL_PAD &&
+    a.x + a.w + LABEL_PAD > b.x - LABEL_PAD &&
+    a.y - LABEL_PAD < b.y + b.h + LABEL_PAD &&
+    a.y + a.h + LABEL_PAD > b.y - LABEL_PAD
+  );
+}
+
 function drawArrow(
   ctx: CanvasRenderingContext2D,
   fromX: number,
@@ -32,7 +53,9 @@ function drawArrow(
   color: string,
   label?: string,
   dashed?: boolean,
-  fontStyle?: string
+  fontStyle?: string,
+  labelOffset?: number,
+  placedLabels?: PlacedLabel[]
 ) {
   const prevDash = ctx.getLineDash();
   if (dashed) {
@@ -64,13 +87,38 @@ function drawArrow(
   ctx.fillStyle = color;
   ctx.fill();
 
-  // Label near arrowhead offset by ~12px
+  // Label near arrowhead with collision avoidance
   if (label !== undefined) {
-    const offsetX = 12 * Math.cos(leftAngle);
-    const offsetY = 12 * Math.sin(leftAngle);
-    ctx.font = fontStyle || 'bold 12px sans-serif';
+    const dist = labelOffset ?? 15;
+    ctx.font = fontStyle || 'bold 15px sans-serif';
+    const textW = ctx.measureText(label).width;
+    const textH = 17; // approximate line height for 15px font
+
+    // Start at default offset position
+    let lx = toX + dist * Math.cos(leftAngle);
+    let ly = toY + dist * Math.sin(leftAngle);
+
+    // Nudge along the vector direction if overlapping with placed labels
+    if (placedLabels) {
+      const nudgeDir = { x: Math.cos(angle), y: Math.sin(angle) };
+      const nudgeStep = 8; // px per nudge step
+      const maxNudges = 6;
+      for (let n = 0; n < maxNudges; n++) {
+        const candidate: PlacedLabel = { x: lx, y: ly - textH * 0.7, w: textW, h: textH };
+        const overlaps = placedLabels.some((pl) => labelsOverlap(candidate, pl));
+        if (!overlaps) break;
+        lx += nudgeDir.x * nudgeStep;
+        ly += nudgeDir.y * nudgeStep;
+      }
+    }
+
     ctx.fillStyle = color;
-    ctx.fillText(label, toX + offsetX, toY + offsetY);
+    ctx.fillText(label, lx, ly);
+
+    // Record this label's bounding box for future collision checks
+    if (placedLabels) {
+      placedLabels.push({ x: lx, y: ly - textH * 0.7, w: textW, h: textH });
+    }
   }
 }
 
@@ -109,7 +157,7 @@ export function drawGrid(ctx: CanvasRenderingContext2D, state: RenderState): voi
   ctx.lineWidth = 1;
   ctx.beginPath();
 
-  const majorStep = niceStep(state.viewport.scale, 100);
+  const majorStep = niceStep(state.viewport.scale, 70);
   const minorStep =
     majorStep /
     (Math.round(majorStep / Math.pow(10, Math.floor(Math.log10(majorStep)))) === 2 ? 4 : 5);
@@ -159,7 +207,7 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
   ctx.lineWidth = 1.5;
   const tickLen = 6; // canvas pixels
 
-  const step = niceStep(state.viewport.scale, 80); // 80px between labels
+  const step = niceStep(state.viewport.scale, 55); // 55px between labels
 
   // X axis (world y=0)
   const xAxisCanvasY = worldToCanvas({ x: 0, y: 0 }, state.viewport).y;
@@ -227,7 +275,8 @@ export function drawAxes(ctx: CanvasRenderingContext2D, state: RenderState): voi
 /** Semi-transparent transformed grid overlay — controlled by its own visibility toggle. */
 export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.transformedGrid) return;
-  const matrix = resolveMatrix(state);
+  // Use interpolated matrix during animation, fall back to static matrix
+  const matrix = state.interpolatedMatrix ?? resolveMatrix(state);
   if (!matrix) return;
 
   // Hide when matrix values are very large — transformed grid becomes visual noise
@@ -239,12 +288,50 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
   );
   if (maxVal > 10) return;
 
+  // ── Singularity thresholds ────────────────────────────────────────
+  const det = matrixDeterminant(matrix);
+  const absDet = Math.abs(det);
+  const SINGULARITY_THRESHOLD = 0.3; // below this, start thinning grid lines
+  const MIN_ABS_DET = 0.01; // below this, only draw image direction
+  const SUBPIXEL_EPSILON_SQ = 4; // (2px)² — skip lines shorter than 2 canvas pixels
+  const MAX_GRID_LINES = 200; // cap total lines to prevent lag near singularity
+
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
   const br = canvasToWorld({ x: state.canvasWidth, y: state.canvasHeight }, state.viewport);
   const vpMinX = Math.min(tl.x, br.x);
   const vpMaxX = Math.max(tl.x, br.x);
   const vpMinY = Math.min(tl.y, br.y);
   const vpMaxY = Math.max(tl.y, br.y);
+
+  // ── Layer 3: Singular-state visual replacement ────────────────
+  // When the matrix is essentially singular, draw only the image (range) direction
+  // instead of a full grid that would collapse to a line/point.
+  if (absDet <= MIN_ABS_DET) {
+    const col1Mag = Math.sqrt(matrix.a * matrix.a + matrix.c * matrix.c);
+    const col2Mag = Math.sqrt(matrix.b * matrix.b + matrix.d * matrix.d);
+    let imageDir: { x: number; y: number } | null = null;
+    if (col1Mag > 1e-10) {
+      imageDir = { x: matrix.a / col1Mag, y: matrix.c / col1Mag };
+    } else if (col2Mag > 1e-10) {
+      imageDir = { x: matrix.b / col2Mag, y: matrix.d / col2Mag };
+    }
+    if (imageDir) {
+      const colorWithAlpha = matrix.color + '66';
+      ctx.strokeStyle = colorWithAlpha;
+      ctx.lineWidth = 1.5;
+      const scale = Math.max(vpMaxX - vpMinX, vpMaxY - vpMinY) * 2;
+      const startP = worldToCanvas(
+        { x: -imageDir.x * scale, y: -imageDir.y * scale },
+        state.viewport
+      );
+      const endP = worldToCanvas({ x: imageDir.x * scale, y: imageDir.y * scale }, state.viewport);
+      ctx.beginPath();
+      ctx.moveTo(startP.x, startP.y);
+      ctx.lineTo(endP.x, endP.y);
+      ctx.stroke();
+    }
+    return;
+  }
 
   let minX, maxX, minY, maxY;
   const inv = inverse(matrix);
@@ -263,67 +350,89 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
     minY = Math.min(...corners.map((c) => c.y));
     maxY = Math.max(...corners.map((c) => c.y));
   } else {
-    // Fallback for singular matrices
+    // ── Layer 4: Bounded fallback for singular matrices ───────────
+    // Use 50% expansion instead of doubling to avoid excessive grid lines
     const w = vpMaxX - vpMinX;
     const h = vpMaxY - vpMinY;
-    minX = vpMinX - w;
-    maxX = vpMaxX + w;
-    minY = vpMinY - h;
-    maxY = vpMaxY + h;
+    minX = vpMinX - w * 0.5;
+    maxX = vpMaxX + w * 0.5;
+    minY = vpMinY - h * 0.5;
+    maxY = vpMaxY + h * 0.5;
   }
 
   const colorWithAlpha = matrix.color + '66';
   ctx.strokeStyle = colorWithAlpha;
   ctx.lineWidth = 1;
-  ctx.setLineDash([4, 4]);
 
-  // Use niceStep to adapt grid density to zoom level
-  const step = niceStep(state.viewport.scale, 80);
-  const startI = Math.floor(minX / step) * step;
-  const endI = Math.ceil(maxX / step) * step;
-  const startJ = Math.floor(minY / step) * step;
-  const endJ = Math.ceil(maxY / step) * step;
+  // ── Layer 1: Determinant-aware grid density ───────────────
+  // Scale step inversely with |det| near singularity to reduce line count
+  let effectiveStep = niceStep(state.viewport.scale, 55);
+  if (absDet < SINGULARITY_THRESHOLD) {
+    const scaleFactor = Math.max(1, SINGULARITY_THRESHOLD / absDet);
+    effectiveStep = effectiveStep * scaleFactor;
+  }
+
+  const startI = Math.floor(minX / effectiveStep) * effectiveStep;
+  const endI = Math.ceil(maxX / effectiveStep) * effectiveStep;
+  const startJ = Math.floor(minY / effectiveStep) * effectiveStep;
+  const endJ = Math.ceil(maxY / effectiveStep) * effectiveStep;
 
   // We draw lines that span the calculated domain. Add a little padding to make
   // sure the lines reach completely off-screen after transformation.
-  const paddingI = Math.max(step, (endI - startI) * 0.1);
-  const paddingJ = Math.max(step, (endJ - startJ) * 0.1);
+  const paddingI = Math.max(effectiveStep, (endI - startI) * 0.1);
+  const paddingJ = Math.max(effectiveStep, (endJ - startJ) * 0.1);
   const lineStartI = startI - paddingI;
   const lineEndI = endI + paddingI;
   const lineStartJ = startJ - paddingJ;
   const lineEndJ = endJ + paddingJ;
 
+  let lineCount = 0;
   ctx.beginPath();
 
+  // ── Layer 2: Sub-pixel degenerate line culling ──────────────
   // Vertical lines of the original grid (x = i)
-  for (let i = startI; i <= endI + step * 0.1; i += step) {
+  for (
+    let i = startI;
+    i <= endI + effectiveStep * 0.1 && lineCount < MAX_GRID_LINES;
+    i += effectiveStep
+  ) {
     const p1 = transformPoint(matrix, { x: i, y: lineStartJ });
     const p2 = transformPoint(matrix, { x: i, y: lineEndJ });
     const c1 = worldToCanvas(p1, state.viewport);
     const c2 = worldToCanvas(p2, state.viewport);
+    const dx = c2.x - c1.x;
+    const dy = c2.y - c1.y;
+    if (dx * dx + dy * dy < SUBPIXEL_EPSILON_SQ) continue;
     ctx.moveTo(c1.x, c1.y);
     ctx.lineTo(c2.x, c2.y);
+    lineCount++;
   }
 
   // Horizontal lines of the original grid (y = j)
-  for (let j = startJ; j <= endJ + step * 0.1; j += step) {
+  for (
+    let j = startJ;
+    j <= endJ + effectiveStep * 0.1 && lineCount < MAX_GRID_LINES;
+    j += effectiveStep
+  ) {
     const p1 = transformPoint(matrix, { x: lineStartI, y: j });
     const p2 = transformPoint(matrix, { x: lineEndI, y: j });
     const c1 = worldToCanvas(p1, state.viewport);
     const c2 = worldToCanvas(p2, state.viewport);
+    const dx = c2.x - c1.x;
+    const dy = c2.y - c1.y;
+    if (dx * dx + dy * dy < SUBPIXEL_EPSILON_SQ) continue;
     ctx.moveTo(c1.x, c1.y);
     ctx.lineTo(c2.x, c2.y);
+    lineCount++;
   }
 
   ctx.stroke(); // Single stroke call for all grid lines
-
-  ctx.setLineDash([]);
 }
 
 /** Draw basis vectors e1', e2' from origin. */
 export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.basisVectors) return;
-  const matrix = resolveMatrix(state);
+  const matrix = state.interpolatedMatrix ?? resolveMatrix(state);
   if (!matrix) return;
 
   const { e1, e2 } = basisVectors(matrix);
@@ -332,15 +441,38 @@ export function drawBasisVectors(ctx: CanvasRenderingContext2D, state: RenderSta
   const e1C = worldToCanvas(e1, state.viewport);
   const e2C = worldToCanvas(e2, state.viewport);
 
-  drawArrow(ctx, originC.x, originC.y, e1C.x, e1C.y, '#888888', 'î', false, 'bold 18px sans-serif');
-  drawArrow(ctx, originC.x, originC.y, e2C.x, e2C.y, '#888888', 'ĵ', false, 'bold 18px sans-serif');
+  // Use smaller font (14px) and negative offset for î to move it above the x-axis tick labels
+  drawArrow(
+    ctx,
+    originC.x,
+    originC.y,
+    e1C.x,
+    e1C.y,
+    '#888888',
+    'î',
+    false,
+    'bold 14px sans-serif',
+    -14
+  );
+  drawArrow(
+    ctx,
+    originC.x,
+    originC.y,
+    e2C.x,
+    e2C.y,
+    '#888888',
+    'ĵ',
+    false,
+    'bold 14px sans-serif',
+    14
+  );
 }
 
 /** Draw eigenvectors as dashed arrows for real eigenpairs. */
 export function drawEigenvectors(ctx: CanvasRenderingContext2D, state: RenderState): void {
   // Respect visibility toggle — hide eigenvectors when toggled off
   if (!state.visualizerStates?.eigenvectors) return;
-  const matrix = resolveMatrix(state);
+  const matrix = state.interpolatedMatrix ?? resolveMatrix(state);
   if (!matrix) return;
 
   // Use pre-computed eigenResult if available
@@ -349,7 +481,9 @@ export function drawEigenvectors(ctx: CanvasRenderingContext2D, state: RenderSta
 
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
 
-  for (const ep of eigen.real) {
+  const subscripts = ['₁', '₂', '₃'];
+  for (let i = 0; i < eigen.real.length; i++) {
+    const ep = eigen.real[i];
     const dir = normalize(ep.vector);
     // Scale to ~2 units from origin in world space
     const scaled = { x: dir.x * 2, y: dir.y * 2 };
@@ -361,8 +495,8 @@ export function drawEigenvectors(ctx: CanvasRenderingContext2D, state: RenderSta
       originC.y,
       headC.x,
       headC.y,
-      matrix.color + 'aa',
-      'λ=' + ep.value.toFixed(2),
+      '#FF69B4aa',
+      'λ' + (subscripts[i] || ''),
       true // dashed
     );
   }
@@ -373,11 +507,28 @@ export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): 
   const originC = worldToCanvas({ x: 0, y: 0 }, state.viewport);
   const arrowLen = 10;
 
+  // Accumulate placed labels for collision avoidance across all vectors
+  const placedLabels: PlacedLabel[] = [];
+
   // Draw user vectors first (behind computed results)
   for (const v of state.vectors) {
+    // Skip hidden vectors
+    if ((v as any).visible === false) continue;
     const headC = worldToCanvas({ x: v.x, y: v.y }, state.viewport);
 
-    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, v.color, v.name);
+    drawArrow(
+      ctx,
+      originC.x,
+      originC.y,
+      headC.x,
+      headC.y,
+      v.color,
+      v.name,
+      undefined,
+      undefined,
+      undefined,
+      placedLabels
+    );
 
     // Drag ring at the vector head
     const isDragging = state.draggingVectorId === v.id;
@@ -408,7 +559,45 @@ export function drawVectors(ctx: CanvasRenderingContext2D, state: RenderState): 
     const headC = worldToCanvas(cr.vector, state.viewport);
     const alphaColor = cr.color + 'aa';
 
-    drawArrow(ctx, originC.x, originC.y, headC.x, headC.y, alphaColor, cr.label);
+    drawArrow(
+      ctx,
+      originC.x,
+      originC.y,
+      headC.x,
+      headC.y,
+      alphaColor,
+      cr.label,
+      undefined,
+      undefined,
+      undefined,
+      placedLabels
+    );
+  }
+
+  // Draw extra transient visuals from the animation engine (e.g. sliding Vector B)
+  if (state.extraDrawables) {
+    for (const ed of state.extraDrawables) {
+      const tailC = worldToCanvas(ed.tail, state.viewport);
+      const headC = worldToCanvas(ed.head, state.viewport);
+      const prevAlpha = ctx.globalAlpha;
+      if (ed.opacity !== undefined && ed.opacity < 1) {
+        ctx.globalAlpha = prevAlpha * ed.opacity;
+      }
+      drawArrow(
+        ctx,
+        tailC.x,
+        tailC.y,
+        headC.x,
+        headC.y,
+        ed.color + 'cc',
+        ed.label,
+        ed.dashed,
+        undefined,
+        undefined,
+        placedLabels
+      );
+      ctx.globalAlpha = prevAlpha;
+    }
   }
 }
 
@@ -428,7 +617,7 @@ export function drawTooltips(ctx: CanvasRenderingContext2D, state: RenderState):
   const line3 = `θ = ${ang.toFixed(2)}°`;
 
   // Measure text to size box
-  ctx.font = '12px sans-serif';
+  ctx.font = '14px sans-serif';
   const tw1 = ctx.measureText(line1).width;
   const tw2 = ctx.measureText(line2).width;
   const tw3 = ctx.measureText(line3).width;
@@ -468,7 +657,7 @@ export function drawTooltips(ctx: CanvasRenderingContext2D, state: RenderState):
   ctx.globalAlpha = 1;
 
   // Draw text lines
-  ctx.font = '12px sans-serif';
+  ctx.font = '14px sans-serif';
   ctx.fillStyle = state.canvasTheme?.tooltipText ?? '#eee';
   ctx.textAlign = 'left';
   ctx.fillText(line1, boxX + padding, boxY + lineHeight - 1);
@@ -481,7 +670,7 @@ export function drawTooltips(ctx: CanvasRenderingContext2D, state: RenderState):
 /** Draw Determinant Area */
 export function drawDeterminant(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.determinant) return;
-  const matrix = resolveMatrix(state);
+  const matrix = state.interpolatedMatrix ?? resolveMatrix(state);
   if (!matrix) return;
 
   const origin = worldToCanvas({ x: 0, y: 0 }, state.viewport);
@@ -560,7 +749,7 @@ export function drawGramSchmidt(ctx: CanvasRenderingContext2D, state: RenderStat
 /** Draw SVD */
 export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.svd) return;
-  const matrix = resolveMatrix(state);
+  const matrix = state.interpolatedMatrix ?? resolveMatrix(state);
   if (!matrix) return;
 
   // Use pre-computed SVD if available
@@ -585,7 +774,7 @@ export function drawSVD(ctx: CanvasRenderingContext2D, state: RenderState): void
 /** Draw Kernel (Null Space) and Image (Range) for singular matrices */
 export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderState): void {
   if (!state.visualizerStates?.kernelImage) return;
-  const matrix = resolveMatrix(state);
+  const matrix = state.interpolatedMatrix ?? resolveMatrix(state);
   if (!matrix) return;
 
   const det = matrixDeterminant(matrix);
@@ -648,7 +837,7 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
 
     // Label
     ctx.fillStyle = '#e74c3c';
-    ctx.font = '12px sans-serif';
+    ctx.font = '14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('Kernel (Null)', kernelEnd.x + 5, kernelEnd.y);
   }
@@ -681,7 +870,7 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
 
     // Label
     ctx.fillStyle = '#3498db';
-    ctx.font = '12px sans-serif';
+    ctx.font = '14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('Image (Range)', imageEnd.x + 5, imageEnd.y);
   }
@@ -689,7 +878,7 @@ export function drawKernelImage(ctx: CanvasRenderingContext2D, state: RenderStat
   // Info panel - only show if we actually drew something
   if (kernelDir || imageDir) {
     ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
-    ctx.font = '12px sans-serif';
+    ctx.font = '14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(`Singular (det = 0)`, 10, state.canvasHeight - 30);
     ctx.fillText(`Rank: 1`, 10, state.canvasHeight - 14);
@@ -780,7 +969,7 @@ export function drawLeastSquares(ctx: CanvasRenderingContext2D, state: RenderSta
   if (hasFit) {
     const sign = intercept >= 0 ? '+' : '-';
     ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
-    ctx.font = '12px sans-serif';
+    ctx.font = '14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
       `y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`,
@@ -886,7 +1075,7 @@ export function drawProjectionSnapper(ctx: CanvasRenderingContext2D, state: Rend
 
   // Info panel - offset upward to avoid overlap with Least Squares panel
   ctx.fillStyle = state.canvasTheme?.tickLabelColor ?? '#aaa';
-  ctx.font = '12px sans-serif';
+  ctx.font = '14px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(`Scalar: ${scalar.toFixed(3)}`, 10, state.canvasHeight - 94);
   ctx.fillText(`‖residual‖: ${magnitude(residual).toFixed(3)}`, 10, state.canvasHeight - 78);

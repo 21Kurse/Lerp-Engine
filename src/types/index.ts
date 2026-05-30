@@ -5,6 +5,7 @@ export interface Vector2D {
   readonly x: number;
   readonly y: number;
   readonly color: string;
+  readonly visible?: boolean;
 }
 
 // ── Matrix2x2 ──────────────────────────────────────────────
@@ -26,6 +27,8 @@ export interface Viewport {
 }
 
 // ── ComputedResult ─────────────────────────────────────────
+export type AnimationType = 'origin_to_result' | 'tip_to_tail' | 'matrix_transform';
+
 export type OperationType = 'add' | 'sub' | 'scalarMul' | 'matMulVec';
 export type OperationType3D = OperationType | 'cross3d' | 'matMulVec3d';
 
@@ -68,6 +71,7 @@ export interface Vector3D {
   readonly y: number;
   readonly z: number;
   readonly color: string;
+  readonly visible?: boolean;
 }
 
 // ── Matrix3x3 ──────────────────────────────────────────────
@@ -119,7 +123,7 @@ export const MAX_MATRICES = 10;
 export const MAX_RESULTS = 50;
 
 // ── Vector Locks ──────────────────────────────────────────
-export type VectorLockProperty = 'x' | 'y' | 'norm' | 'angle';
+export type VectorLockProperty = 'x' | 'y' | 'z' | 'norm' | 'angle';
 
 /** Maps vector ID → set of locked property names */
 export type VectorLocks = Record<string, Set<VectorLockProperty>>;
@@ -127,19 +131,24 @@ export type VectorLocks = Record<string, Set<VectorLockProperty>>;
 // ── Helpers ────────────────────────────────────────────────
 
 /**
- * Returns a lowercase letter for vector naming.
- * Cycles through a..h and wraps.
+ * Returns a subscript-indexed vector name: v₁, v₂, …, v₂₀.
+ * Uses Unicode subscript digits for clean, minimal display.
  */
 export function nextVectorName(index: number): string {
-  const charCode = 97 + (((index % 8) + 8) % 8); // 'a' = 97, cycle of 8
-  return String.fromCharCode(charCode);
+  const SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+  const n = index + 1; // 1-based
+  const sub = String(n)
+    .split('')
+    .map((ch) => SUBSCRIPT_DIGITS[Number(ch)])
+    .join('');
+  return `v${sub}`;
 }
 
 /**
  * Returns an uppercase letter for matrix naming.
- * Cycles through A..D and wraps.
+ * Cycles through A..Z and wraps.
  */
 export function nextMatrixName(index: number): string {
-  const charCode = 65 + (((index % 4) + 4) % 4); // 'A' = 65, cycle of 4
+  const charCode = 65 + (((index % 26) + 26) % 26); // 'A' = 65, cycle of 26
   return String.fromCharCode(charCode);
 }

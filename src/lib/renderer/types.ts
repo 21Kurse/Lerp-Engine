@@ -10,6 +10,7 @@ import type {
   ComplexEigenPair,
 } from '../../types/index';
 import type { SVDResult2x2 } from '../math/svd';
+import type { ExtraDrawable2D } from '../engine/LerpEngine';
 
 /** Canvas-relevant theme colors passed into the render loop. */
 export interface CanvasTheme {
@@ -44,6 +45,10 @@ export interface RenderState {
   gramSchmidtBasis?: Array<{ x: number; y: number }>;
   /** Pre-computed SVD result */
   svdResult?: SVDResult2x2 | null;
+  /** Transient visual elements from the animation engine (e.g. sliding vector in tip-to-tail) */
+  extraDrawables?: ExtraDrawable2D[];
+  /** Interpolated matrix for matrix_transform animation (identity→target at current t). */
+  interpolatedMatrix?: Matrix2x2 | null;
 }
 
 export type DrawLayer = (ctx: CanvasRenderingContext2D, state: RenderState) => void;

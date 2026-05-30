@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect } from 'react';
 import type {
   Vector2D,
   Matrix2x2,
@@ -9,6 +9,7 @@ import type {
 } from '../types/index';
 import type { RenderState, CanvasTheme } from '../lib/renderer/types';
 import type { SVDResult2x2 } from '../lib/math/svd';
+import type { LerpEngine, LerpMode, ExtraDrawable2D } from '../lib/engine/LerpEngine';
 import { worldToCanvas, canvasToWorld, zoomToward } from '../lib/math/viewport';
 import {
   drawGrid,
@@ -43,6 +44,8 @@ interface CanvasRendererProps {
   canvasTheme?: CanvasTheme;
   visualizerStates?: Record<string, boolean>;
   visualizerArgs?: Record<string, string[]>;
+  lerpEngine?: LerpEngine | null;
+  lerpMode?: LerpMode;
   eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
   gramSchmidtBasis?: Array<{ x: number; y: number }>;
   svdResult?: SVDResult2x2 | null;
@@ -59,6 +62,8 @@ function findVectorUnderMouse(
   viewport: Viewport
 ): string | null {
   for (let i = vectors.length - 1; i >= 0; i--) {
+    // Skip hidden vectors
+    if (vectors[i].visible === false) continue;
     const headC = worldToCanvas({ x: vectors[i].x, y: vectors[i].y }, viewport);
     const dx = mouseX - headC.x;
     const dy = mouseY - headC.y;
@@ -85,6 +90,8 @@ export default function CanvasRenderer({
   eigenResult,
   gramSchmidtBasis,
   svdResult,
+  lerpEngine,
+  lerpMode,
 }: CanvasRendererProps) {
   const gridCanvasRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -103,6 +110,8 @@ export default function CanvasRenderer({
   const eigenResultRef = useRef(eigenResult);
   const gramSchmidtBasisRef = useRef(gramSchmidtBasis);
   const svdResultRef = useRef(svdResult);
+  const lerpEngineRef = useRef<LerpEngine | null | undefined>(lerpEngine);
+  const onPointerInteractionRef = useRef(onPointerInteraction);
 
   // Interaction state refs
   const draggingVectorIdRef = useRef<string | null>(null);
@@ -110,9 +119,23 @@ export default function CanvasRenderer({
   const panStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const panViewportStartRef = useRef<Viewport>({ originX: 0, originY: 0, scale: 1 });
 
+  // Drag interpolation: smooth vector follows cursor with elastic damping
+  const dragTargetRef = useRef<{ x: number; y: number } | null>(null);
+  const dragSmoothedRef = useRef<{ x: number; y: number } | null>(null);
+  const DRAG_SMOOTHING = 0.35;
+
   // Render loop refs
   const rAFRef = useRef<number>(0);
   const dirtyRef = useRef<boolean>(false);
+
+  // Offscreen canvas for caching static layers (axes, ticks) — only redrawn on viewport/theme change
+  const staticCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const staticCtxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const staticDirtyRef = useRef<boolean>(true);
+
+  // Track last-rendered viewport/theme to skip redundant WebGL grid redraws
+  const lastGridViewportRef = useRef<Viewport | null>(null);
+  const lastGridThemeRef = useRef<string | undefined>(undefined);
 
   // Canvas dimensions (in actual pixels, not CSS px)
   const canvasWidthRef = useRef<number>(0);
@@ -121,11 +144,16 @@ export default function CanvasRenderer({
   // Sync React props to refs so render loop and handlers always read fresh data
   useEffect(() => {
     viewportRef.current = viewport;
+    staticDirtyRef.current = true;
   }, [viewport]);
 
   useEffect(() => {
     vectorsRef.current = vectors;
   }, [vectors]);
+
+  useEffect(() => {
+    onPointerInteractionRef.current = onPointerInteraction;
+  }, [onPointerInteraction]);
 
   useEffect(() => {
     matricesRef.current = matrices;
@@ -141,6 +169,7 @@ export default function CanvasRenderer({
 
   useEffect(() => {
     canvasThemeRef.current = canvasTheme;
+    staticDirtyRef.current = true;
   }, [canvasTheme]);
 
   useEffect(() => {
@@ -160,6 +189,12 @@ export default function CanvasRenderer({
   useEffect(() => {
     svdResultRef.current = svdResult;
   }, [svdResult]);
+  useEffect(() => {
+    lerpEngineRef.current = lerpEngine;
+    if (lerpEngine) {
+      lerpEngine.onScrub = markDirty;
+    }
+  }, [lerpEngine]);
 
   // ── Cleanup GridRenderer on unmount ────────────────────────────
   useEffect(() => {
@@ -213,11 +248,20 @@ export default function CanvasRenderer({
         canvasWidthRef.current = width;
         canvasHeightRef.current = height;
 
-        // If this is the first size, initialize viewport to center on canvas
+        // Resize static layer offscreen canvas
+        if (!staticCanvasRef.current) {
+          staticCanvasRef.current = document.createElement('canvas');
+          staticCtxRef.current = staticCanvasRef.current.getContext('2d');
+        }
+        staticCanvasRef.current.width = width;
+        staticCanvasRef.current.height = height;
+        staticDirtyRef.current = true;
+
+        // If this is the first size, initialize viewport to center on canvas (in CSS pixels)
         if (viewportRef.current.originX === 0 && viewportRef.current.originY === 0) {
           const newVp: Viewport = {
-            originX: canvas.width / 2,
-            originY: canvas.height / 2,
+            originX: rect.width / 2,
+            originY: rect.height / 2,
             scale: viewportRef.current.scale || 60,
           };
           viewportRef.current = newVp;
@@ -260,12 +304,106 @@ export default function CanvasRenderer({
 
     const dpr = window.devicePixelRatio ?? 1;
 
-    // Scale by DPR so drawing commands work in CSS-pixel units
-    ctx.save();
-    ctx.scale(dpr, dpr);
-
     const cssWidth = Math.round(canvas.width / dpr);
     const cssHeight = Math.round(canvas.height / dpr);
+
+    // Interpolate dragged vector position for smooth visual feedback
+    if (draggingVectorIdRef.current && dragTargetRef.current && dragSmoothedRef.current) {
+      const s = dragSmoothedRef.current;
+      const t = dragTargetRef.current;
+      dragSmoothedRef.current = {
+        x: s.x + (t.x - s.x) * DRAG_SMOOTHING,
+        y: s.y + (t.y - s.y) * DRAG_SMOOTHING,
+      };
+
+      // Update the ref-based render state directly so the canvas shows the
+      // smoothed position without triggering a React setState re-render cascade.
+      const sm = dragSmoothedRef.current;
+      const dvid = draggingVectorIdRef.current;
+      vectorsRef.current = vectorsRef.current.map((v) =>
+        v.id === dvid ? { ...v, x: sm.x, y: sm.y } : v
+      );
+
+      // Keep requesting frames until interpolation settles
+      const dx = t.x - s.x;
+      const dy = t.y - s.y;
+      if (dx * dx + dy * dy > 0.001) {
+        markDirty();
+      }
+    }
+
+    // LerpEngine: advance animation and compute interpolated result positions
+    const engine = lerpEngineRef.current;
+    let lerpComputedResults: ComputedResult[] | null = null;
+    let extraDrawables: ExtraDrawable2D[] = [];
+    let interpolatedMatrix: Matrix2x2 | null | undefined;
+
+    if (engine && engine.hasTarget()) {
+      // Advance animation clock (handles slide phase, growth phase, and fade-out)
+      const mode = engine.getMode();
+      if (mode === 'animating' || mode === 'animating_slide') {
+        const stillAnimating = engine.tick();
+        if (stillAnimating) markDirty();
+      } else if (mode === 'idle') {
+        // Drive fade-out tick for tip-to-tail sliding vector cleanup
+        const stillFading = engine.tick();
+        if (stillFading) markDirty();
+      }
+
+      // ALWAYS compute state for the current t (makes scrubbing work)
+      const t = engine.getT();
+      if (t <= 1 || mode === 'animating_slide') {
+        const snap = engine.compute2D();
+        // Build interpolated ComputedResult array from engine output
+        const meta = engine.getResultMeta2D();
+        if (snap.resultCount === meta.length) {
+          lerpComputedResults = meta.map((m, i) => ({
+            id: m.id,
+            label: m.label,
+            color: m.color,
+            operationType: m.operationType as any,
+            vector: {
+              x: snap.computedResults[i * 2],
+              y: snap.computedResults[i * 2 + 1],
+            },
+          }));
+        }
+
+        // Fetch extra transient visuals (like the sliding Vector B)
+        extraDrawables = engine.getExtraDrawables2D();
+
+        // Extract interpolated matrix for matrix_transform animation
+        // Only use engine matrix when actively animating (not idle at t=1),
+        // otherwise the stale engine target would override React state
+        const engineMode = engine.getMode();
+        const isAnimatingMatrix =
+          engineMode === 'animating' ||
+          engineMode === 'manual' ||
+          (engineMode === 'idle' && t < 1 - 1e-6);
+        if (
+          engine.getAnimationType() === 'matrix_transform' &&
+          snap.matrixCount > 0 &&
+          isAnimatingMatrix
+        ) {
+          const activeId = activeMatrixIdRef.current;
+          const origMatrices = matricesRef.current;
+          const origMatrix = activeId
+            ? origMatrices.find((m) => m.id === activeId)
+            : origMatrices[0];
+          if (origMatrix) {
+            const idx = engine.getActiveMatrixIndex();
+            const offset = idx * 4;
+            interpolatedMatrix = {
+              ...origMatrix,
+              a: snap.matrices[offset],
+              b: snap.matrices[offset + 1],
+              c: snap.matrices[offset + 2],
+              d: snap.matrices[offset + 3],
+            };
+          }
+        }
+      }
+    }
 
     const state: RenderState = {
       vectors: vectorsRef.current,
@@ -274,7 +412,7 @@ export default function CanvasRenderer({
       viewport: viewportRef.current,
       hoveredVectorId: null, // already rendered by drawTooltips via its own logic
       draggingVectorId: draggingVectorIdRef.current,
-      computedResults: computedResultsRef.current,
+      computedResults: lerpComputedResults ?? computedResultsRef.current,
       canvasWidth: cssWidth,
       canvasHeight: cssHeight,
       canvasTheme: canvasThemeRef.current,
@@ -283,24 +421,58 @@ export default function CanvasRenderer({
       eigenResult: eigenResultRef.current,
       gramSchmidtBasis: gramSchmidtBasisRef.current,
       svdResult: svdResultRef.current,
+      extraDrawables,
+      interpolatedMatrix,
     };
 
     // Pass the current hovered vector id if we tracked it
     state.hoveredVectorId = hoveredVectorIdRef.current;
 
-    // Render grid background using GridRenderer (WebGL)
+    // Render grid background using GridRenderer (WebGL) — skip if viewport/theme unchanged
     if (gridRendererRef.current) {
-      gridRendererRef.current.setConfig({
-        bgColor: canvasThemeRef.current?.canvasBg ?? '#1a202c',
-        lineColor: canvasThemeRef.current?.gridMinor ?? '#4a5568',
-      });
-      gridRendererRef.current.render(viewportRef.current);
+      const vp = viewportRef.current;
+      const themeKey =
+        (canvasThemeRef.current?.canvasBg ?? '') + (canvasThemeRef.current?.gridMinor ?? '');
+      const vpChanged = lastGridViewportRef.current !== vp;
+      const themeChanged = lastGridThemeRef.current !== themeKey;
+      if (vpChanged || themeChanged) {
+        gridRendererRef.current.setConfig({
+          bgColor: canvasThemeRef.current?.canvasBg ?? '#1a202c',
+          lineColor: canvasThemeRef.current?.gridMinor ?? '#4a5568',
+        });
+        gridRendererRef.current.render(vp);
+        lastGridViewportRef.current = vp;
+        lastGridThemeRef.current = themeKey;
+      }
     }
 
-    // Draw layers on top of the WebGL grid
-    // Always draw grid/axes since clearRect wipes the entire canvas
-    // The dirty flag optimization applies to expensive computations, not canvas clearing
-    drawAxes(ctx, state);
+    // Draw static layers (axes, ticks) to offscreen canvas — only when viewport/theme changes
+    // Check if static layers need redraw
+    const vp = viewportRef.current;
+    const themeKey =
+      (canvasThemeRef.current?.canvasBg ?? '') + (canvasThemeRef.current?.gridMinor ?? '');
+    const staticVpChanged = staticDirtyRef.current;
+    if (staticVpChanged && staticCanvasRef.current && staticCtxRef.current) {
+      const sCtx = staticCtxRef.current;
+      const sCanvas = staticCanvasRef.current;
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      sCtx.save();
+      sCtx.scale(dpr, dpr);
+      drawAxes(sCtx, state);
+      sCtx.restore();
+      staticDirtyRef.current = false;
+    }
+
+    // Blit cached static layers (axes, ticks) at physical pixel resolution
+    if (staticCanvasRef.current && staticCanvasRef.current.width > 0) {
+      ctx.drawImage(staticCanvasRef.current, 0, 0);
+    }
+
+    // Scale by DPR so drawing commands work in CSS-pixel units
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // Draw dynamic layers directly
     drawTransformedGrid(ctx, state);
     drawDeterminant(ctx, state);
     drawSpanShading(ctx, state);
@@ -317,9 +489,14 @@ export default function CanvasRenderer({
     ctx.restore();
   }
 
+  // Mark static canvas dirty when viewport or theme changes
+  useEffect(() => {
+    staticDirtyRef.current = true;
+  }, [viewport, canvasTheme]);
+
   // Mark dirty whenever props change (synced via refs above)
   useEffect(() => {
-    markDirty(); // Viewport changed
+    markDirty();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     vectors,
@@ -330,6 +507,7 @@ export default function CanvasRenderer({
     canvasTheme,
     visualizerStates,
     visualizerArgs,
+    lerpMode,
   ]);
 
   // Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)
@@ -343,14 +521,20 @@ export default function CanvasRenderer({
     };
   }, []);
 
-  // ── Cursor state for inline styling ────────────────────────────
-
-  const [cursorStyle, setCursorStyle] = useState<string>('grab');
+  // ── Cursor management via direct DOM mutation (avoids React re-renders) ──
 
   function updateCursor(): void {
-    if (isPanningRef.current) return setCursorStyle('grabbing');
-    if (hoveredVectorIdRef.current) return setCursorStyle('pointer');
-    setCursorStyle('grab');
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (isPanningRef.current) {
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
+    if (hoveredVectorIdRef.current) {
+      canvas.style.cursor = 'pointer';
+      return;
+    }
+    canvas.style.cursor = 'grab';
   }
 
   // Ref to track current hovered vector id for rendering & cursor
@@ -401,15 +585,14 @@ export default function CanvasRenderer({
       const coords = getCanvasCoords(e);
       const vp = viewportRef.current;
 
-      // Dragging a vector
+      // Dragging a vector — store target for interpolation
       if (draggingVectorIdRef.current) {
         const world = canvasToWorld(coords, vp);
-        onPointerInteraction('drag', {
-          vectorId: draggingVectorIdRef.current,
-          x: world.x,
-          y: world.y,
-        });
-        markDirty(); // Viewport changed
+        dragTargetRef.current = { x: world.x, y: world.y };
+        if (!dragSmoothedRef.current) {
+          dragSmoothedRef.current = { x: world.x, y: world.y };
+        }
+        markDirty();
       }
 
       // Panning
@@ -423,7 +606,8 @@ export default function CanvasRenderer({
           scale: panViewportStartRef.current.scale,
         };
         onPointerInteraction('pan', { viewport: viewportRef.current });
-        markDirty(); // Viewport changed - need static redraw
+        staticDirtyRef.current = true; // Viewport changed - need static redraw
+        markDirty();
       }
 
       // Hover detection (always check)
@@ -440,6 +624,17 @@ export default function CanvasRenderer({
       e.preventDefault();
       const wasDragging = draggingVectorIdRef.current !== null;
       const wasPanning = isPanningRef.current;
+
+      if (wasDragging && dragTargetRef.current) {
+        // Sync final exact coordinate on pointer up
+        if (onPointerInteractionRef.current) {
+          onPointerInteractionRef.current('drag', {
+            vectorId: draggingVectorIdRef.current,
+            x: dragTargetRef.current.x,
+            y: dragTargetRef.current.y,
+          });
+        }
+      }
 
       draggingVectorIdRef.current = null;
       isPanningRef.current = false;
@@ -460,7 +655,8 @@ export default function CanvasRenderer({
 
       viewportRef.current = newVp;
       onPointerInteraction('pan', { type: 'zoom', viewport: newVp });
-      markDirty(); // Zoom changed - need static redraw
+      staticDirtyRef.current = true; // Zoom changed - need static redraw
+      markDirty();
     }
 
     _canvas.addEventListener('pointerdown', onPointerDown);
@@ -484,7 +680,7 @@ export default function CanvasRenderer({
       <canvas
         ref={canvasRef}
         className="absolute inset-0 block w-full h-full"
-        style={{ cursor: cursorStyle }}
+        style={{ cursor: 'grab' }}
       />
     </div>
   );
