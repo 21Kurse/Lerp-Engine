@@ -387,10 +387,10 @@ export function createVectorArrow(
   const colorHex = hexToThreeColor(v.color);
   const dir = new THREE.Vector3(vec.x, vec.y, vec.z);
   const len = dir.length();
-  
+
   const isZero = len < 1e-10;
   if (isZero) {
-    dir.set(1, 0, 0); 
+    dir.set(1, 0, 0);
   } else {
     dir.normalize();
   }
@@ -402,36 +402,40 @@ export function createVectorArrow(
   const shaftThickness = hoveredId === v.id ? 0.05 : 0.035;
 
   const group = new THREE.Group();
-  
+
   const mat = new THREE.MeshBasicMaterial({ color: colorHex });
 
   const shaftLen = Math.max(0, len - headLen);
   const cylinderGeo = new THREE.CylinderGeometry(shaftThickness, shaftThickness, 1, 8);
-  cylinderGeo.translate(0, 0.5, 0); 
+  cylinderGeo.translate(0, 0.5, 0);
   const cylinder = new THREE.Mesh(cylinderGeo, mat);
   cylinder.scale.set(1, shaftLen, 1);
-  
+
   const coneGeo = new THREE.ConeGeometry(defaultHeadWidth, defaultHeadLen, 16);
-  coneGeo.translate(0, defaultHeadLen / 2, 0); 
+  coneGeo.translate(0, defaultHeadLen / 2, 0);
   const cone = new THREE.Mesh(coneGeo, mat);
-  cone.scale.set(headWidth / defaultHeadWidth, headLen / defaultHeadLen, headWidth / defaultHeadWidth);
+  cone.scale.set(
+    headWidth / defaultHeadWidth,
+    headLen / defaultHeadLen,
+    headWidth / defaultHeadWidth
+  );
   cone.position.y = shaftLen;
 
   group.add(cylinder);
   group.add(cone);
-  
+
   const up = new THREE.Vector3(0, 1, 0);
   group.quaternion.setFromUnitVectors(up, dir);
-  
+
   if (isZero) group.visible = false;
-  
+
   scene.add(group);
-  group.userData = { 
+  group.userData = {
     vectorId: v.id,
     defaultHeadLen,
     defaultHeadWidth,
     shaftThickness,
-    isCustomArrow: true
+    isCustomArrow: true,
   };
   manager.track(group);
   manager.track(mat);
@@ -439,18 +443,18 @@ export function createVectorArrow(
   manager.track(coneGeo);
 
   const tipPos = dir.clone().multiplyScalar(isZero ? 1e-5 : len);
-  const sphereGeo = new THREE.SphereGeometry(0.15, 8, 6); 
+  const sphereGeo = new THREE.SphereGeometry(0.15, 8, 6);
   const sphereMat = new THREE.MeshBasicMaterial({
     color: colorHex,
     transparent: true,
-    opacity: 0, 
+    opacity: 0,
     depthWrite: false,
   });
   const tipSphere = new THREE.Mesh(sphereGeo, sphereMat);
   tipSphere.position.copy(tipPos);
-  
+
   if (isZero) tipSphere.visible = false;
-  
+
   scene.add(tipSphere);
   tipSphere.userData = { vectorId: v.id };
   manager.track(tipSphere);
@@ -460,20 +464,20 @@ export function createVectorArrow(
   const name = getName(v);
   const texCanvas = createLabelTexture(name, v.color);
   const texture = new THREE.CanvasTexture(texCanvas);
-  
+
   const renderer = manager.getRenderer() as any;
   if (renderer && renderer.capabilities) {
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   }
-  
+
   const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(spriteMat);
   sprite.userData = { vectorId: v.id };
   sprite.position.copy(dir).multiplyScalar((isZero ? 1e-5 : len) + 0.5);
   sprite.scale.set(1.5, 0.375, 1);
-  
+
   if (isZero) sprite.visible = false;
-  
+
   scene.add(sprite);
   manager.track(sprite);
   manager.track(texture);
@@ -510,24 +514,28 @@ export function updateComputedResultPositions(
       } else {
         obj.visible = true;
         dir.normalize();
-        
+
         const up = new THREE.Vector3(0, 1, 0);
         obj.quaternion.setFromUnitVectors(up, dir);
-        
+
         const defaultHeadLen = obj.userData.defaultHeadLen ?? 0.3;
         const defaultHeadWidth = obj.userData.defaultHeadWidth ?? 0.15;
         const headLen = len < defaultHeadLen ? len * 0.8 : defaultHeadLen;
         const headWidth = len < defaultHeadLen ? len * 0.4 : defaultHeadWidth;
         const shaftLen = Math.max(0, len - headLen);
-        
+
         const cylinder = obj.children[0];
         const cone = obj.children[1];
-        
+
         if (cylinder && cone) {
-            cylinder.scale.set(1, shaftLen, 1);
-            cylinder.position.y = 0; 
-            cone.scale.set(headWidth / defaultHeadWidth, headLen / defaultHeadLen, headWidth / defaultHeadWidth);
-            cone.position.y = shaftLen;
+          cylinder.scale.set(1, shaftLen, 1);
+          cylinder.position.y = 0;
+          cone.scale.set(
+            headWidth / defaultHeadWidth,
+            headLen / defaultHeadLen,
+            headWidth / defaultHeadWidth
+          );
+          cone.position.y = shaftLen;
         }
       }
     } else if (obj.isMesh && obj.userData?.vectorId === vid && !obj.userData?.isCustomArrow) {
@@ -574,37 +582,37 @@ export function createBasisVectorsVisual(
 
     dir.normalize();
     const colorHex = hexToThreeColor(colors[i]);
-    
+
     const group = new THREE.Group();
     const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.8 });
-    
+
     const headLen = 0.2;
     const headWidth = 0.06;
     const shaftLen = Math.max(0, len - headLen);
-    
+
     const cylinderGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 8);
     cylinderGeo.translate(0, 0.5, 0);
     const cylinder = new THREE.Mesh(cylinderGeo, mat);
     cylinder.scale.set(1, shaftLen, 1);
-    
+
     const coneGeo = new THREE.ConeGeometry(headWidth, headLen, 16);
     coneGeo.translate(0, headLen / 2, 0);
     const cone = new THREE.Mesh(coneGeo, mat);
     cone.position.y = shaftLen;
-    
+
     group.add(cylinder);
     group.add(cone);
-    
+
     const up = new THREE.Vector3(0, 1, 0);
     group.quaternion.setFromUnitVectors(up, dir);
-    
+
     scene.add(group);
     manager.track(group);
     manager.track(mat);
     manager.track(cylinderGeo);
     manager.track(coneGeo);
 
-    const texCanvas = createLabelTexture(names[i], colors[i], 84); 
+    const texCanvas = createLabelTexture(names[i], colors[i], 84);
     const texture = new THREE.CanvasTexture(texCanvas);
     if (renderer && renderer.capabilities) {
       texture.anisotropy = renderer.capabilities.getMaxAnisotropy();

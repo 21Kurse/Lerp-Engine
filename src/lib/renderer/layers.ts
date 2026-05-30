@@ -292,8 +292,8 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
   const det = matrixDeterminant(matrix);
   const absDet = Math.abs(det);
   const SINGULARITY_THRESHOLD = 0.3; // below this, start thinning grid lines
-  const MIN_ABS_DET = 0.01;          // below this, only draw image direction
-  const SUBPIXEL_EPSILON_SQ = 4;      // (2px)² — skip lines shorter than 2 canvas pixels
+  const MIN_ABS_DET = 0.01; // below this, only draw image direction
+  const SUBPIXEL_EPSILON_SQ = 4; // (2px)² — skip lines shorter than 2 canvas pixels
   const MAX_GRID_LINES = 200; // cap total lines to prevent lag near singularity
 
   const tl = canvasToWorld({ x: 0, y: 0 }, state.viewport);
@@ -324,10 +324,7 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
         { x: -imageDir.x * scale, y: -imageDir.y * scale },
         state.viewport
       );
-      const endP = worldToCanvas(
-        { x: imageDir.x * scale, y: imageDir.y * scale },
-        state.viewport
-      );
+      const endP = worldToCanvas({ x: imageDir.x * scale, y: imageDir.y * scale }, state.viewport);
       ctx.beginPath();
       ctx.moveTo(startP.x, startP.y);
       ctx.lineTo(endP.x, endP.y);
@@ -394,7 +391,11 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
 
   // ── Layer 2: Sub-pixel degenerate line culling ──────────────
   // Vertical lines of the original grid (x = i)
-  for (let i = startI; i <= endI + effectiveStep * 0.1 && lineCount < MAX_GRID_LINES; i += effectiveStep) {
+  for (
+    let i = startI;
+    i <= endI + effectiveStep * 0.1 && lineCount < MAX_GRID_LINES;
+    i += effectiveStep
+  ) {
     const p1 = transformPoint(matrix, { x: i, y: lineStartJ });
     const p2 = transformPoint(matrix, { x: i, y: lineEndJ });
     const c1 = worldToCanvas(p1, state.viewport);
@@ -408,7 +409,11 @@ export function drawTransformedGrid(ctx: CanvasRenderingContext2D, state: Render
   }
 
   // Horizontal lines of the original grid (y = j)
-  for (let j = startJ; j <= endJ + effectiveStep * 0.1 && lineCount < MAX_GRID_LINES; j += effectiveStep) {
+  for (
+    let j = startJ;
+    j <= endJ + effectiveStep * 0.1 && lineCount < MAX_GRID_LINES;
+    j += effectiveStep
+  ) {
     const p1 = transformPoint(matrix, { x: lineStartI, y: j });
     const p2 = transformPoint(matrix, { x: lineEndI, y: j });
     const c1 = worldToCanvas(p1, state.viewport);

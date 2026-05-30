@@ -17,12 +17,7 @@ export function lerp(a: number, b: number, t: number): number {
 
 // ── 2D vector (stride = 2) ────────────────────────────────────
 
-export function lerpVec2(
-  out: Float64Array,
-  a: Float64Array,
-  b: Float64Array,
-  t: number
-): void {
+export function lerpVec2(out: Float64Array, a: Float64Array, b: Float64Array, t: number): void {
   const s = 1 - t;
   for (let i = 0, n = out.length; i < n; i++) {
     out[i] = s * a[i] + t * b[i];
@@ -31,12 +26,7 @@ export function lerpVec2(
 
 // ── 3D vector (stride = 3) ────────────────────────────────────
 
-export function lerpVec3(
-  out: Float64Array,
-  a: Float64Array,
-  b: Float64Array,
-  t: number
-): void {
+export function lerpVec3(out: Float64Array, a: Float64Array, b: Float64Array, t: number): void {
   const s = 1 - t;
   for (let i = 0, n = out.length; i < n; i++) {
     out[i] = s * a[i] + t * b[i];
@@ -45,12 +35,7 @@ export function lerpVec3(
 
 // ── 2×2 matrix (stride = 4: a, b, c, d) ──────────────────────
 
-export function lerpMat2(
-  out: Float64Array,
-  a: Float64Array,
-  b: Float64Array,
-  t: number
-): void {
+export function lerpMat2(out: Float64Array, a: Float64Array, b: Float64Array, t: number): void {
   const s = 1 - t;
   for (let i = 0, n = out.length; i < n; i++) {
     out[i] = s * a[i] + t * b[i];
@@ -59,12 +44,7 @@ export function lerpMat2(
 
 // ── 3×3 matrix (stride = 9: m00..m22) ─────────────────────────
 
-export function lerpMat3(
-  out: Float64Array,
-  a: Float64Array,
-  b: Float64Array,
-  t: number
-): void {
+export function lerpMat3(out: Float64Array, a: Float64Array, b: Float64Array, t: number): void {
   const s = 1 - t;
   for (let i = 0, n = out.length; i < n; i++) {
     out[i] = s * a[i] + t * b[i];

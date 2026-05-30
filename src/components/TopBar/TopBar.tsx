@@ -162,23 +162,25 @@ export const TopBar = React.memo(function TopBar({
         </div>
 
         {/* Animation toggle */}
-      {onToggleAnimations && (
-        <button
-          onClick={onToggleAnimations}
-          className="ml-2 p-1.5 rounded-lg transition-all duration-300 active:scale-90"
-          style={{
-            backgroundColor: animationsEnabled ? theme.accentHighlight + '33' : theme.controlBg + 'aa',
-            color: animationsEnabled ? theme.accentHighlight : theme.textSecondary,
-            border: `1px solid ${animationsEnabled ? theme.accentHighlight + '66' : theme.sidebarBorder}`,
-          }}
-          aria-label={animationsEnabled ? 'Disable animations' : 'Enable animations'}
-          title={animationsEnabled ? 'Animations on' : 'Animations off'}
-        >
-          {animationsEnabled ? <Sparkles size={16} /> : <ZapOff size={16} />}
-        </button>
-      )}
+        {onToggleAnimations && (
+          <button
+            onClick={onToggleAnimations}
+            className="ml-2 p-1.5 rounded-lg transition-all duration-300 active:scale-90"
+            style={{
+              backgroundColor: animationsEnabled
+                ? theme.accentHighlight + '33'
+                : theme.controlBg + 'aa',
+              color: animationsEnabled ? theme.accentHighlight : theme.textSecondary,
+              border: `1px solid ${animationsEnabled ? theme.accentHighlight + '66' : theme.sidebarBorder}`,
+            }}
+            aria-label={animationsEnabled ? 'Disable animations' : 'Enable animations'}
+            title={animationsEnabled ? 'Animations on' : 'Animations off'}
+          >
+            {animationsEnabled ? <Sparkles size={16} /> : <ZapOff size={16} />}
+          </button>
+        )}
 
-      {/* Theme toggle */}
+        {/* Theme toggle */}
         <button
           onClick={toggleTheme}
           className="ml-2 p-1.5 rounded-lg transition-all duration-300 active:scale-90"

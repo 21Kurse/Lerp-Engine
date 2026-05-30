@@ -68,7 +68,6 @@ export interface ExtraDrawable2D {
   opacity?: number; // 0..1, for fade-out transitions
 }
 
-
 // ── Helpers ───────────────────────────────────────────────────
 
 function packVec2(vectors: Vector2D[]): Float64Array {
@@ -107,9 +106,15 @@ function packMat3(matrices: Matrix3x3[]): Float64Array {
   for (let i = 0; i < matrices.length; i++) {
     const m = matrices[i];
     const o = i * 9;
-    buf[o] = m.m00; buf[o + 1] = m.m01; buf[o + 2] = m.m02;
-    buf[o + 3] = m.m10; buf[o + 4] = m.m11; buf[o + 5] = m.m12;
-    buf[o + 6] = m.m20; buf[o + 7] = m.m21; buf[o + 8] = m.m22;
+    buf[o] = m.m00;
+    buf[o + 1] = m.m01;
+    buf[o + 2] = m.m02;
+    buf[o + 3] = m.m10;
+    buf[o + 4] = m.m11;
+    buf[o + 5] = m.m12;
+    buf[o + 6] = m.m20;
+    buf[o + 7] = m.m21;
+    buf[o + 8] = m.m22;
   }
   return buf;
 }
@@ -168,11 +173,15 @@ export class LerpEngine {
 
   /** Cached result metadata (id, label, color, operationType) so the render loop
    *  can reconstruct lerpResults without waiting for React state sync. */
-  private _resultMeta2D: { id: string; label: string; color: string; operationType?: string }[] = [];
-  private _resultMeta3D: { id: string; label: string; color: string; operationType?: string }[] = [];
+  private _resultMeta2D: { id: string; label: string; color: string; operationType?: string }[] =
+    [];
+  private _resultMeta3D: { id: string; label: string; color: string; operationType?: string }[] =
+    [];
 
   /** Store result metadata for the 3D render loop to read during animation. */
-  setResultMeta3D(results: { id: string; label: string; color: string; operationType?: string }[]): void {
+  setResultMeta3D(
+    results: { id: string; label: string; color: string; operationType?: string }[]
+  ): void {
     this._resultMeta3D = results;
   }
   getResultMeta3D(): { id: string; label: string; color: string; operationType?: string }[] {
@@ -180,13 +189,14 @@ export class LerpEngine {
   }
 
   /** Store result metadata for the 2D render loop. */
-  setResultMeta2D(results: { id: string; label: string; color: string; operationType?: string }[]): void {
+  setResultMeta2D(
+    results: { id: string; label: string; color: string; operationType?: string }[]
+  ): void {
     this._resultMeta2D = results;
   }
   getResultMeta2D(): { id: string; label: string; color: string; operationType?: string }[] {
     return this._resultMeta2D;
   }
-
 
   // ── Animation type & tip-to-tail state ──────────────────────
 
@@ -202,8 +212,8 @@ export class LerpEngine {
   private _tttBColor: string = '#4ECDC4';
   private _tttBLabel: string = '';
 
-/** Fade-out opacity for the sliding vector after animation completes [0..1].
- *  1 = fully visible, 0 = fully faded. Drives the exit state machine. */
+  /** Fade-out opacity for the sliding vector after animation completes [0..1].
+   *  1 = fully visible, 0 = fully faded. Drives the exit state machine. */
   private _tttFade: number = 1;
   private _tttFadeStartTime: number = 0;
   private static readonly FADE_DURATION = 400; // ms for fade-out
@@ -257,11 +267,7 @@ export class LerpEngine {
   // ── 2D source/target ──────────────────────────────────────
 
   /** Set the source (pre-operation) snapshot for 2D. */
-  setSource2D(
-    vectors: Vector2D[],
-    matrices: Matrix2x2[],
-    results: ComputedResult[]
-  ): void {
+  setSource2D(vectors: Vector2D[], matrices: Matrix2x2[], results: ComputedResult[]): void {
     const s = this._src2D;
     s.vectors = ensureSize(s.vectors, vectors.length * 2);
     s.matrices = ensureSize(s.matrices, matrices.length * 4);
@@ -327,11 +333,7 @@ export class LerpEngine {
 
   // ── 3D source/target ──────────────────────────────────────
 
-  setSource3D(
-    vectors: Vector3D[],
-    matrices: Matrix3x3[],
-    results: ComputedResult3D[]
-  ): void {
+  setSource3D(vectors: Vector3D[], matrices: Matrix3x3[], results: ComputedResult3D[]): void {
     const s = this._src3D;
     s.vectors = ensureSize(s.vectors, vectors.length * 3);
     s.matrices = ensureSize(s.matrices, matrices.length * 9);
@@ -512,14 +514,16 @@ export class LerpEngine {
       y: this._tttB.y + this._tttA.y * sp,
     };
 
-    return [{
-      tail,
-      head,
-      color: this._tttBColor,
-      label: this._tttBLabel,
-      dashed: false,
-      opacity: this._tttFade,
-    }];
+    return [
+      {
+        tail,
+        head,
+        color: this._tttBColor,
+        label: this._tttBLabel,
+        dashed: false,
+        opacity: this._tttFade,
+      },
+    ];
   }
 
   // ── Tip-to-tail setup ─────────────────────────────────────
@@ -572,7 +576,7 @@ export class LerpEngine {
     for (let i = 0; i < matrices.length; i++) {
       if (i === activeMatrixIndex) {
         // Active matrix: source = identity (animates identity → target)
-        src.matrices[i * 4] = 1;     // a = 1
+        src.matrices[i * 4] = 1; // a = 1
         src.matrices[i * 4 + 1] = 0; // b = 0
         src.matrices[i * 4 + 2] = 0; // c = 0
         src.matrices[i * 4 + 3] = 1; // d = 1
@@ -652,7 +656,6 @@ export class LerpEngine {
     return this._activeMatrixIndex;
   }
 
-
   /**
    * Override the source position of the new computed result for matrix_transform
    * animation. Instead of starting at origin (0,0), the result starts at the
@@ -703,7 +706,7 @@ export class LerpEngine {
 
   setT(globalProgress: number): void {
     globalProgress = Math.max(0, Math.min(1, globalProgress));
-    
+
     if (this._animationType === 'tip_to_tail') {
       if (globalProgress <= 0.5) {
         // First half: slide phase (0 -> 1), growth phase is 0
@@ -721,7 +724,12 @@ export class LerpEngine {
     if (globalProgress === 1) {
       this._mode = 'idle';
       // Trigger fade-out for tip-to-tail sliding vector when scrubbed to completion
-      if (this._animationType === 'tip_to_tail' && this._tttA && this._tttB && this._tttFade === 1) {
+      if (
+        this._animationType === 'tip_to_tail' &&
+        this._tttA &&
+        this._tttB &&
+        this._tttFade === 1
+      ) {
         this._tttFadeStartTime = performance.now();
         this._tttFade = 0.99;
       }
@@ -732,14 +740,14 @@ export class LerpEngine {
         this._tttFade = 1;
       }
     }
-    
+
     // Notify renderers to wake up from idle loops
     this.onScrub?.();
   }
 
   getT(): number {
     if (this._animationType === 'tip_to_tail') {
-      return (this._slideProgress * 0.5) + (this._t * 0.5);
+      return this._slideProgress * 0.5 + this._t * 0.5;
     }
     return this._t;
   }
@@ -766,11 +774,11 @@ export class LerpEngine {
    * Returns true if animation is still in progress.
    *
    * Handles three phases:
- * - animating_slide: advances _slideProgress from 0→1, then
- * seamlessly transitions to animating _t from 0→1.
- * - animating: advances _t using ease-out cubic.
- * - fade-out (idle + tttFade < 1): fades the sliding vector out.
- */
+   * - animating_slide: advances _slideProgress from 0→1, then
+   * seamlessly transitions to animating _t from 0→1.
+   * - animating: advances _t using ease-out cubic.
+   * - fade-out (idle + tttFade < 1): fades the sliding vector out.
+   */
   tick(): boolean {
     // ── Fade-out phase (after animation completes) ──────────
     if (this._mode === 'idle' && this._tttFade > 0 && this._tttFade < 1) {
@@ -833,7 +841,12 @@ export class LerpEngine {
     if (progress >= 1) {
       this._t = this._animToT;
       // If tip-to-tail animation just completed (t→1), start fade-out
-      if (this._animToT === 1 && this._animationType === 'tip_to_tail' && this._tttA && this._tttB) {
+      if (
+        this._animToT === 1 &&
+        this._animationType === 'tip_to_tail' &&
+        this._tttA &&
+        this._tttB
+      ) {
         this._mode = 'idle';
         this._tttFadeStartTime = performance.now();
         this._tttFade = 0.99; // Trigger fade (will be driven by tick calls)

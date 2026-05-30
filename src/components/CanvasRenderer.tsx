@@ -317,12 +317,12 @@ export default function CanvasRenderer({
       };
 
       // Update the ref-based render state directly so the canvas shows the
- // smoothed position without triggering a React setState re-render cascade.
- const sm = dragSmoothedRef.current;
- const dvid = draggingVectorIdRef.current;
- vectorsRef.current = vectorsRef.current.map((v) =>
- v.id === dvid ? { ...v, x: sm.x, y: sm.y } : v,
- );
+      // smoothed position without triggering a React setState re-render cascade.
+      const sm = dragSmoothedRef.current;
+      const dvid = draggingVectorIdRef.current;
+      vectorsRef.current = vectorsRef.current.map((v) =>
+        v.id === dvid ? { ...v, x: sm.x, y: sm.y } : v
+      );
 
       // Keep requesting frames until interpolation settles
       const dx = t.x - s.x;
@@ -333,72 +333,79 @@ export default function CanvasRenderer({
     }
 
     // LerpEngine: advance animation and compute interpolated result positions
-  const engine = lerpEngineRef.current;
-  let lerpComputedResults: ComputedResult[] | null = null;
-  let extraDrawables: ExtraDrawable2D[] = [];
-  let interpolatedMatrix: Matrix2x2 | null | undefined;
+    const engine = lerpEngineRef.current;
+    let lerpComputedResults: ComputedResult[] | null = null;
+    let extraDrawables: ExtraDrawable2D[] = [];
+    let interpolatedMatrix: Matrix2x2 | null | undefined;
 
-  if (engine && engine.hasTarget()) {
-    // Advance animation clock (handles slide phase, growth phase, and fade-out)
-    const mode = engine.getMode();
-    if (mode === 'animating' || mode === 'animating_slide') {
-      const stillAnimating = engine.tick();
-      if (stillAnimating) markDirty();
-    } else if (mode === 'idle') {
-      // Drive fade-out tick for tip-to-tail sliding vector cleanup
-      const stillFading = engine.tick();
-      if (stillFading) markDirty();
-    }
-
-    // ALWAYS compute state for the current t (makes scrubbing work)
-    const t = engine.getT();
-    if (t <= 1 || mode === 'animating_slide') {
-      const snap = engine.compute2D();
-      // Build interpolated ComputedResult array from engine output
-      const meta = engine.getResultMeta2D();
-      if (snap.resultCount === meta.length) {
-        lerpComputedResults = meta.map((m, i) => ({
-          id: m.id,
-          label: m.label,
-          color: m.color,
-          operationType: m.operationType as any,
-          vector: {
-            x: snap.computedResults[i * 2],
-            y: snap.computedResults[i * 2 + 1],
-          },
-        }));
+    if (engine && engine.hasTarget()) {
+      // Advance animation clock (handles slide phase, growth phase, and fade-out)
+      const mode = engine.getMode();
+      if (mode === 'animating' || mode === 'animating_slide') {
+        const stillAnimating = engine.tick();
+        if (stillAnimating) markDirty();
+      } else if (mode === 'idle') {
+        // Drive fade-out tick for tip-to-tail sliding vector cleanup
+        const stillFading = engine.tick();
+        if (stillFading) markDirty();
       }
 
-      // Fetch extra transient visuals (like the sliding Vector B)
-      extraDrawables = engine.getExtraDrawables2D();
+      // ALWAYS compute state for the current t (makes scrubbing work)
+      const t = engine.getT();
+      if (t <= 1 || mode === 'animating_slide') {
+        const snap = engine.compute2D();
+        // Build interpolated ComputedResult array from engine output
+        const meta = engine.getResultMeta2D();
+        if (snap.resultCount === meta.length) {
+          lerpComputedResults = meta.map((m, i) => ({
+            id: m.id,
+            label: m.label,
+            color: m.color,
+            operationType: m.operationType as any,
+            vector: {
+              x: snap.computedResults[i * 2],
+              y: snap.computedResults[i * 2 + 1],
+            },
+          }));
+        }
 
-      // Extract interpolated matrix for matrix_transform animation
-      // Only use engine matrix when actively animating (not idle at t=1),
- // otherwise the stale engine target would override React state
- const engineMode = engine.getMode();
- const isAnimatingMatrix = engineMode === 'animating' || engineMode === 'manual' || (engineMode === 'idle' && t < 1 - 1e-6);
- if (engine.getAnimationType() === 'matrix_transform' && snap.matrixCount > 0 && isAnimatingMatrix) {
-        const activeId = activeMatrixIdRef.current;
-        const origMatrices = matricesRef.current;
-        const origMatrix = activeId
-          ? origMatrices.find((m) => m.id === activeId)
-          : origMatrices[0];
-        if (origMatrix) {
-          const idx = engine.getActiveMatrixIndex();
-          const offset = idx * 4;
-          interpolatedMatrix = {
-            ...origMatrix,
-            a: snap.matrices[offset],
-            b: snap.matrices[offset + 1],
-            c: snap.matrices[offset + 2],
-            d: snap.matrices[offset + 3],
-          };
+        // Fetch extra transient visuals (like the sliding Vector B)
+        extraDrawables = engine.getExtraDrawables2D();
+
+        // Extract interpolated matrix for matrix_transform animation
+        // Only use engine matrix when actively animating (not idle at t=1),
+        // otherwise the stale engine target would override React state
+        const engineMode = engine.getMode();
+        const isAnimatingMatrix =
+          engineMode === 'animating' ||
+          engineMode === 'manual' ||
+          (engineMode === 'idle' && t < 1 - 1e-6);
+        if (
+          engine.getAnimationType() === 'matrix_transform' &&
+          snap.matrixCount > 0 &&
+          isAnimatingMatrix
+        ) {
+          const activeId = activeMatrixIdRef.current;
+          const origMatrices = matricesRef.current;
+          const origMatrix = activeId
+            ? origMatrices.find((m) => m.id === activeId)
+            : origMatrices[0];
+          if (origMatrix) {
+            const idx = engine.getActiveMatrixIndex();
+            const offset = idx * 4;
+            interpolatedMatrix = {
+              ...origMatrix,
+              a: snap.matrices[offset],
+              b: snap.matrices[offset + 1],
+              c: snap.matrices[offset + 2],
+              d: snap.matrices[offset + 3],
+            };
+          }
         }
       }
     }
-  }
 
-  const state: RenderState = {
+    const state: RenderState = {
       vectors: vectorsRef.current,
       matrices: matricesRef.current,
       activeMatrixId: activeMatrixIdRef.current,
@@ -414,8 +421,8 @@ export default function CanvasRenderer({
       eigenResult: eigenResultRef.current,
       gramSchmidtBasis: gramSchmidtBasisRef.current,
       svdResult: svdResultRef.current,
-    extraDrawables,
-    interpolatedMatrix,
+      extraDrawables,
+      interpolatedMatrix,
     };
 
     // Pass the current hovered vector id if we tracked it

@@ -119,15 +119,15 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   useEffect(() => {
     hoveredVectorIdRef.current = hoveredVectorId;
   }, [hoveredVectorId]);
-useEffect(() => {
-  lerpEngineRef.current = lerpEngine;
-  if (lerpEngine) {
-    lerpEngine.onScrub = () => {
-      needsRenderRef.current = true;
-      resumeAnimationRef.current?.();
-    };
-  }
-}, [lerpEngine]);
+  useEffect(() => {
+    lerpEngineRef.current = lerpEngine;
+    if (lerpEngine) {
+      lerpEngine.onScrub = () => {
+        needsRenderRef.current = true;
+        resumeAnimationRef.current?.();
+      };
+    }
+  }, [lerpEngine]);
 
   // ── Build callback (stable reference) ────────────────────────
 
@@ -137,32 +137,32 @@ useEffect(() => {
     if (!THREE || !manager) return;
 
     // LerpEngine: read current interpolated positions (ticking happens in animate() loop)
-  const engine = lerpEngineRef.current;
-  let lerpResults: ComputedResult3D[] | null = null;
-  if (engine && engine.getMode() !== 'idle') {
-    const t = engine.getT();
-    const snap = engine.compute3D();
-    // Use engine-stored result metadata so we never depend on React state sync.
-    // This avoids a race where computedResultsRef.current doesn't yet include
-    // the newly added result when the first animation frames are rendering.
-    const meta = engine.getResultMeta3D();
-    if (snap.resultCount === meta.length) {
-      lerpResults = meta.map((m, i) => ({
-        id: m.id,
-        label: m.label,
-        color: m.color,
-        operationType: m.operationType as any,
-        vector: {
-          x: snap.computedResults[i * 3],
-          y: snap.computedResults[i * 3 + 1],
-          z: snap.computedResults[i * 3 + 2],
-        },
-      }));
+    const engine = lerpEngineRef.current;
+    let lerpResults: ComputedResult3D[] | null = null;
+    if (engine && engine.getMode() !== 'idle') {
+      const t = engine.getT();
+      const snap = engine.compute3D();
+      // Use engine-stored result metadata so we never depend on React state sync.
+      // This avoids a race where computedResultsRef.current doesn't yet include
+      // the newly added result when the first animation frames are rendering.
+      const meta = engine.getResultMeta3D();
+      if (snap.resultCount === meta.length) {
+        lerpResults = meta.map((m, i) => ({
+          id: m.id,
+          label: m.label,
+          color: m.color,
+          operationType: m.operationType as any,
+          vector: {
+            x: snap.computedResults[i * 3],
+            y: snap.computedResults[i * 3 + 1],
+            z: snap.computedResults[i * 3 + 2],
+          },
+        }));
+      }
+      needsRenderRef.current = true;
     }
-    needsRenderRef.current = true;
-  }
 
-  const state = {
+    const state = {
       vectors: vectorsRef.current,
       matrices: matricesRef.current,
       activeMatrixId: activeMatrixIdRef.current,

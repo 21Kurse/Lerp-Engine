@@ -68,8 +68,6 @@ export default function PlaybackBar({
     [onAnimationTypeChange]
   );
 
-
-
   const isAnimating = mode === 'animating' || mode === 'animating_slide';
   const isAtEnd = t >= 1 - 1e-6;
   const isAtStart = t <= 1e-6;
@@ -147,8 +145,6 @@ export default function PlaybackBar({
           </option>
         ))}
       </select>
-
-
 
       {/* t value display */}
       <span
