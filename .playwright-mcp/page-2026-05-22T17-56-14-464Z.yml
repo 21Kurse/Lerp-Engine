@@ -1,0 +1,189 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - heading "LERP" [level=1] [ref=e5]
+      - generic [ref=e6]:
+        - generic [ref=e7]: "Mode:"
+        - generic [ref=e8]:
+          - button "Switch to 2D" [ref=e10]: 2D
+          - button "Switch to 3D" [ref=e11]: 3D
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - button "Zoom out" [ref=e14]:
+            - img [ref=e15]
+          - generic [ref=e18]: 60.0x
+          - button "Zoom in" [ref=e19]:
+            - img [ref=e20]
+          - button "Reset view" [ref=e23]:
+            - img [ref=e24]
+        - button "Toggle theme" [ref=e27]:
+          - img [ref=e28]
+    - generic [ref=e35]:
+      - generic [ref=e37]:
+        - button "vectors" [ref=e38]
+        - button "matrices" [ref=e39]
+      - generic [ref=e40]:
+        - generic [ref=e41]:
+          - button "Collapse All" [ref=e42]:
+            - img [ref=e43]
+          - button "+ Add Vector" [ref=e45]
+        - generic [ref=e46]:
+          - generic [ref=e47]:
+            - generic [ref=e48] [cursor=pointer]:
+              - generic [ref=e49]:
+                - button [ref=e50]:
+                  - img [ref=e51]
+                - generic [ref=e53]: v₁
+              - generic [ref=e54]:
+                - button "Hide v₁" [ref=e55]:
+                  - img [ref=e56]
+                - generic "Change color" [ref=e59]:
+                  - textbox: "#ff6b6b"
+                - button "Delete v₁" [ref=e60]:
+                  - img [ref=e61]
+            - generic [ref=e64]:
+              - generic [ref=e65]:
+                - generic [ref=e66]:
+                  - generic [ref=e67]: X
+                  - button "Lock x" [ref=e68]:
+                    - img [ref=e69]
+                - textbox [ref=e72]: "2.00"
+              - generic [ref=e73]:
+                - generic [ref=e74]:
+                  - generic [ref=e75]: "Y"
+                  - button "Lock y" [ref=e76]:
+                    - img [ref=e77]
+                - textbox [ref=e80]: "1.00"
+            - generic [ref=e81]:
+              - generic [ref=e82]:
+                - generic [ref=e83]:
+                  - generic [ref=e84]: ‖v₁‖
+                  - button "Lock norm" [ref=e85]:
+                    - img [ref=e86]
+                - textbox [ref=e89]: "2.24"
+              - generic [ref=e90]:
+                - generic [ref=e91]:
+                  - generic [ref=e92]: θ (°)
+                  - button "Lock angle" [ref=e93]:
+                    - img [ref=e94]
+                - textbox [ref=e97]: "26.6"
+          - generic [ref=e98]:
+            - generic [ref=e99] [cursor=pointer]:
+              - generic [ref=e100]:
+                - button [ref=e101]:
+                  - img [ref=e102]
+                - generic [ref=e104]: v₂
+              - generic [ref=e105]:
+                - button "Hide v₂" [ref=e106]:
+                  - img [ref=e107]
+                - generic "Change color" [ref=e110]:
+                  - textbox: "#4ecdc4"
+                - button "Delete v₂" [ref=e111]:
+                  - img [ref=e112]
+            - generic [ref=e115]:
+              - generic [ref=e116]:
+                - generic [ref=e117]:
+                  - generic [ref=e118]: X
+                  - button "Lock x" [ref=e119]:
+                    - img [ref=e120]
+                - textbox [ref=e123]: "-1.00"
+              - generic [ref=e124]:
+                - generic [ref=e125]:
+                  - generic [ref=e126]: "Y"
+                  - button "Lock y" [ref=e127]:
+                    - img [ref=e128]
+                - textbox [ref=e131]: "2.00"
+            - generic [ref=e132]:
+              - generic [ref=e133]:
+                - generic [ref=e134]:
+                  - generic [ref=e135]: ‖v₂‖
+                  - button "Lock norm" [ref=e136]:
+                    - img [ref=e137]
+                - textbox [ref=e140]: "2.24"
+              - generic [ref=e141]:
+                - generic [ref=e142]:
+                  - generic [ref=e143]: θ (°)
+                  - button "Lock angle" [ref=e144]:
+                    - img [ref=e145]
+                - textbox [ref=e148]: "116.6"
+        - generic [ref=e149]:
+          - heading "Operations" [level=3] [ref=e150]
+          - generic [ref=e151]:
+            - combobox [ref=e152] [cursor=pointer]:
+              - option "v₁" [selected]
+              - option "v₂"
+            - generic [ref=e153]: with
+            - combobox [ref=e154] [cursor=pointer]:
+              - option "v₁"
+              - option "v₂" [selected]
+          - generic [ref=e155]:
+            - button "+" [ref=e156]
+            - button "−" [ref=e157]
+            - button "•" [ref=e158]
+            - button "×" [ref=e159]
+          - generic [ref=e160]:
+            - generic [ref=e162]: Transform
+            - generic [ref=e163]:
+              - combobox [ref=e164] [cursor=pointer]:
+                - option "A" [selected]
+              - generic [ref=e165]: ·
+              - combobox [ref=e166] [cursor=pointer]:
+                - option "v₁" [selected]
+                - option "v₂"
+              - button "M·v" [ref=e167]
+          - generic [ref=e169]:
+            - combobox [ref=e170] [cursor=pointer]:
+              - option "v₁" [selected]
+              - option "v₂"
+            - generic [ref=e171]: ×
+            - spinbutton [ref=e172]: "1"
+            - button "Apply" [ref=e173]
+          - separator [ref=e174]
+          - paragraph [ref=e175]: No results yet
+        - generic [ref=e176]:
+          - heading "Visibility" [level=3] [ref=e177]
+          - generic [ref=e178]:
+            - button "Geometric Properties ▼" [ref=e179]:
+              - generic [ref=e180]: Geometric Properties
+              - generic [ref=e181]: ▼
+            - generic [ref=e182]:
+              - checkbox "Transformed Grid" [checked] [ref=e184] [cursor=pointer]:
+                - img [ref=e186]
+                - generic [ref=e188]:
+                  - img [ref=e189]
+                  - generic [ref=e192]: Transformed Grid
+              - checkbox "Eigenvectors" [ref=e194] [cursor=pointer]:
+                - generic [ref=e196]:
+                  - img [ref=e197]
+                  - generic [ref=e202]: Eigenvectors
+              - checkbox "Basis Vectors" [checked] [ref=e204] [cursor=pointer]:
+                - img [ref=e206]
+                - generic [ref=e208]:
+                  - img [ref=e209]
+                  - generic [ref=e212]: Basis Vectors
+              - checkbox "Determinant Volume" [ref=e214] [cursor=pointer]:
+                - generic [ref=e216]:
+                  - img [ref=e217]
+                  - generic [ref=e222]: Determinant Volume
+              - checkbox "Span Shading" [ref=e224] [cursor=pointer]:
+                - generic [ref=e226]:
+                  - img [ref=e227]
+                  - generic [ref=e232]: Span Shading
+              - checkbox "Kernel & Image" [ref=e234] [cursor=pointer]:
+                - generic [ref=e236]:
+                  - img [ref=e237]
+                  - generic [ref=e242]: Kernel & Image
+          - button "Advanced Operations ▶" [ref=e244]:
+            - generic [ref=e245]: Advanced Operations
+            - generic [ref=e246]: ▶
+    - generic [ref=e247]:
+      - button "Export Image (PNG)" [ref=e248]:
+        - img [ref=e249]
+      - button "Export LaTeX" [ref=e252]:
+        - img [ref=e253]
+      - button "Export Python Code" [ref=e255]:
+        - img [ref=e256]
+      - button "Copy Share URL" [ref=e260]:
+        - img [ref=e261]
+  - button "Open Next.js Dev Tools" [ref=e270] [cursor=pointer]:
+    - img [ref=e271]

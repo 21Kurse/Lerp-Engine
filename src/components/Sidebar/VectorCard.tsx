@@ -185,7 +185,7 @@ export const VectorCard = React.memo(function VectorCard({
           >
             {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
-          <span className="font-bold text-sm" style={{ color: vector.color }}>
+          <span className="font-bold text-base" style={{ color: vector.color }}>
             {vector.name}
           </span>
         </div>
@@ -251,7 +251,7 @@ export const VectorCard = React.memo(function VectorCard({
                 <div key={axis} className="flex-1">
                   <div className="flex items-center justify-between mb-0.5">
                     <label
-                      className="block text-xs font-mono"
+                      className="block text-sm font-mono"
                       style={{ color: theme.textSecondary }}
                     >
                       {axis.toUpperCase()}
@@ -272,7 +272,7 @@ export const VectorCard = React.memo(function VectorCard({
                     style={{
                       backgroundColor: isLocked ? theme.inputBg + '80' : theme.inputBg,
                       color: theme.inputText,
-                      fontSize: '0.8rem',
+                      fontSize: '0.9rem',
                       fontFamily: 'monospace',
                       borderColor: invalid ? '#ef4444' : isLocked ? '#f59e0b50' : 'transparent',
                       borderWidth: invalid || isLocked ? '1px' : 0,
@@ -288,7 +288,7 @@ export const VectorCard = React.memo(function VectorCard({
           <div className="flex gap-2">
             <div className="flex-1">
               <div className="flex items-center justify-between mb-0.5">
-                <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
+                <label className="block text-sm font-mono" style={{ color: theme.textSecondary }}>
                   ‖{vector.name}‖
                 </label>
                 <LockButton prop="norm" />
@@ -303,7 +303,7 @@ export const VectorCard = React.memo(function VectorCard({
                 style={{
                   backgroundColor: locks.has('norm') ? theme.inputBg + '80' : theme.inputBg,
                   color: theme.inputText,
-                  fontSize: '0.8rem',
+                  fontSize: '0.9rem',
                   fontFamily: 'monospace',
                   borderColor: locks.has('norm') ? '#f59e0b50' : 'transparent',
                   borderWidth: locks.has('norm') ? '1px' : 0,
@@ -313,7 +313,7 @@ export const VectorCard = React.memo(function VectorCard({
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-0.5">
-                <label className="block text-xs font-mono" style={{ color: theme.textSecondary }}>
+                <label className="block text-sm font-mono" style={{ color: theme.textSecondary }}>
                   &theta; (&deg;)
                 </label>
                 <LockButton prop="angle" />
@@ -328,7 +328,7 @@ export const VectorCard = React.memo(function VectorCard({
                 style={{
                   backgroundColor: locks.has('angle') ? theme.inputBg + '80' : theme.inputBg,
                   color: theme.inputText,
-                  fontSize: '0.8rem',
+                  fontSize: '0.9rem',
                   fontFamily: 'monospace',
                   borderColor: locks.has('angle') ? '#f59e0b50' : 'transparent',
                   borderWidth: locks.has('angle') ? '1px' : 0,

@@ -18,11 +18,11 @@ import { fitLine } from '../math/least-squares';
 // ── Theme-derived 3D color defaults ───────────────────────────
 
 const DARK_3D: Required<CanvasTheme> = {
-  canvasBg: '#333333',
+  canvasBg: '#121212',
   gridMinor: '#ffffff',
   gridMajor: '#ffffff',
   axisColor: '#aaaaaa',
-  tickLabelColor: '#aaaaaa',
+  tickLabelColor: '#cccccc',
   tooltipBg: '#1e1e1e',
   tooltipText: '#e0e0e0',
 };
@@ -64,18 +64,18 @@ function hexToThreeColor(hex: string): number {
   return parseInt(hex.replace('#', ''), 16);
 }
 
-function createLabelTexture(text: string, color: string, fontSize = 48): HTMLCanvasElement {
+function createLabelTexture(text: string, color: string, fontSize = 96): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
-  canvas.width = 256;
-  canvas.height = 64;
+  canvas.width = 512;
+  canvas.height = 128;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.font = `bold ${fontSize}px monospace`;
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2 + fontSize * 0.05);
 
   return canvas;
 }
@@ -149,17 +149,19 @@ class SimpleGridPlane {
   }
 
   init(THREE: typeof import('three'), scene: any, theme: Required<CanvasTheme>): void {
-    const majorOpacity = this.isPrimary ? 0.75 : 0.35;
-    const minorOpacity = this.isPrimary ? 0.35 : 0.15;
+    const majorOpacity = this.isPrimary ? 0.6 : 0.35;
+    const minorOpacity = this.isPrimary ? 0.15 : 0.05;
     const majorMat = new THREE.LineBasicMaterial({
       color: theme.gridMajor,
       transparent: true,
       opacity: majorOpacity,
+      depthWrite: false,
     });
     const minorMat = new THREE.LineBasicMaterial({
       color: theme.gridMinor,
       transparent: true,
       opacity: minorOpacity,
+      depthWrite: false,
     });
 
     this.majorLines = new THREE.LineSegments(new THREE.BufferGeometry(), majorMat);
@@ -385,47 +387,166 @@ export function createVectorArrow(
   const colorHex = hexToThreeColor(v.color);
   const dir = new THREE.Vector3(vec.x, vec.y, vec.z);
   const len = dir.length();
-  if (len < 1e-10) return;
+  
+  const isZero = len < 1e-10;
+  if (isZero) {
+    dir.set(1, 0, 0); 
+  } else {
+    dir.normalize();
+  }
 
-  dir.normalize();
-  const headLen = hoveredId === v.id ? 0.4 : 0.3;
-  const headWidth = hoveredId === v.id ? 0.2 : 0.15;
-  const arrow = new THREE.ArrowHelper(
-    dir,
-    new THREE.Vector3(0, 0, 0),
-    len,
-    colorHex,
-    headLen,
-    headWidth
-  );
-  scene.add(arrow);
-  arrow.userData = { vectorId: v.id };
-  manager.track(arrow);
+  const defaultHeadLen = hoveredId === v.id ? 0.4 : 0.3;
+  const defaultHeadWidth = hoveredId === v.id ? 0.2 : 0.15;
+  const headLen = len < defaultHeadLen ? len * 0.8 : defaultHeadLen;
+  const headWidth = len < defaultHeadLen ? len * 0.4 : defaultHeadWidth;
+  const shaftThickness = hoveredId === v.id ? 0.05 : 0.035;
 
-  const tipPos = dir.clone().multiplyScalar(len);
-  const sphereGeo = new THREE.SphereGeometry(0.15, 8, 6); // slightly larger hit area
-  const sphereMat = new THREE.MeshPhongMaterial({
+  const group = new THREE.Group();
+  
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+
+  const shaftLen = Math.max(0, len - headLen);
+  const cylinderGeo = new THREE.CylinderGeometry(shaftThickness, shaftThickness, 1, 8);
+  cylinderGeo.translate(0, 0.5, 0); 
+  const cylinder = new THREE.Mesh(cylinderGeo, mat);
+  cylinder.scale.set(1, shaftLen, 1);
+  
+  const coneGeo = new THREE.ConeGeometry(defaultHeadWidth, defaultHeadLen, 16);
+  coneGeo.translate(0, defaultHeadLen / 2, 0); 
+  const cone = new THREE.Mesh(coneGeo, mat);
+  cone.scale.set(headWidth / defaultHeadWidth, headLen / defaultHeadLen, headWidth / defaultHeadWidth);
+  cone.position.y = shaftLen;
+
+  group.add(cylinder);
+  group.add(cone);
+  
+  const up = new THREE.Vector3(0, 1, 0);
+  group.quaternion.setFromUnitVectors(up, dir);
+  
+  if (isZero) group.visible = false;
+  
+  scene.add(group);
+  group.userData = { 
+    vectorId: v.id,
+    defaultHeadLen,
+    defaultHeadWidth,
+    shaftThickness,
+    isCustomArrow: true
+  };
+  manager.track(group);
+  manager.track(mat);
+  manager.track(cylinderGeo);
+  manager.track(coneGeo);
+
+  const tipPos = dir.clone().multiplyScalar(isZero ? 1e-5 : len);
+  const sphereGeo = new THREE.SphereGeometry(0.15, 8, 6); 
+  const sphereMat = new THREE.MeshBasicMaterial({
     color: colorHex,
     transparent: true,
-    opacity: 0, // Invisible to the user, but still catches raycasts
+    opacity: 0, 
     depthWrite: false,
   });
   const tipSphere = new THREE.Mesh(sphereGeo, sphereMat);
   tipSphere.position.copy(tipPos);
+  
+  if (isZero) tipSphere.visible = false;
+  
   scene.add(tipSphere);
   tipSphere.userData = { vectorId: v.id };
   manager.track(tipSphere);
+  manager.track(sphereGeo);
+  manager.track(sphereMat);
 
   const name = getName(v);
   const texCanvas = createLabelTexture(name, v.color);
   const texture = new THREE.CanvasTexture(texCanvas);
+  
+  const renderer = manager.getRenderer() as any;
+  if (renderer && renderer.capabilities) {
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  }
+  
   const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(spriteMat);
-  sprite.position.copy(dir).multiplyScalar(len + 0.5);
-  sprite.scale.set(1.2, 0.35, 1);
+  sprite.userData = { vectorId: v.id };
+  sprite.position.copy(dir).multiplyScalar((isZero ? 1e-5 : len) + 0.5);
+  sprite.scale.set(1.5, 0.375, 1);
+  
+  if (isZero) sprite.visible = false;
+  
   scene.add(sprite);
   manager.track(sprite);
   manager.track(texture);
+}
+
+// ── Lightweight per-frame update for LERP interpolation ────────
+// Repositions existing ArrowHelper + tip sphere + label sprite for
+// computed result vectors without destroying/recreating them.
+
+export function updateComputedResultPositions(
+  THREE: typeof import('three'),
+  manager: SceneManager,
+  computedResults: ComputedResult3D[]
+): void {
+  const scene = manager.getScene() as any;
+  if (!scene) return;
+
+  const posMap = new Map<string, { x: number; y: number; z: number }>();
+  for (const r of computedResults) {
+    posMap.set(r.id, { x: r.vector.x, y: r.vector.y, z: r.vector.z });
+  }
+
+  scene.traverse((obj: any) => {
+    const vid = obj.userData?.vectorId;
+    if (!vid || !posMap.has(vid)) return;
+
+    const pos = posMap.get(vid)!;
+    const dir = new THREE.Vector3(pos.x, pos.y, pos.z);
+    const len = dir.length();
+
+    if (obj.userData?.isCustomArrow) {
+      if (len < 1e-10) {
+        obj.visible = false;
+      } else {
+        obj.visible = true;
+        dir.normalize();
+        
+        const up = new THREE.Vector3(0, 1, 0);
+        obj.quaternion.setFromUnitVectors(up, dir);
+        
+        const defaultHeadLen = obj.userData.defaultHeadLen ?? 0.3;
+        const defaultHeadWidth = obj.userData.defaultHeadWidth ?? 0.15;
+        const headLen = len < defaultHeadLen ? len * 0.8 : defaultHeadLen;
+        const headWidth = len < defaultHeadLen ? len * 0.4 : defaultHeadWidth;
+        const shaftLen = Math.max(0, len - headLen);
+        
+        const cylinder = obj.children[0];
+        const cone = obj.children[1];
+        
+        if (cylinder && cone) {
+            cylinder.scale.set(1, shaftLen, 1);
+            cylinder.position.y = 0; 
+            cone.scale.set(headWidth / defaultHeadWidth, headLen / defaultHeadLen, headWidth / defaultHeadWidth);
+            cone.position.y = shaftLen;
+        }
+      }
+    } else if (obj.isMesh && obj.userData?.vectorId === vid && !obj.userData?.isCustomArrow) {
+      if (len < 1e-10) {
+        obj.visible = false;
+      } else {
+        obj.visible = true;
+        obj.position.set(pos.x, pos.y, pos.z);
+      }
+    } else if (obj.isSprite && obj.userData?.vectorId === vid) {
+      if (len < 1e-10) {
+        obj.visible = false;
+      } else {
+        obj.visible = true;
+        dir.normalize();
+        obj.position.copy(dir).multiplyScalar(len + 0.5);
+      }
+    }
+  });
 }
 
 // ── Basis vectors visual ──────────────────────────────────────
@@ -441,8 +562,9 @@ export function createBasisVectorsVisual(
 
   const bv = getBasisVectors(m);
   const basis = [bv.e1, bv.e2, bv.e3];
-  const colors = ['#888888', '#888888', '#888888'];
+  const colors = ['#FF4444', '#44FF44', '#4488FF'];
   const names = ['î', 'ĵ', 'k̂'];
+  const renderer = manager.getRenderer() as any;
 
   for (let i = 0; i < 3; i++) {
     const vec = basis[i];
@@ -452,14 +574,41 @@ export function createBasisVectorsVisual(
 
     dir.normalize();
     const colorHex = hexToThreeColor(colors[i]);
-    const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, colorHex, 0.25, 0.12);
-    (arrow.line as any).material.opacity = 0.8;
-    (arrow.line as any).material.transparent = true;
-    scene.add(arrow);
-    manager.track(arrow);
+    
+    const group = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.8 });
+    
+    const headLen = 0.2;
+    const headWidth = 0.06;
+    const shaftLen = Math.max(0, len - headLen);
+    
+    const cylinderGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 8);
+    cylinderGeo.translate(0, 0.5, 0);
+    const cylinder = new THREE.Mesh(cylinderGeo, mat);
+    cylinder.scale.set(1, shaftLen, 1);
+    
+    const coneGeo = new THREE.ConeGeometry(headWidth, headLen, 16);
+    coneGeo.translate(0, headLen / 2, 0);
+    const cone = new THREE.Mesh(coneGeo, mat);
+    cone.position.y = shaftLen;
+    
+    group.add(cylinder);
+    group.add(cone);
+    
+    const up = new THREE.Vector3(0, 1, 0);
+    group.quaternion.setFromUnitVectors(up, dir);
+    
+    scene.add(group);
+    manager.track(group);
+    manager.track(mat);
+    manager.track(cylinderGeo);
+    manager.track(coneGeo);
 
-    const texCanvas = createLabelTexture(names[i], colors[i], 42); // Decreased font size
+    const texCanvas = createLabelTexture(names[i], colors[i], 84); 
     const texture = new THREE.CanvasTexture(texCanvas);
+    if (renderer && renderer.capabilities) {
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    }
     const spriteMat = new THREE.SpriteMaterial({
       map: texture,
       transparent: true,
@@ -467,7 +616,6 @@ export function createBasisVectorsVisual(
     });
     const sprite = new THREE.Sprite(spriteMat);
 
-    // Offset labels slightly so they don't overlap with axis ticks (like '1')
     const offset = new THREE.Vector3();
     if (i === 0) offset.set(0, -0.25, 0);
     else if (i === 1) offset.set(0.25, 0, 0);
@@ -477,7 +625,7 @@ export function createBasisVectorsVisual(
       .copy(dir)
       .multiplyScalar(len + 0.1)
       .add(offset);
-    sprite.scale.set(0.9, 0.25, 1); // Decreased sprite scale
+    sprite.scale.set(1.2, 0.3, 1);
     scene.add(sprite);
     manager.track(sprite);
     manager.track(texture);
@@ -634,17 +782,7 @@ export function createDeterminantVolume3D(
   scene.add(edges);
   manager.track(edges);
 
-  // Volume label at center
-  const label = `Vol: ${volume.toFixed(2)}`;
-  const texCanvas = createLabelTexture(label, detColor, 36);
-  const texture = new THREE.CanvasTexture(texCanvas);
-  const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
-  const sprite = new THREE.Sprite(spriteMat);
-  sprite.position.set((v1.x + v2.x + v3.x) / 2, (v1.y + v2.y + v3.y) / 2, (v1.z + v2.z + v3.z) / 2);
-  sprite.scale.set(2, 0.5, 1);
-  scene.add(sprite);
-  manager.track(sprite);
-  manager.track(texture);
+  // Volume label removed for cleaner visuals
 }
 
 // ── 3D Span Shading (Parallelogram/Parallelepiped) ────────────

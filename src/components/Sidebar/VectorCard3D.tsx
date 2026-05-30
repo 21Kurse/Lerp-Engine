@@ -159,7 +159,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
           >
             {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
-          <span className="font-bold text-sm" style={{ color: vector.color }}>
+          <span className="font-bold text-base" style={{ color: vector.color }}>
             {vector.name}
           </span>
         </div>
@@ -225,7 +225,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
                   <div className="flex items-center justify-between mb-0.5">
                     <ScrubbableLabel
                       label={axis.toUpperCase()}
-                      className="block text-xs font-mono"
+                      className="block text-sm font-mono"
                       style={{ color: theme.textSecondary }}
                       step={0.1}
                       onScrub={(delta) => {
@@ -250,7 +250,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
                     style={{
                       backgroundColor: theme.inputBg,
                       color: theme.inputText,
-                      fontSize: '0.8rem',
+                      fontSize: '0.9rem',
                       fontFamily: 'monospace',
                       borderColor: invalid ? '#ef4444' : 'transparent',
                       borderWidth: invalid ? '1px' : 0,
@@ -268,7 +268,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
               <div className="flex items-center justify-between mb-0.5">
                 <ScrubbableLabel
                   label={`‖${vector.name}‖`}
-                  className="block text-xs font-mono"
+                  className="block text-sm font-mono"
                   style={{ color: theme.textSecondary }}
                   step={0.1}
                   onScrub={(delta) => {
@@ -290,7 +290,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
                 style={{
                   backgroundColor: theme.inputBg,
                   color: theme.inputText,
-                  fontSize: '0.8rem',
+                  fontSize: '0.9rem',
                   fontFamily: 'monospace',
                   borderColor: 'transparent',
                   borderWidth: 0,
@@ -303,7 +303,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
                 <ScrubbableLabel
                   label="φ (°)"
                   title="Azimuth (xy-plane angle)"
-                  className="block text-xs font-mono"
+                  className="block text-sm font-mono"
                   style={{ color: theme.textSecondary }}
                   step={1}
                   onScrub={(delta) => {
@@ -325,7 +325,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
                 style={{
                   backgroundColor: theme.inputBg,
                   color: theme.inputText,
-                  fontSize: '0.8rem',
+                  fontSize: '0.9rem',
                   fontFamily: 'monospace',
                   borderColor: 'transparent',
                   borderWidth: 0,
@@ -338,7 +338,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
                 <ScrubbableLabel
                   label="θ (°)"
                   title="Elevation (angle from xy-plane)"
-                  className="block text-xs font-mono"
+                  className="block text-sm font-mono"
                   style={{ color: theme.textSecondary }}
                   step={1}
                   onScrub={(delta) => {
@@ -360,7 +360,7 @@ export const VectorCard3D = React.memo(function VectorCard3D({
                 style={{
                   backgroundColor: theme.inputBg,
                   color: theme.inputText,
-                  fontSize: '0.8rem',
+                  fontSize: '0.9rem',
                   fontFamily: 'monospace',
                 }}
               />

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sun, Moon, ZoomIn, ZoomOut, RotateCcw, Menu } from 'lucide-react';
+import { Sun, Moon, ZoomIn, ZoomOut, RotateCcw, Menu, Sparkles, ZapOff } from 'lucide-react';
 import { useTheme } from '../../lib/ThemeContext';
 
 interface TopBarProps {
@@ -13,6 +13,8 @@ interface TopBarProps {
   onResetView: () => void;
   onToggleSidebar?: () => void;
   is3D?: boolean;
+  animationsEnabled?: boolean;
+  onToggleAnimations?: () => void;
 }
 
 export const TopBar = React.memo(function TopBar({
@@ -24,6 +26,8 @@ export const TopBar = React.memo(function TopBar({
   onResetView,
   onToggleSidebar,
   is3D = false,
+  animationsEnabled = true,
+  onToggleAnimations,
 }: TopBarProps) {
   const { mode, theme, toggleTheme } = useTheme();
   const is3DMode = renderMode === '3d';
@@ -157,7 +161,24 @@ export const TopBar = React.memo(function TopBar({
           </button>
         </div>
 
-        {/* Theme toggle */}
+        {/* Animation toggle */}
+      {onToggleAnimations && (
+        <button
+          onClick={onToggleAnimations}
+          className="ml-2 p-1.5 rounded-lg transition-all duration-300 active:scale-90"
+          style={{
+            backgroundColor: animationsEnabled ? theme.accentHighlight + '33' : theme.controlBg + 'aa',
+            color: animationsEnabled ? theme.accentHighlight : theme.textSecondary,
+            border: `1px solid ${animationsEnabled ? theme.accentHighlight + '66' : theme.sidebarBorder}`,
+          }}
+          aria-label={animationsEnabled ? 'Disable animations' : 'Enable animations'}
+          title={animationsEnabled ? 'Animations on' : 'Animations off'}
+        >
+          {animationsEnabled ? <Sparkles size={16} /> : <ZapOff size={16} />}
+        </button>
+      )}
+
+      {/* Theme toggle */}
         <button
           onClick={toggleTheme}
           className="ml-2 p-1.5 rounded-lg transition-all duration-300 active:scale-90"

@@ -6,6 +6,7 @@
 
 import { useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import type { Vector3D, Matrix3x3, ComputedResult3D } from '../types/index';
+import type { LerpEngine } from '../lib/engine/LerpEngine';
 
 export interface ThreeRendererHandle {
   zoomIn: () => void;
@@ -13,7 +14,7 @@ export interface ThreeRendererHandle {
   resetCamera: () => void;
 }
 import { SceneManager } from '../lib/renderer/threejs-scene-manager';
-import { updateScene } from '../lib/renderer/threejs-scene-objects';
+import { updateScene, updateComputedResultPositions } from '../lib/renderer/threejs-scene-objects';
 import { fitLine } from '../lib/math/least-squares';
 
 // ── Props ────────────────────────────────────────────────────────
@@ -29,6 +30,7 @@ interface ThreeRendererProps {
   canvasTheme?: any;
   visualizerStates?: Record<string, boolean>;
   visualizerArgs?: Record<string, string[]>;
+  lerpEngine?: LerpEngine | null;
 }
 
 // ── Component ────────────────────────────────────────────────────
@@ -45,6 +47,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
     canvasTheme,
     visualizerStates,
     visualizerArgs,
+    lerpEngine,
   },
   ref
 ) {
@@ -56,6 +59,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   const matricesRef = useRef(matrices);
   const activeMatrixIdRef = useRef(activeMatrixId);
   const computedResultsRef = useRef(computedResults);
+  const lerpEngineRef = useRef<LerpEngine | null | undefined>(lerpEngine);
   const managerRef = useRef<SceneManager | null>(null);
   const rAFRef = useRef<number>(0);
   const needsRenderRef = useRef<boolean>(true);
@@ -115,6 +119,15 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
   useEffect(() => {
     hoveredVectorIdRef.current = hoveredVectorId;
   }, [hoveredVectorId]);
+useEffect(() => {
+  lerpEngineRef.current = lerpEngine;
+  if (lerpEngine) {
+    lerpEngine.onScrub = () => {
+      needsRenderRef.current = true;
+      resumeAnimationRef.current?.();
+    };
+  }
+}, [lerpEngine]);
 
   // ── Build callback (stable reference) ────────────────────────
 
@@ -123,13 +136,39 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
     const manager = managerRef.current;
     if (!THREE || !manager) return;
 
-    const state = {
+    // LerpEngine: read current interpolated positions (ticking happens in animate() loop)
+  const engine = lerpEngineRef.current;
+  let lerpResults: ComputedResult3D[] | null = null;
+  if (engine && engine.getMode() !== 'idle') {
+    const t = engine.getT();
+    const snap = engine.compute3D();
+    // Use engine-stored result metadata so we never depend on React state sync.
+    // This avoids a race where computedResultsRef.current doesn't yet include
+    // the newly added result when the first animation frames are rendering.
+    const meta = engine.getResultMeta3D();
+    if (snap.resultCount === meta.length) {
+      lerpResults = meta.map((m, i) => ({
+        id: m.id,
+        label: m.label,
+        color: m.color,
+        operationType: m.operationType as any,
+        vector: {
+          x: snap.computedResults[i * 3],
+          y: snap.computedResults[i * 3 + 1],
+          z: snap.computedResults[i * 3 + 2],
+        },
+      }));
+    }
+    needsRenderRef.current = true;
+  }
+
+  const state = {
       vectors: vectorsRef.current,
       matrices: matricesRef.current,
       activeMatrixId: activeMatrixIdRef.current,
       hoveredVectorId: hoveredVectorIdRef.current,
       draggingVectorId: null,
-      computedResults: computedResultsRef.current,
+      computedResults: lerpResults ?? computedResultsRef.current,
       canvasTheme: canvasThemeRef.current,
       visualizerStates: visualizerStatesRef.current,
       visualizerArgs: visualizerArgsRef.current,
@@ -191,6 +230,52 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
         const frameFn = manager.getFrameUpdate();
         if (frameFn) frameFn(THREE);
 
+        // LerpEngine: advance animation and reposition computed result arrows in-place
+        const engine = lerpEngineRef.current;
+        if (engine && engine.hasTarget()) {
+          const mode = engine.getMode();
+          let needsFinalSync = false;
+
+          if (mode === 'animating' || mode === 'animating_slide') {
+            const stillAnimating = engine.tick();
+            if (stillAnimating) {
+              needsRenderRef.current = true;
+            } else {
+              needsFinalSync = true; // Animation just ended
+            }
+          } else if (mode === 'idle') {
+            const stillFading = engine.tick();
+            if (stillFading) needsRenderRef.current = true;
+          } else if (mode === 'manual') {
+            needsRenderRef.current = true;
+          }
+
+          // In-place update of positions for the current internal t
+          if (mode !== 'idle' || needsFinalSync) {
+            const snap = engine.compute3D();
+            const meta = engine.getResultMeta3D();
+            if (snap.resultCount === meta.length) {
+              const lerpResults = meta.map((m, i) => ({
+                id: m.id,
+                label: m.label,
+                color: m.color,
+                operationType: m.operationType as any,
+                vector: {
+                  x: snap.computedResults[i * 3],
+                  y: snap.computedResults[i * 3 + 1],
+                  z: snap.computedResults[i * 3 + 2],
+                },
+              }));
+              updateComputedResultPositions(THREE, manager, lerpResults);
+            }
+          }
+
+          if (needsFinalSync) {
+            // Animation finished — do a full data rebuild to sync final state
+            buildScene(false);
+          }
+        }
+
         const renderer = manager.getRenderer();
         const camera = manager.getCamera();
         const scene = manager.getScene();
@@ -207,7 +292,9 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
           idleFrames = moved ? 0 : idleFrames + 1;
         }
 
-        if (idleFrames < IDLE_THRESHOLD || needsRenderRef.current) {
+        const mode = lerpEngineRef.current?.getMode();
+        const engineActive = mode === 'animating' || mode === 'animating_slide';
+        if (idleFrames < IDLE_THRESHOLD || needsRenderRef.current || engineActive) {
           needsRenderRef.current = false;
           rAFRef.current = requestAnimationFrame(animate);
         } else {
@@ -353,7 +440,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
 
       const arrowObjects: any[] = [];
       scene.traverse((obj: any) => {
-        if (obj.isArrowHelper || obj.isLine || obj.isMesh) {
+        if (obj.type === 'ArrowHelper' || obj.isLine || obj.isMesh) {
           arrowObjects.push(obj);
         }
       });

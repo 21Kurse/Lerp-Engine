@@ -9,6 +9,7 @@ import type {
 } from '../types/index';
 import type { RenderState, CanvasTheme } from '../lib/renderer/types';
 import type { SVDResult2x2 } from '../lib/math/svd';
+import type { LerpEngine, LerpMode, ExtraDrawable2D } from '../lib/engine/LerpEngine';
 import { worldToCanvas, canvasToWorld, zoomToward } from '../lib/math/viewport';
 import {
   drawGrid,
@@ -43,6 +44,8 @@ interface CanvasRendererProps {
   canvasTheme?: CanvasTheme;
   visualizerStates?: Record<string, boolean>;
   visualizerArgs?: Record<string, string[]>;
+  lerpEngine?: LerpEngine | null;
+  lerpMode?: LerpMode;
   eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
   gramSchmidtBasis?: Array<{ x: number; y: number }>;
   svdResult?: SVDResult2x2 | null;
@@ -87,6 +90,8 @@ export default function CanvasRenderer({
   eigenResult,
   gramSchmidtBasis,
   svdResult,
+  lerpEngine,
+  lerpMode,
 }: CanvasRendererProps) {
   const gridCanvasRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,6 +110,7 @@ export default function CanvasRenderer({
   const eigenResultRef = useRef(eigenResult);
   const gramSchmidtBasisRef = useRef(gramSchmidtBasis);
   const svdResultRef = useRef(svdResult);
+  const lerpEngineRef = useRef<LerpEngine | null | undefined>(lerpEngine);
   const onPointerInteractionRef = useRef(onPointerInteraction);
 
   // Interaction state refs
@@ -183,6 +189,12 @@ export default function CanvasRenderer({
   useEffect(() => {
     svdResultRef.current = svdResult;
   }, [svdResult]);
+  useEffect(() => {
+    lerpEngineRef.current = lerpEngine;
+    if (lerpEngine) {
+      lerpEngine.onScrub = markDirty;
+    }
+  }, [lerpEngine]);
 
   // ── Cleanup GridRenderer on unmount ────────────────────────────
   useEffect(() => {
@@ -304,14 +316,13 @@ export default function CanvasRenderer({
         y: s.y + (t.y - s.y) * DRAG_SMOOTHING,
       };
 
-      // Sync coordinate to React state at display refresh rate (60fps) rather than pointermove rate (1000Hz)
-      if (onPointerInteractionRef.current) {
-        onPointerInteractionRef.current('drag', {
-          vectorId: draggingVectorIdRef.current,
-          x: t.x,
-          y: t.y,
-        });
-      }
+      // Update the ref-based render state directly so the canvas shows the
+ // smoothed position without triggering a React setState re-render cascade.
+ const sm = dragSmoothedRef.current;
+ const dvid = draggingVectorIdRef.current;
+ vectorsRef.current = vectorsRef.current.map((v) =>
+ v.id === dvid ? { ...v, x: sm.x, y: sm.y } : v,
+ );
 
       // Keep requesting frames until interpolation settles
       const dx = t.x - s.x;
@@ -321,14 +332,80 @@ export default function CanvasRenderer({
       }
     }
 
-    const state: RenderState = {
+    // LerpEngine: advance animation and compute interpolated result positions
+  const engine = lerpEngineRef.current;
+  let lerpComputedResults: ComputedResult[] | null = null;
+  let extraDrawables: ExtraDrawable2D[] = [];
+  let interpolatedMatrix: Matrix2x2 | null | undefined;
+
+  if (engine && engine.hasTarget()) {
+    // Advance animation clock (handles slide phase, growth phase, and fade-out)
+    const mode = engine.getMode();
+    if (mode === 'animating' || mode === 'animating_slide') {
+      const stillAnimating = engine.tick();
+      if (stillAnimating) markDirty();
+    } else if (mode === 'idle') {
+      // Drive fade-out tick for tip-to-tail sliding vector cleanup
+      const stillFading = engine.tick();
+      if (stillFading) markDirty();
+    }
+
+    // ALWAYS compute state for the current t (makes scrubbing work)
+    const t = engine.getT();
+    if (t <= 1 || mode === 'animating_slide') {
+      const snap = engine.compute2D();
+      // Build interpolated ComputedResult array from engine output
+      const meta = engine.getResultMeta2D();
+      if (snap.resultCount === meta.length) {
+        lerpComputedResults = meta.map((m, i) => ({
+          id: m.id,
+          label: m.label,
+          color: m.color,
+          operationType: m.operationType as any,
+          vector: {
+            x: snap.computedResults[i * 2],
+            y: snap.computedResults[i * 2 + 1],
+          },
+        }));
+      }
+
+      // Fetch extra transient visuals (like the sliding Vector B)
+      extraDrawables = engine.getExtraDrawables2D();
+
+      // Extract interpolated matrix for matrix_transform animation
+      // Only use engine matrix when actively animating (not idle at t=1),
+ // otherwise the stale engine target would override React state
+ const engineMode = engine.getMode();
+ const isAnimatingMatrix = engineMode === 'animating' || engineMode === 'manual' || (engineMode === 'idle' && t < 1 - 1e-6);
+ if (engine.getAnimationType() === 'matrix_transform' && snap.matrixCount > 0 && isAnimatingMatrix) {
+        const activeId = activeMatrixIdRef.current;
+        const origMatrices = matricesRef.current;
+        const origMatrix = activeId
+          ? origMatrices.find((m) => m.id === activeId)
+          : origMatrices[0];
+        if (origMatrix) {
+          const idx = engine.getActiveMatrixIndex();
+          const offset = idx * 4;
+          interpolatedMatrix = {
+            ...origMatrix,
+            a: snap.matrices[offset],
+            b: snap.matrices[offset + 1],
+            c: snap.matrices[offset + 2],
+            d: snap.matrices[offset + 3],
+          };
+        }
+      }
+    }
+  }
+
+  const state: RenderState = {
       vectors: vectorsRef.current,
       matrices: matricesRef.current,
       activeMatrixId: activeMatrixIdRef.current,
       viewport: viewportRef.current,
       hoveredVectorId: null, // already rendered by drawTooltips via its own logic
       draggingVectorId: draggingVectorIdRef.current,
-      computedResults: computedResultsRef.current,
+      computedResults: lerpComputedResults ?? computedResultsRef.current,
       canvasWidth: cssWidth,
       canvasHeight: cssHeight,
       canvasTheme: canvasThemeRef.current,
@@ -337,6 +414,8 @@ export default function CanvasRenderer({
       eigenResult: eigenResultRef.current,
       gramSchmidtBasis: gramSchmidtBasisRef.current,
       svdResult: svdResultRef.current,
+    extraDrawables,
+    interpolatedMatrix,
     };
 
     // Pass the current hovered vector id if we tracked it
@@ -421,6 +500,7 @@ export default function CanvasRenderer({
     canvasTheme,
     visualizerStates,
     visualizerArgs,
+    lerpMode,
   ]);
 
   // Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)

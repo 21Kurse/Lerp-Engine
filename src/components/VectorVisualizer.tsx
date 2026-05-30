@@ -24,6 +24,9 @@ import type {
   ComputedResult3D,
   VectorLockProperty,
   VectorLocks,
+  OperationType,
+  OperationType3D,
+  AnimationType,
 } from '../types/index';
 import {
   VECTOR_COLORS,
@@ -54,10 +57,12 @@ import {
 } from '../lib/math/vector3d';
 import { transformPoint as transformPoint3D } from '../lib/math/matrix3x3';
 import { zoomToward } from '../lib/math/viewport';
+import { LerpEngine, type LerpMode } from '../lib/engine/LerpEngine';
 
 // Dynamically import renderers to avoid SSR issues
 const CanvasRenderer = dynamic(() => import('./CanvasRenderer'), { ssr: false });
 const ThreeRenderer = dynamic(() => import('./ThreeRenderer'), { ssr: false });
+const PlaybackBar = dynamic(() => import('./PlaybackBar'), { ssr: false });
 
 // ── Projection helpers ────────────────────────────────────────
 
@@ -181,6 +186,52 @@ export default function VectorVisualizer() {
 
   // Ref for canvas dimensions (used by zoom in/out)
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+
+  // ── LerpEngine (ref-based, not state — avoids re-render cascades at 60fps) ──
+  const lerpEngineRef = useRef(new LerpEngine());
+  const [lerpT, setLerpT] = useState(1); // for PlaybackBar display (throttled)
+  const [lerpMode, setLerpMode] = useState<LerpMode>('idle');
+  const lerpTDisplayRef = useRef(1); // last t value pushed to DOM
+  const lerpModeRef = useRef<LerpMode>('idle');
+
+  // ── Animation type state ────────────────────────────────────
+  const [animationType, setAnimationType] = useState<AnimationType>('origin_to_result');
+  const [animationsEnabled, setAnimationsEnabled] = useState(true);
+
+
+
+  const handleAnimationTypeChange = useCallback((type: AnimationType) => {
+    setAnimationType(type);
+    const engine = lerpEngineRef.current;
+    engine.setAnimationType(type);
+    // Reset engine when switching away from matrix_transform to avoid stale state
+    if (type !== 'matrix_transform') {
+      engine.flush();
+      engine.setT(1);
+      setLerpT(1);
+      setLerpMode('idle');
+    }
+  }, []);
+
+  const handleToggleAnimations = useCallback(() => {
+    setAnimationsEnabled((prev) => {
+      const next = !prev;
+      if (!next) {
+        // Turning off: cancel any running animation and jump to t=1
+        const engine = lerpEngineRef.current;
+        if (engine.getMode() !== 'idle') {
+          engine.pauseAnimation();
+          engine.setT(1);
+          setLerpT(1);
+          setLerpMode('idle');
+        }
+      }
+      return next;
+    });
+  }, []);
+
+  // Keep lerpModeRef in sync with lerpMode state (for rAF closure reads)
+  useEffect(() => { lerpModeRef.current = lerpMode; }, [lerpMode]);
 
   // Mobile sidebar drawer state
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -319,10 +370,12 @@ export default function VectorVisualizer() {
   const deleteVector = useCallback((id: string) => {
     setVectors((prev) => prev.filter((v) => v.id !== id));
     setComputedResults((prev) => prev.filter((r) => !r.label.includes(id)));
+    lerpEngineRef.current.flush();
   }, []);
 
   const updateVector = useCallback((id: string, x: number, y: number) => {
     setVectors((prev) => prev.map((v) => (v.id === id ? { ...v, x, y } : v)));
+    lerpEngineRef.current.flush();
   }, []);
 
   const updateVectorColor = useCallback((id: string, color: string) => {
@@ -374,11 +427,41 @@ export default function VectorVisualizer() {
       }
       return prevId;
     });
+    lerpEngineRef.current.flush();
   }, []);
 
   const updateMatrix = useCallback((id: string, a: number, b: number, c: number, d: number) => {
-    setMatrices((prev) => prev.map((m) => (m.id === id ? { ...m, a, b, c, d } : m)));
-  }, []);
+    // When matrix_transform mode is active, animate the matrix change
+    const engine = lerpEngineRef.current;
+    const currentAnimType = engine.getAnimationType();
+
+    if (animationsEnabled && currentAnimType === 'matrix_transform') {
+      setMatrices((prev) => {
+        const prevMatrix = prev.find((m) => m.id === id);
+        if (!prevMatrix) return prev;
+        // Don't animate if values haven't actually changed
+        if (prevMatrix.a === a && prevMatrix.b === b && prevMatrix.c === c && prevMatrix.d === d) return prev;
+
+        const next = prev.map((m) => (m.id === id ? { ...m, a, b, c, d } : m));
+        const activeIdx = prev.findIndex((m) => m.id === activeMatrixId);
+
+        engine.setupMatrixChangeAnimation(
+          vectors,
+          prev,
+          next,
+          computedResults,
+          activeIdx >= 0 ? activeIdx : 0
+        );
+        engine.startAnimation();
+        setLerpMode('animating');
+
+        return next;
+      });
+    } else {
+      setMatrices((prev) => prev.map((m) => (m.id === id ? { ...m, a, b, c, d } : m)));
+      engine.flush();
+    }
+  }, [animationsEnabled, activeMatrixId, vectors, computedResults]);
 
   const toggleMatrixActive = useCallback((id: string) => {
     setActiveMatrixId((prev) => (prev === id ? null : id));
@@ -424,10 +507,12 @@ export default function VectorVisualizer() {
   const deleteVector3D = useCallback((id: string) => {
     setVectors3D((prev) => prev.filter((v) => v.id !== id));
     setComputedResults3D((prev) => prev.filter((r) => !r.label.includes(id)));
+    lerpEngineRef.current.flush();
   }, []);
 
   const updateVector3D = useCallback((id: string, x: number, y: number, z: number) => {
     setVectors3D((prev) => prev.map((v) => (v.id === id ? { ...v, x, y, z } : v)));
+    lerpEngineRef.current.flush();
   }, []);
 
   const updateVectorColor3D = useCallback((id: string, color: string) => {
@@ -472,6 +557,7 @@ export default function VectorVisualizer() {
       }
       return prevId;
     });
+    lerpEngineRef.current.flush();
   }, []);
 
   const updateMatrix3D = useCallback(
@@ -490,6 +576,7 @@ export default function VectorVisualizer() {
       setMatrices3D((prev) =>
         prev.map((m) => (m.id === id ? { ...m, m00, m01, m02, m10, m11, m12, m20, m21, m22 } : m))
       );
+      lerpEngineRef.current.flush();
     },
     []
   );
@@ -618,6 +705,7 @@ export default function VectorVisualizer() {
               return { ...v, x: constrained.x, y: constrained.y };
             });
           });
+          lerpEngineRef.current.flush();
         }
       } else if (type === 'pan') {
         const vp = data.viewport;
@@ -686,7 +774,165 @@ export default function VectorVisualizer() {
     setHoveredVectorId3D(vectorId);
   }, []);
 
-  // ── 2D Operation handlers ──────────────────────────────────
+  
+  // ── LerpEngine: sync 2D/3D mode and throttle t/mode display ──
+  useEffect(() => {
+    lerpEngineRef.current.set3D(renderMode === '3d');
+  }, [renderMode]);
+
+  useEffect(() => {
+    let rafId: number;
+    const THROTTLE_MS = 42; // ~24fps for DOM updates
+    let lastUpdate = 0;
+
+    function syncDisplay() {
+      const engine = lerpEngineRef.current;
+      const now = performance.now();
+      if (now - lastUpdate >= THROTTLE_MS) {
+        const t = engine.getT();
+        const mode = engine.getMode();
+        if (t !== lerpTDisplayRef.current || mode !== lerpModeRef.current) {
+          lerpTDisplayRef.current = t;
+          setLerpT(t);
+          setLerpMode(mode);
+        }
+        lastUpdate = now;
+      }
+      rafId = requestAnimationFrame(syncDisplay);
+    }
+    syncDisplay();
+    return () => cancelAnimationFrame(rafId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── PlaybackBar callbacks ──────────────────────────────────
+  const handleLerpTChange = useCallback((t: number) => {
+    const engine = lerpEngineRef.current;
+    // When scrubbing in tip-to-tail mode, park the slide at 1
+    // so Vector B stays at A's tip while t controls the resultant
+    if (engine.getAnimationType() === 'tip_to_tail' && engine.getSlideProgress() < 1) {
+      engine.completeSlide();
+    }
+    engine.setT(t);
+    setLerpT(t);
+    setLerpMode(engine.getMode());
+  }, []);
+
+  const handleLerpPlay = useCallback(() => {
+    const engine = lerpEngineRef.current;
+    const mode = engine.getMode();
+    if (mode === 'manual' && engine.getAnimationType() === 'tip_to_tail' && engine.getSlideProgress() < 1) {
+      // Resume from paused slide — restart slide from current progress
+      engine.startTipToTailAnimation();
+      setLerpMode('animating_slide');
+    } else if (engine.getAnimationType() === 'matrix_transform' && !engine.hasTarget()) {
+      // No existing animation setup: animate from identity → current matrix
+      const activeIdx = matrices.findIndex((m) => m.id === activeMatrixId);
+      const idx = activeIdx >= 0 ? activeIdx : 0;
+      engine.flush();
+
+      // Set up identity → current matrix animation
+      const identityMatrices = matrices.map((m, i) => ({
+        ...m,
+        a: i === idx ? 1 : m.a,
+        b: i === idx ? 0 : m.b,
+        c: i === idx ? 0 : m.c,
+        d: i === idx ? 1 : m.d,
+      }));
+      engine.setupMatrixChangeAnimation(vectors, identityMatrices, matrices, computedResults, idx);
+      engine.startAnimation();
+      setLerpMode('animating');
+    } else {
+      engine.startAnimation();
+      setLerpMode('animating');
+    }
+  }, [matrices, activeMatrixId, vectors, computedResults]);
+
+  const handleLerpPause = useCallback(() => {
+    lerpEngineRef.current.pauseAnimation();
+    setLerpMode(lerpEngineRef.current.getMode());
+  }, []);
+
+  const handleLerpRewind = useCallback(() => {
+    lerpEngineRef.current.rewindAnimation();
+    setLerpMode('animating');
+  }, []);
+
+// ── 2D Operation handlers ──────────────────────────────────
+
+  /** Helper: add a computed result vector and trigger animation based on selected type. */
+  const addResultWithLerp2D = useCallback(
+    (label: string, resultVec: { x: number; y: number }, color: string, operationType: OperationType, operandA?: Vector2D, operandB?: Vector2D) => {
+      const engine = lerpEngineRef.current;
+
+
+      const newId = crypto.randomUUID();
+      const newResult: ComputedResult = { id: newId, label, vector: resultVec, color, operationType };
+
+      // Clear residual state from previous animation
+      engine.flush();
+
+      // Snapshot source state (current vectors/matrices/results)
+      engine.setSource2D(vectors, matrices, computedResults);
+
+      // Add the result to React state
+      setComputedResults((prev) => [...prev, newResult]);
+
+      // Set target state (with the new result included) — the new result animates from origin
+      const newResults = [...computedResults, newResult];
+      engine.setResultMeta2D(newResults);
+      engine.setTarget2D(vectors, matrices, newResults, newResults.length - 1);
+
+      // Animations disabled: jump straight to t=1
+      if (!animationsEnabled) {
+        engine.setT(1);
+        setLerpT(1);
+        setLerpMode('idle');
+        return;
+      }
+
+      // Choose animation based on type
+      const currentAnimType = engine.getAnimationType();
+
+      if (currentAnimType === 'tip_to_tail' && (operationType === 'add' || operationType === 'sub') && operandA && operandB) {
+        // Tip-to-tail: set operands and start two-phase animation
+        // For subtraction A - B = A + (-B), negate B so the sliding vector
+        // represents -B and slides to A's tip correctly
+        const bVec = operationType === 'sub'
+          ? { x: -operandB.x, y: -operandB.y }
+          : { x: operandB.x, y: operandB.y };
+        const bLabel = operationType === 'sub'
+          ? `-${operandB.name}`
+          : operandB.name;
+        engine.setTipToTailOperands(
+          { x: operandA.x, y: operandA.y },
+          bVec,
+          operandB.color,
+          bLabel
+        );
+        engine.startTipToTailAnimation();
+        setLerpMode('animating_slide');
+      } else if (currentAnimType === 'matrix_transform' && operationType === 'matMulVec') {
+        // Matrix transform: set source matrices to identity for interpolation
+        const activeIdx = matrices.findIndex((m) => m.id === activeMatrixId);
+        engine.setMatrixTransformSource(matrices, activeIdx >= 0 ? activeIdx : 0);
+        // M·v result starts at the original vector position, not origin
+        if (operandA) {
+          engine.setMatrixTransformResultSource(
+            newResults.length - 1,
+            { x: operandA.x, y: operandA.y }
+          );
+        }
+        engine.startAnimation();
+        setLerpMode('animating');
+      } else {
+        // Default: origin → result
+        engine.startAnimation();
+        setLerpMode('animating');
+      }
+    },
+    [vectors, matrices, computedResults, animationsEnabled]
+  );
 
   const handleAddOperation = useCallback(
     (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => {
@@ -695,29 +941,9 @@ export default function VectorVisualizer() {
       if (!v1 || !v2) return;
 
       if (op === 'add') {
-        const result = vec2dAdd(v1, v2);
-        setComputedResults((prev) => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            label: `${v1.name} + ${v2.name}`,
-            vector: result,
-            color: getRandomColor(),
-            operationType: 'add',
-          },
-        ]);
+        addResultWithLerp2D(`${v1.name} + ${v2.name}`, vec2dAdd(v1, v2), getRandomColor(), 'add', v1, v2);
       } else if (op === 'sub') {
-        const result = vec2dSub(v1, v2);
-        setComputedResults((prev) => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            label: `${v1.name} - ${v2.name}`,
-            vector: result,
-            color: getRandomColor(),
-            operationType: 'sub',
-          },
-        ]);
+        addResultWithLerp2D(`${v1.name} - ${v2.name}`, vec2dSub(v1, v2), getRandomColor(), 'sub', v1, v2);
       } else if (op === 'dot') {
         const value = vec2dDot(v1, v2);
         setNumericResults((prev) => [
@@ -732,7 +958,7 @@ export default function VectorVisualizer() {
         ]);
       }
     },
-    [vectors]
+    [vectors, addResultWithLerp2D]
   );
 
   const handleScalarMultiply = useCallback(
@@ -740,23 +966,15 @@ export default function VectorVisualizer() {
       const v = vectors.find((vec) => vec.id === vId);
       if (!v) return;
       const result = vec2dScalarMul(v, scalar);
-      setComputedResults((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          label: `${scalar} · ${v.name}`,
-          vector: result,
-          color: '#1d4ed8',
-          operationType: 'scalarMul',
-        },
-      ]);
+      addResultWithLerp2D(`${scalar} · ${v.name}`, result, '#1d4ed8', 'scalarMul');
     },
-    [vectors]
+    [vectors, addResultWithLerp2D]
   );
 
   const handleClearResult = useCallback((id: string) => {
     setComputedResults((prev) => prev.filter((r) => r.id !== id));
     setNumericResults((prev) => prev.filter((r) => r.id !== id));
+    lerpEngineRef.current.flush();
   }, []);
 
   const handleMatrixTransformVector = useCallback(
@@ -765,18 +983,9 @@ export default function VectorVisualizer() {
       const v = vectors.find((v) => v.id === vectorId);
       if (!matrix || !v) return;
       const result = transformPoint2D(matrix, { x: v.x, y: v.y });
-      setComputedResults((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          label: `${matrix.name} · ${v.name}`,
-          vector: result,
-          color: getRandomColor(),
-          operationType: 'matMulVec',
-        },
-      ]);
+      addResultWithLerp2D(`${matrix.name} · ${v.name}`, result, getRandomColor(), 'matMulVec', v);
     },
-    [matrices, vectors]
+    [matrices, vectors, addResultWithLerp2D]
   );
 
   // ── Promote computed result → real vector (2D) ─────────────
@@ -801,7 +1010,37 @@ export default function VectorVisualizer() {
     [vectors.length, handleClearResult]
   );
 
-  // ── 3D Operation handlers ──────────────────────────────────
+// ── 3D Operation handlers ──────────────────────────────────
+
+  /** Helper: add a 3D computed result vector and trigger LERP animation from origin → result. */
+  const addResultWithLerp3D = useCallback(
+    (label: string, resultVec: { x: number; y: number; z: number }, color: string, operationType: OperationType3D) => {
+      const engine = lerpEngineRef.current;
+
+
+      const newId = crypto.randomUUID();
+      const newResult: ComputedResult3D = { id: newId, label, vector: resultVec, color, operationType };
+
+      engine.setSource3D(vectors3D, matrices3D, computedResults3D);
+      const newResults = [...computedResults3D, newResult];
+      // Store result metadata in the engine so the render loop doesn't need
+      // to wait for React state sync to build lerpResults from engine data.
+      engine.setResultMeta3D(newResults);
+      setComputedResults3D((prev) => [...prev, newResult]);
+      engine.setTarget3D(vectors3D, matrices3D, newResults, newResults.length - 1);
+
+      if (!animationsEnabled) {
+        engine.setT(1);
+        setLerpT(1);
+        setLerpMode('idle');
+        return;
+      }
+
+      engine.startAnimation();
+      setLerpMode('animating');
+    },
+    [vectors3D, matrices3D, computedResults3D, animationsEnabled]
+  );
 
   const handleAddOperation3D = useCallback(
     (op: 'add' | 'sub' | 'dot' | 'cross', v1Id: string, v2Id: string) => {
@@ -810,29 +1049,9 @@ export default function VectorVisualizer() {
       if (!v1 || !v2) return;
 
       if (op === 'add') {
-        const result = vec3dAdd(v1, v2);
-        setComputedResults3D((prev) => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            label: `${v1.name} + ${v2.name}`,
-            vector: result,
-            color: getRandomColor(),
-            operationType: 'add',
-          },
-        ]);
+        addResultWithLerp3D(`${v1.name} + ${v2.name}`, vec3dAdd(v1, v2), getRandomColor(), 'add');
       } else if (op === 'sub') {
-        const result = vec3dSub(v1, v2);
-        setComputedResults3D((prev) => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            label: `${v1.name} - ${v2.name}`,
-            vector: result,
-            color: getRandomColor(),
-            operationType: 'sub',
-          },
-        ]);
+        addResultWithLerp3D(`${v1.name} - ${v2.name}`, vec3dSub(v1, v2), getRandomColor(), 'sub');
       } else if (op === 'dot') {
         const value = vec3dDot(v1, v2);
         setNumericResults3D((prev) => [
@@ -840,21 +1059,10 @@ export default function VectorVisualizer() {
           { id: crypto.randomUUID(), label: `${v1.name} · ${v2.name}`, value },
         ]);
       } else if (op === 'cross') {
-        // In 3D, cross product returns a VECTOR (not scalar)
-        const result = vec3dCross(v1, v2);
-        setComputedResults3D((prev) => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            label: `${v1.name} × ${v2.name}`,
-            vector: result,
-            color: getRandomColor(),
-            operationType: 'cross3d',
-          },
-        ]);
+        addResultWithLerp3D(`${v1.name} × ${v2.name}`, vec3dCross(v1, v2), getRandomColor(), 'cross3d');
       }
     },
-    [vectors3D]
+    [vectors3D, addResultWithLerp3D]
   );
 
   const handleScalarMultiply3D = useCallback(
@@ -862,23 +1070,15 @@ export default function VectorVisualizer() {
       const v = vectors3D.find((vec) => vec.id === vId);
       if (!v) return;
       const result = vec3dScalarMul(v, scalar);
-      setComputedResults3D((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          label: `${scalar} · ${v.name}`,
-          vector: result,
-          color: '#1d4ed8',
-          operationType: 'scalarMul',
-        },
-      ]);
+      addResultWithLerp3D(`${scalar} · ${v.name}`, result, '#1d4ed8', 'scalarMul');
     },
-    [vectors3D]
+    [vectors3D, addResultWithLerp3D]
   );
 
   const handleClearResult3D = useCallback((id: string) => {
     setComputedResults3D((prev) => prev.filter((r) => r.id !== id));
     setNumericResults3D((prev) => prev.filter((r) => r.id !== id));
+    lerpEngineRef.current.flush();
   }, []);
 
   const handleMatrixTransformVector3D = useCallback(
@@ -887,18 +1087,9 @@ export default function VectorVisualizer() {
       const v = vectors3D.find((v) => v.id === vectorId);
       if (!matrix || !v) return;
       const result = transformPoint3D(matrix, { x: v.x, y: v.y, z: v.z });
-      setComputedResults3D((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          label: `${matrix.name} · ${v.name}`,
-          vector: result,
-          color: getRandomColor(),
-          operationType: 'matMulVec3d',
-        },
-      ]);
+      addResultWithLerp3D(`${matrix.name} · ${v.name}`, result, getRandomColor(), 'matMulVec3d');
     },
-    [matrices3D, vectors3D]
+    [matrices3D, vectors3D, addResultWithLerp3D]
   );
 
   // ── Promote computed result → real vector (3D) ─────────────
@@ -939,6 +1130,8 @@ export default function VectorVisualizer() {
         onResetView={resetViewport}
         onToggleSidebar={() => setSidebarOpen(true)}
         is3D={is3D}
+        animationsEnabled={animationsEnabled}
+        onToggleAnimations={handleToggleAnimations}
       />
 
       {/* Sidebar */}
@@ -1029,7 +1222,9 @@ export default function VectorVisualizer() {
             eigenResult={eigenResult}
             svdResult={svdResult}
             gramSchmidtBasis={gramSchmidtBasis}
-          />
+        lerpEngine={lerpEngineRef.current}
+        lerpMode={lerpMode}
+      />
         ) : (
           <ThreeRenderer
             ref={threeRendererRef}
@@ -1043,8 +1238,20 @@ export default function VectorVisualizer() {
             canvasTheme={canvasTheme}
             visualizerStates={visualizerStates}
             visualizerArgs={visualizerArgs}
-          />
+        lerpEngine={lerpEngineRef.current}
+      />
         )}
+        {animationsEnabled && <PlaybackBar
+          t={lerpT}
+          mode={lerpMode}
+          animationType={animationType}
+          onTChange={handleLerpTChange}
+          onPlay={handleLerpPlay}
+          onPause={handleLerpPause}
+          onRewind={handleLerpRewind}
+          onAnimationTypeChange={handleAnimationTypeChange}
+          canvasTheme={canvasTheme}
+        />}
       </div>
     </div>
   );

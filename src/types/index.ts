@@ -27,6 +27,8 @@ export interface Viewport {
 }
 
 // ── ComputedResult ─────────────────────────────────────────
+export type AnimationType = 'origin_to_result' | 'tip_to_tail' | 'matrix_transform';
+
 export type OperationType = 'add' | 'sub' | 'scalarMul' | 'matMulVec';
 export type OperationType3D = OperationType | 'cross3d' | 'matMulVec3d';
 

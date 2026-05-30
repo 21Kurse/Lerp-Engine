@@ -29,8 +29,8 @@ export class SceneManager {
     const OC = OrbitControls as any;
 
     this._scene = new THREE.Scene();
-    (this._scene as any).background = new THREE.Color('#333333');
-    (this._scene as any).fog = new THREE.Fog('#333333', 10, 50);
+    (this._scene as any).background = new THREE.Color('#121212');
+    (this._scene as any).fog = new THREE.FogExp2('#121212', 0.035);
 
     // Lights for MeshPhongMaterial depth cues
     const ambient = new THREE.AmbientLight(0xffffff, 0.4);
