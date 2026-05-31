@@ -10,6 +10,7 @@ import { orthonormalize } from '../lib/math/gram-schmidt';
 import { svd2x2 } from '../lib/math/svd';
 import type { ThreeRendererHandle } from './ThreeRenderer';
 import { Sidebar } from './Sidebar/Sidebar';
+import { ComplexMappingType } from './Sidebar/ComplexConformalPresets';
 import { ExportBar } from './ExportBar';
 import { TopBar } from './TopBar/TopBar';
 import type {
@@ -255,6 +256,8 @@ export default function VectorVisualizer() {
   }, []);
 
   const [visualizerArgs, setVisualizerArgs] = useState<Record<string, string[]>>({});
+
+  const [complexMapping, setComplexMapping] = useState<ComplexMappingType>('none');
 
   // Theme
   const { theme } = useTheme();
@@ -1238,6 +1241,8 @@ export default function VectorVisualizer() {
         onToggleVisualizer={toggleVisualizer}
         visualizerArgs={visualizerArgs}
         setVisualizerArgs={setVisualizerArgs}
+        complexMapping={complexMapping}
+        setComplexMapping={setComplexMapping}
       />
 
       <ExportBar
@@ -1266,6 +1271,7 @@ export default function VectorVisualizer() {
             canvasTheme={canvasTheme}
             visualizerStates={visualizerStates}
             visualizerArgs={visualizerArgs}
+            complexMapping={complexMapping}
             eigenResult={eigenResult}
             svdResult={svdResult}
             gramSchmidtBasis={gramSchmidtBasis}

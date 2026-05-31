@@ -1,0 +1,237 @@
+{
+  "main": {
+    "id": "272e636462b6e8d5",
+    "type": "split",
+    "children": [
+      {
+        "id": "1b7447514b137f09",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e0d693dce9c6dcb8",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "src/lib/math/gram-schmidt.ts.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "gram-schmidt.ts"
+            }
+          }
+        ],
+        "stacked": true
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "e8278eb7bea9e219",
+    "type": "split",
+    "children": [
+      {
+        "id": "7cc64e13804a8231",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4cd4f106683b5c11",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "75aff46bc923fc6a",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "9b5c956d908d9ea7",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 200
+  },
+  "right": {
+    "id": "782892b1ccfcd210",
+    "type": "split",
+    "children": [
+      {
+        "id": "f77aed707b49037b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "29d20d03d288a467",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "src/lib/math/vector3d.ts.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for vector3d.ts"
+            }
+          },
+          {
+            "id": "c2332f195325ec8b",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "9fedccbbee328a62",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "b4f804332e2c3686",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "ac90f8ac2589a6ee",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          },
+          {
+            "id": "1c6e59605906dd1b",
+            "type": "leaf",
+            "state": {
+              "type": "file-properties",
+              "state": {
+                "file": "src/lib/math/gram-schmidt.ts.md"
+              },
+              "icon": "lucide-info",
+              "title": "File properties for gram-schmidt.ts"
+            }
+          }
+        ],
+        "currentTab": 5
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "graph:Open graph view": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "e0d693dce9c6dcb8",
+  "lastOpenFiles": [
+    "Current Uses.md",
+    "src/components/TopBar/TopBar.tsx.md",
+    "src/components/Sidebar/OperationsPanel.tsx.md",
+    "src/canvas/effects/FlowFieldLayer.ts.md",
+    "src/lib/math/gram-schmidt.ts.md",
+    "src/lib/math/complex.ts (tbi).md",
+    "src/lib/renderer/grid/hexToVec4.ts.md",
+    "New UX.md",
+    "Codebase.md",
+    "Official How-to.md",
+    "Project Structure.md",
+    "Framework.md",
+    "src/lib/math/matrix2x2.ts.md",
+    "src/lib/renderer/grid/formatGridLabel.ts.md",
+    "src/lib/renderer/threejs-scene-manager.ts.md",
+    "src/lib/renderer/performance.ts.md",
+    "src/lib/renderer/layers.ts.md",
+    "src/lib/renderer/grid/LabelRenderer.ts.md",
+    "src/lib/renderer/grid/niceStep.ts.md",
+    "src/lib/renderer/grid/InfiniteViewport.ts.md",
+    "src/lib/renderer/grid/GridRenderer.ts.md",
+    "src/lib/renderer/grid/gridShader.ts.md",
+    "src/lib/renderer/threejs-scene-objects.ts.md",
+    "src/lib/renderer/grid.md",
+    "src/app/page.tsx.md",
+    "src/canvas/effects/TransitionEngine.ts.md",
+    "Untitled.canvas",
+    "docs/agent-docs/templates",
+    "Untitled.base",
+    "Project Structure.md.3fb17d094916a17b7394119a854c8543.tmp",
+    "docs/agent-docs",
+    "__tests__/three",
+    "__tests__/settings",
+    "__tests__/lib/renderer/grid",
+    "__tests__/lib/renderer",
+    "__tests__/lib/math",
+    "__tests__/lib/canvas"
+  ]
+}
