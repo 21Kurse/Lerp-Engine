@@ -17,8 +17,18 @@
       "Read(//c/Users/Nix/.claude/**)",
       "Bash(ls D:/Java/ 2>/dev/null || echo \"Directory not found\")",
       "Read(//d/Java/**)",
-      "Bash(javac WizardSpellDuel.java)"
+      "Bash(javac WizardSpellDuel.java)",
+      "Bash(python3 -c \"import PyPDF2; print\\('PyPDF2 available'\\)\")",
+      "Bash(python3 -c \"import pdfplumber; print\\('pdfplumber available'\\)\")",
+      "Bash(python3)",
+      "Bash(ls \"/c/Program Files/Java/jre-1.8/bin/\" | head -5 2>/dev/null; ls \"/c/Program Files/Java/\" 2>/dev/null)",
+      "Read(//c/Program Files/Java/jre-1.8/bin//**)",
+      "Read(//c/Program Files/Java//**)",
+      "Read(//c/Program Files/**)",
+      "Read(//d//**)"
     ],
-    "additionalDirectories": ["D:\\Java"]
+    "additionalDirectories": [
+      "D:\\Java"
+    ]
   }
 }
