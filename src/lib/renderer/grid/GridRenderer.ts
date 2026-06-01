@@ -25,6 +25,8 @@ interface UniformLocations {
   bgColor: WebGLUniformLocation;
   cellSize: WebGLUniformLocation;
   minorStep: WebGLUniformLocation;
+  mappingType: WebGLUniformLocation;
+  t: WebGLUniformLocation;
 }
 
 /**
@@ -99,6 +101,8 @@ export class GridRenderer {
       bgColor: gl.getUniformLocation(this.program, 'u_bgColor')!,
       cellSize: gl.getUniformLocation(this.program, 'u_cellSize')!,
       minorStep: gl.getUniformLocation(this.program, 'u_minorStep')!,
+      mappingType: gl.getUniformLocation(this.program, 'u_mapping_type')!,
+      t: gl.getUniformLocation(this.program, 'u_t')!,
     };
 
     gl.bindVertexArray(null);
@@ -107,8 +111,14 @@ export class GridRenderer {
   /**
    * Render the grid to the canvas
    * @param viewport - Current viewport state
+   * @param mappingType - Conformal mapping type (0=None, 1=Square, 2=Exp, 3=Invert)
+   * @param t - Interpolation factor [0, 1]
    */
-  public render(viewport: { originX: number; originY: number; scale: number }): void {
+  public render(
+    viewport: { originX: number; originY: number; scale: number },
+    mappingType: number = 0,
+    t: number = 0
+  ): void {
     const gl = this.gl;
     const { uniforms } = this;
 
@@ -142,6 +152,10 @@ export class GridRenderer {
 
     const bgColor = hexToVec4(this.config.bgColor);
     gl.uniform4f(uniforms.bgColor, bgColor[0], bgColor[1], bgColor[2], bgColor[3]);
+
+    // Set conformal mapping uniforms
+    gl.uniform1i(uniforms.mappingType, mappingType);
+    gl.uniform1f(uniforms.t, t);
 
     // Calculate step sizes
     const majorStep = niceStep(viewport.scale, 100);

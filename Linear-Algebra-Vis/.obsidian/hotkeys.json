@@ -1,0 +1,8 @@
+{
+  "editor:insert-codeblock": [
+    {
+      "modifiers": ["Mod"],
+      "key": "*"
+    }
+  ]
+}

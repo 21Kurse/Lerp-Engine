@@ -12,7 +12,21 @@
       "Bash(node _fix_layers.js)",
       "Bash(node -e \"const fs=require\\('fs'\\);const c=fs.readFileSync\\('d:/Demon-Lakha-Vectors/src/lib/renderer/layers.ts','utf8'\\);const lines=c.split\\('\\\\n'\\);for\\(let i=293;i<297;i++\\)console.log\\(i+1,JSON.stringify\\(lines[i]\\)\\)\")",
       "Bash(node -e 'const fs=require\\(\"fs\"\\);let c=fs.readFileSync\\(\"src/components/CanvasRenderer.tsx\",\"utf8\"\\);const i=c.indexOf\\(\"Interpolate dragged vector\"\\);if\\(i===-1\\){console.log\\(\"NOT FOUND\"\\);process.exit\\(1\\);}console.log\\(JSON.stringify\\(c.substring\\(i,i+600\\)\\).slice\\(0,800\\)\\);')",
-      "Bash(node _fix_smoothing.mjs)"
-    ]
+      "Bash(node _fix_smoothing.mjs)",
+      "Bash(cat ~/.claude/settings.json 2>/dev/null | head -50)",
+      "Read(//c/Users/Nix/.claude/**)",
+      "Bash(ls D:/Java/ 2>/dev/null || echo \"Directory not found\")",
+      "Read(//d/Java/**)",
+      "Bash(javac WizardSpellDuel.java)",
+      "Bash(python3 -c \"import PyPDF2; print\\('PyPDF2 available'\\)\")",
+      "Bash(python3 -c \"import pdfplumber; print\\('pdfplumber available'\\)\")",
+      "Bash(python3)",
+      "Bash(ls \"/c/Program Files/Java/jre-1.8/bin/\" | head -5 2>/dev/null; ls \"/c/Program Files/Java/\" 2>/dev/null)",
+      "Read(//c/Program Files/Java/jre-1.8/bin//**)",
+      "Read(//c/Program Files/Java//**)",
+      "Read(//c/Program Files/**)",
+      "Read(//d//**)"
+    ],
+    "additionalDirectories": ["D:\\Java"]
   }
 }

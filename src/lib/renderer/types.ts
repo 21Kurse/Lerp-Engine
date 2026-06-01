@@ -39,6 +39,8 @@ export interface RenderState {
   visualizerStates?: Record<string, boolean>;
   /** Selected vector IDs for specific visualizers */
   visualizerArgs?: Record<string, string[]>;
+  /** Active conformal mapping type */
+  complexMapping?: 'none' | 'square' | 'exp' | 'invert';
   /** Pre-computed eigen-decomposition result */
   eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
   /** Pre-computed Gram-Schmidt orthonormal basis */

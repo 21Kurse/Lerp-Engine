@@ -21,6 +21,7 @@ import { VectorCard3D } from './VectorCard3D';
 import { MatrixCard3D } from './MatrixCard3D';
 import { OperationsPanel } from './OperationsPanel';
 import { ZoomControls } from './ZoomControls';
+import { ComplexConformalPresets, ComplexMappingType } from './ComplexConformalPresets';
 import { useTheme } from '../../lib/ThemeContext';
 import { needsPerformanceWarning } from '../../lib/renderer/performance';
 
@@ -95,6 +96,8 @@ interface SidebarProps {
   onToggleVisualizer: (id: string) => void;
   visualizerArgs?: Record<string, string[]>;
   setVisualizerArgs?: React.Dispatch<React.SetStateAction<Record<string, string[]>>>;
+  complexMapping: ComplexMappingType;
+  setComplexMapping: (mapping: ComplexMappingType) => void;
 }
 
 interface VisualizerArgsEditorProps {
@@ -393,6 +396,8 @@ function SidebarContent(props: SidebarProps) {
     onToggleVisualizer,
     visualizerArgs,
     setVisualizerArgs,
+    complexMapping,
+    setComplexMapping,
   } = props;
 
   const is3D = renderMode === '3d';
@@ -607,6 +612,16 @@ function SidebarContent(props: SidebarProps) {
               />
             ))}
         </div>
+
+        {/* Complex Plane Conformal Mappings (2D only) */}
+        {!is3D && (
+          <div className="px-3 pt-2">
+            <ComplexConformalPresets
+              complexMapping={complexMapping}
+              setComplexMapping={setComplexMapping}
+            />
+          </div>
+        )}
 
         {/* Operations panel — always visible */}
         <OperationsPanel
@@ -854,6 +869,8 @@ export const Sidebar = React.memo(function Sidebar({
   onToggleVisualizer,
   visualizerArgs,
   setVisualizerArgs,
+  complexMapping,
+  setComplexMapping,
 }: SidebarProps) {
   const { theme } = useTheme();
 
@@ -921,6 +938,8 @@ export const Sidebar = React.memo(function Sidebar({
     onToggleVisualizer,
     visualizerArgs,
     setVisualizerArgs,
+    complexMapping,
+    setComplexMapping,
   };
 
   return (

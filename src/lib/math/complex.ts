@@ -178,3 +178,56 @@ export function power(z: Complex, n: number): Complex {
   const newTheta = theta * n;
   return polarToCartesian(newR, newTheta);
 }
+
+// ── Zero-GC Buffer Methods ────────────────────────────────────
+
+/** Add z1 + z2 directly into Float64Array at offset */
+export function addBuf(
+  out: Float64Array,
+  offset: number,
+  re1: number,
+  im1: number,
+  re2: number,
+  im2: number
+): void {
+  out[offset] = re1 + re2;
+  out[offset + 1] = im1 + im2;
+}
+
+/** Multiply z1 * z2 directly into Float64Array at offset */
+export function multiplyBuf(
+  out: Float64Array,
+  offset: number,
+  re1: number,
+  im1: number,
+  re2: number,
+  im2: number
+): void {
+  out[offset] = re1 * re2 - im1 * im2;
+  out[offset + 1] = re1 * im2 + im1 * re2;
+}
+
+/** Square z^2 directly into Float64Array at offset */
+export function squareBuf(out: Float64Array, offset: number, re: number, im: number): void {
+  out[offset] = re * re - im * im;
+  out[offset + 1] = 2 * re * im;
+}
+
+/** Exponential e^z directly into Float64Array at offset */
+export function expBuf(out: Float64Array, offset: number, re: number, im: number): void {
+  const e_x = Math.exp(re);
+  out[offset] = e_x * Math.cos(im);
+  out[offset + 1] = e_x * Math.sin(im);
+}
+
+/** Invert 1/z directly into Float64Array at offset */
+export function invertBuf(out: Float64Array, offset: number, re: number, im: number): void {
+  const denom = re * re + im * im;
+  if (denom === 0) {
+    out[offset] = 0;
+    out[offset + 1] = 0;
+  } else {
+    out[offset] = re / denom;
+    out[offset + 1] = -im / denom;
+  }
+}

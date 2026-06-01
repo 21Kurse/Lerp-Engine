@@ -44,6 +44,7 @@ interface CanvasRendererProps {
   canvasTheme?: CanvasTheme;
   visualizerStates?: Record<string, boolean>;
   visualizerArgs?: Record<string, string[]>;
+  complexMapping?: 'none' | 'square' | 'exp' | 'invert';
   lerpEngine?: LerpEngine | null;
   lerpMode?: LerpMode;
   eigenResult?: { real: EigenPair[]; complex: ComplexEigenPair[] } | null;
@@ -87,6 +88,7 @@ export default function CanvasRenderer({
   canvasTheme,
   visualizerStates = {},
   visualizerArgs = {},
+  complexMapping = 'none',
   eigenResult,
   gramSchmidtBasis,
   svdResult,
@@ -136,6 +138,8 @@ export default function CanvasRenderer({
   // Track last-rendered viewport/theme to skip redundant WebGL grid redraws
   const lastGridViewportRef = useRef<Viewport | null>(null);
   const lastGridThemeRef = useRef<string | undefined>(undefined);
+  const lastGridMappingRef = useRef<string | null>(null);
+  const lastGridTRef = useRef<number | null>(null);
 
   // Canvas dimensions (in actual pixels, not CSS px)
   const canvasWidthRef = useRef<number>(0);
@@ -179,6 +183,11 @@ export default function CanvasRenderer({
   useEffect(() => {
     visualizerArgsRef.current = visualizerArgs;
   }, [visualizerArgs]);
+
+  const complexMappingRef = useRef(complexMapping);
+  useEffect(() => {
+    complexMappingRef.current = complexMapping;
+  }, [complexMapping]);
 
   useEffect(() => {
     eigenResultRef.current = eigenResult;
@@ -241,7 +250,16 @@ export default function CanvasRenderer({
           // Re-initialize and render grid after resize
           if (gridRendererRef.current) {
             gridRendererRef.current.initialize();
-            gridRendererRef.current.render(viewportRef.current);
+
+            const mappingStr = complexMappingRef.current ?? 'none';
+            let mappingTypeInt = 0;
+            if (mappingStr === 'square') mappingTypeInt = 1;
+            else if (mappingStr === 'exp') mappingTypeInt = 2;
+            else if (mappingStr === 'invert') mappingTypeInt = 3;
+            const engine = lerpEngineRef.current;
+            const t = engine ? engine.getT() : 1;
+
+            gridRendererRef.current.render(viewportRef.current, mappingTypeInt, t);
           }
         }
 
@@ -418,6 +436,7 @@ export default function CanvasRenderer({
       canvasTheme: canvasThemeRef.current,
       visualizerStates: visualizerStatesRef.current,
       visualizerArgs: visualizerArgsRef.current,
+      complexMapping: complexMappingRef.current,
       eigenResult: eigenResultRef.current,
       gramSchmidtBasis: gramSchmidtBasisRef.current,
       svdResult: svdResultRef.current,
@@ -435,14 +454,29 @@ export default function CanvasRenderer({
         (canvasThemeRef.current?.canvasBg ?? '') + (canvasThemeRef.current?.gridMinor ?? '');
       const vpChanged = lastGridViewportRef.current !== vp;
       const themeChanged = lastGridThemeRef.current !== themeKey;
-      if (vpChanged || themeChanged) {
+
+      const mappingStr = state.complexMapping ?? 'none';
+      let mappingTypeInt = 0;
+      if (mappingStr === 'square') mappingTypeInt = 1;
+      else if (mappingStr === 'exp') mappingTypeInt = 2;
+      else if (mappingStr === 'invert') mappingTypeInt = 3;
+
+      const engine = lerpEngineRef.current;
+      const t = engine ? engine.getT() : 1;
+
+      const mappingChanged = lastGridMappingRef.current !== mappingStr;
+      const tChanged = lastGridTRef.current !== t;
+
+      if (vpChanged || themeChanged || mappingChanged || (tChanged && mappingTypeInt > 0)) {
         gridRendererRef.current.setConfig({
           bgColor: canvasThemeRef.current?.canvasBg ?? '#1a202c',
           lineColor: canvasThemeRef.current?.gridMinor ?? '#4a5568',
         });
-        gridRendererRef.current.render(vp);
+        gridRendererRef.current.render(vp, mappingTypeInt, t);
         lastGridViewportRef.current = vp;
         lastGridThemeRef.current = themeKey;
+        lastGridMappingRef.current = mappingStr;
+        lastGridTRef.current = t;
       }
     }
 
