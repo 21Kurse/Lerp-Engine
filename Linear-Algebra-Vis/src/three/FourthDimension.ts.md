@@ -1,19 +1,19 @@
 ---
 aliases:
-- FourthDimension.ts
+  - FourthDimension.ts
 tags:
-- blueprint
-- threejs
-- 3d
-- visualizer
-- geometry
-- 4d
-- tesseract
-- projection
+  - blueprint
+  - threejs
+  - 3d
+  - visualizer
+  - geometry
+  - 4d
+  - tesseract
+  - projection
 type: file
 related:
-- '[[ComplexPlane3D.ts]]'
-- '[[vector3d.ts]]'
+  - '[[ComplexPlane3D.ts]]'
+  - '[[vector3d.ts]]'
 tests: []
 tested_by: []
 ---
@@ -67,6 +67,7 @@ project4Dto2D(point: Vector4D): ProjectedPoint & { original: Vector4D } {
 ```
 
 _Code Annotations:_
+
 - `project4Dto3D` applies stereographic scaling `d/(d+w)` to each spatial coordinate; orthographic mode simply drops the w component.
 - `project3Dto2D` applies a second perspective division `d/(d+z)` and then offsets/scales to canvas coordinates; the returned `scale` field encodes depth for size-cue rendering.
 - `project4Dto2D` chains both stages, preserving the original 4D vertex for downstream lookups.
@@ -110,6 +111,7 @@ rotate4D(point: Vector4D, rotations?: Rotation4D[]): Vector4D {
 ```
 
 _Code Annotations:_
+
 - `rotate4D` applies each rotation in sequence to the mutable `{x, y, z, w}` accumulator. Each case is a 2D rotation constrained to one of the six coordinate planes.
 - The XW, YW, ZW planes are the "4D-only" rotations — they mix the w-axis with a spatial axis, producing isoclinic rotation with no 3D analog.
 
@@ -185,6 +187,7 @@ createWSlider(options?: {
 ```
 
 _Code Annotations:_
+
 - `createTesseract` uses bitwise tricks: each of the 16 vertices is enumerated by bits 0–3 mapping to x/y/z/w sign choices, producing all $(\pm 1)^4$ combinations.
 - `createTesseractEdges` connects vertices differing in exactly one coordinate (Hamming distance = 1), yielding the 32 edges of a hypercube.
 - `createWSlider` builds a DOM range input and wires its `input` event to update `this.config.wSlice` and invoke the caller's `onChange` callback.
@@ -201,14 +204,14 @@ A w-slice at $w = w_0$ is the 3D intersection of the 4D object with the hyperpla
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `rotXW(θ)` / `rotYW(θ)` / `rotZW(θ)` | 4D w-axis rotation matrices |
-| `rotXY(θ)` / `rotXZ(θ)` / `rotYZ(θ)` | 4D spatial rotation matrices |
-| `createTesseract()` | Generate 16 vertices + 32 edges |
-| `project4Dto3D(v4, d)` | Stereographic 4D→3D projection |
-| `computeCrossSection(verts, edges, w)` | W-slice cross-section |
-| `createWSlider()` | DOM slider for w-value control |
+| Method                                 | Description                     |
+| -------------------------------------- | ------------------------------- |
+| `rotXW(θ)` / `rotYW(θ)` / `rotZW(θ)`   | 4D w-axis rotation matrices     |
+| `rotXY(θ)` / `rotXZ(θ)` / `rotYZ(θ)`   | 4D spatial rotation matrices    |
+| `createTesseract()`                    | Generate 16 vertices + 32 edges |
+| `project4Dto3D(v4, d)`                 | Stereographic 4D→3D projection  |
+| `computeCrossSection(verts, edges, w)` | W-slice cross-section           |
+| `createWSlider()`                      | DOM slider for w-value control  |
 
 ## System Dependencies
 

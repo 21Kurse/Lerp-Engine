@@ -1,17 +1,17 @@
 ---
 aliases:
-- niceStep.ts
+  - niceStep.ts
 tags:
-- blueprint
-- renderer
-- grid
-- 1-2-5
-- algorithm
+  - blueprint
+  - renderer
+  - grid
+  - 1-2-5
+  - algorithm
 type: file
 related:
-- '[[GridRenderer.ts]]'
-- '[[LabelRenderer.ts]]'
-- '[[AdaptiveGrid.ts]]'
+  - '[[GridRenderer.ts]]'
+  - '[[LabelRenderer.ts]]'
+  - '[[AdaptiveGrid.ts]]'
 tests: []
 tested_by: []
 ---
@@ -30,6 +30,7 @@ tested_by: []
 `niceStep(rawStep: number): number` takes a "raw" spacing (the ideal pixel distance between grid lines divided by zoom) and returns a "nice" step value from the set $\{1, 2, 5\} \times 10^k$ for integer $k$.
 
 Steps:
+
 1. Compute exponent: `exponent = Math.floor(Math.log10(rawStep))`
 2. Compute fraction: `fraction = rawStep / 10**exponent`
 3. Round to nice number: if `fraction ≤ 1` → 1; `≤ 2` → 2; `≤ 5` → 5; else → 10
@@ -62,6 +63,7 @@ export function niceStep(scale: number, targetPixelSpacing: number = 100): numbe
 ```
 
 _Code Annotations:_
+
 - Guard clause returns `1` for invalid scales (zero, negative, NaN, Infinity) — prevents `Math.log10` from producing `-Infinity` or `NaN`.
 - Thresholds `< 1.5, < 3.5, < 7.5` are the midpoints between the nice numbers (1, 2, 5, 10), minimizing the maximum rounding error.
 
@@ -77,8 +79,8 @@ The set $\{1, 2, 5\} \times 10^k$ covers all orders of magnitude with at most a 
 
 ## Key Functions
 
-| Function | Description |
-|---|---|
+| Function            | Description                        |
+| ------------------- | ---------------------------------- |
 | `niceStep(rawStep)` | Compute nearest 1-2-5 grid spacing |
 
 ## System Dependencies

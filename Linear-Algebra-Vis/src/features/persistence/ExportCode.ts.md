@@ -1,20 +1,20 @@
 ---
 aliases:
-- ExportCode.ts
+  - ExportCode.ts
 tags:
-- blueprint
-- feature
-- persistence
-- export
-- code-generation
-- python
-- numpy
-- sympy
-- glsl
+  - blueprint
+  - feature
+  - persistence
+  - export
+  - code-generation
+  - python
+  - numpy
+  - sympy
+  - glsl
 type: file
 related:
-- '[[matrix2x2.ts]]'
-- '[[vector2d.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[vector2d.ts]]'
 tests: []
 tested_by: []
 ---
@@ -85,6 +85,7 @@ private exportMatricesPython(matrices: Matrix3x3[]): CodeExportResult {
 ```
 
 _Code Annotations:_
+
 - `exportVectorsPython` branches on `pythonFormat` (numpy/sympy/plain) to select the import and constructor style (`np.array` vs `Matrix` vs plain list).
 - `exportMatricesPython` uses the shared `formatMatrix` helper to produce a 2D array of rounded values, then emits row-by-row into `np.array([...])`.
 - The `is3D` check via `'z' in vector` distinguishes 2D from 3D vectors at runtime.
@@ -152,6 +153,7 @@ private exportMatricesGLSL(matrices: Matrix3x3[]): CodeExportResult {
 ```
 
 _Code Annotations:_
+
 - GLSL vectors use the configured `glslPrecision` qualifier (`lowp`/`mediump`/`highp`) before each declaration.
 - `exportMatricesGLSL` transposes row-major `formatMatrix` output into column-major GLSL `mat3(col0, col1, col2)` — note the index swap `[row][col]` → `vec3([0][col], [1][col], [2][col])`.
 - GLSL uses `vector.id` directly as the variable name (no sanitization beyond what the user provides).
@@ -203,6 +205,7 @@ private getValidIdentifier(name: string | undefined, id: string, prefix: string)
 ```
 
 _Code Annotations:_
+
 - `formatNumber` uses `Math.pow(10, precision)` scaling to round, then `toString()` — trailing zeros are naturally stripped by JS number-to-string conversion.
 - `formatMatrix` returns a 3x3 nested array of pre-rounded numbers, consumed by both Python and GLSL exporters.
 - `getValidIdentifier` applies the regex `/[^a-zA-Z0-9_]/g` to strip special chars, then prepends `prefix_` if the result would start with a digit (invalid in Python/GLSL).
@@ -215,15 +218,15 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
+| Method                    | Description                           |
+| ------------------------- | ------------------------------------- |
 | `generate(state, format)` | Generate code string for given format |
-| `toNumPy(state)` | NumPy-flavored Python export |
-| `toSymPy(state)` | SymPy symbolic Python export |
-| `toPlainPython(state)` | Dependency-free Python export |
-| `toGLSL(state)` | GLSL shader code export |
-| `setConfig(partial)` | Update configuration |
-| `getConfig()` | Read current configuration |
+| `toNumPy(state)`          | NumPy-flavored Python export          |
+| `toSymPy(state)`          | SymPy symbolic Python export          |
+| `toPlainPython(state)`    | Dependency-free Python export         |
+| `toGLSL(state)`           | GLSL shader code export               |
+| `setConfig(partial)`      | Update configuration                  |
+| `getConfig()`             | Read current configuration            |
 
 ## System Dependencies
 

@@ -1,18 +1,18 @@
 ---
 aliases:
-- index.ts
-- types/index.ts
+  - index.ts
+  - types/index.ts
 tags:
-- blueprint
-- types
-- type-definitions
-- core
+  - blueprint
+  - types
+  - type-definitions
+  - core
 type: file
 related:
-- '[[vector2d.ts]]'
-- '[[matrix2x2.ts]]'
-- '[[vector3d.ts]]'
-- '[[matrix3x3.ts]]'
+  - '[[vector2d.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[vector3d.ts]]'
+  - '[[matrix3x3.ts]]'
 tests: []
 tested_by: []
 ---
@@ -65,14 +65,21 @@ export interface Vector3D {
 export interface Matrix3x3 {
   readonly id: string;
   readonly name: string;
-  readonly m00: number; readonly m01: number; readonly m02: number;
-  readonly m10: number; readonly m11: number; readonly m12: number;
-  readonly m20: number; readonly m21: number; readonly m22: number;
+  readonly m00: number;
+  readonly m01: number;
+  readonly m02: number;
+  readonly m10: number;
+  readonly m11: number;
+  readonly m12: number;
+  readonly m20: number;
+  readonly m21: number;
+  readonly m22: number;
   readonly color: string;
 }
 ```
 
 _Code Annotations:_
+
 - All core types carry `readonly` properties and co-located identity fields (`id`, `name`, `color`) so the UI can decorate objects without separate lookup maps.
 - `Matrix2x2` uses named entries `a,b,c,d` (row-major: top row a,b; bottom row c,d) instead of a nested array, avoiding row/column-major ambiguity.
 - `Matrix3x3` uses zero-indexed `mRC` naming (row R, column C) for the 3x3 case where single-letter names would be unwieldy.
@@ -127,6 +134,7 @@ export interface EigenResult {
 ```
 
 _Code Annotations:_
+
 - `ComputedResult` stores both the computed vector (`{x, y}`) and a display `label` (e.g. "a + b"), avoiding re-derivation of format strings on re-render.
 - `EigenResult` separates real eigenvalue/vector pairs from complex-conjugate pairs that have no spatial eigenvector in R^2.
 - `NumericResult` is a scalar result (dot product, determinant, etc.) pairing a numeric value with a human-readable label.
@@ -170,6 +178,7 @@ export function nextMatrixName(index: number): string {
 ```
 
 _Code Annotations:_
+
 - `VECTOR_COLORS` and `MATRIX_COLORS` are fixed palettes used for round-robin color assignment when the user adds a new object without specifying a color.
 - `nextVectorName` maps index 0→"v₁", 1→"v₂", etc. using Unicode subscript digits for clean typographic display.
 - `nextMatrixName` cycles through uppercase ASCII A–Z (charCode 65+), wrapping via modulo 26.
@@ -186,19 +195,19 @@ Vector names follow the lowercase convention ($\vec{a}, \vec{b}, \vec{c}$) while
 
 ## Key Types & Constants
 
-| Type / Constant | Description |
-|---|---|
-| `Vector2D` | 2D vector with optional name/color |
-| `Matrix2x2` | 2×2 matrix with named entries a–d |
-| `Vector3D` / `Matrix3x3` | 3D extensions |
-| `Viewport` | Camera center + zoom |
-| `ComputedResult` | Paired numeric + formatted result |
-| `EigenPair` / `ComplexEigenPair` | Eigenvalue + optional eigenvector |
-| `NumericResult` | Discriminated scalar/vector/matrix union |
-| `RenderMode` | `'2d'` or `'3d'` |
-| `VECTOR_COLORS` / `MATRIX_COLORS` | Default 5-color palettes |
-| `MAX_VECTORS` / `MAX_MATRICES` | Session object caps |
-| `nextVectorName(n)` / `nextMatrixName(n)` | Auto-naming helpers |
+| Type / Constant                           | Description                              |
+| ----------------------------------------- | ---------------------------------------- |
+| `Vector2D`                                | 2D vector with optional name/color       |
+| `Matrix2x2`                               | 2×2 matrix with named entries a–d        |
+| `Vector3D` / `Matrix3x3`                  | 3D extensions                            |
+| `Viewport`                                | Camera center + zoom                     |
+| `ComputedResult`                          | Paired numeric + formatted result        |
+| `EigenPair` / `ComplexEigenPair`          | Eigenvalue + optional eigenvector        |
+| `NumericResult`                           | Discriminated scalar/vector/matrix union |
+| `RenderMode`                              | `'2d'` or `'3d'`                         |
+| `VECTOR_COLORS` / `MATRIX_COLORS`         | Default 5-color palettes                 |
+| `MAX_VECTORS` / `MAX_MATRICES`            | Session object caps                      |
+| `nextVectorName(n)` / `nextMatrixName(n)` | Auto-naming helpers                      |
 
 ## System Dependencies
 

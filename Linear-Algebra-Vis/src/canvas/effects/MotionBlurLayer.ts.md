@@ -1,17 +1,17 @@
 ---
 aliases:
-- MotionBlurLayer.ts
+  - MotionBlurLayer.ts
 tags:
-- blueprint
-- canvas
-- effects
-- motion-blur
-- trail
-- animation
+  - blueprint
+  - canvas
+  - effects
+  - motion-blur
+  - trail
+  - animation
 type: file
 related:
-- '[[FlowFieldLayer.ts]]'
-- '[[PostProcessingLayer.ts]]'
+  - '[[FlowFieldLayer.ts]]'
+  - '[[PostProcessingLayer.ts]]'
 tests: []
 tested_by: []
 ---
@@ -72,6 +72,7 @@ update(): void {
 ```
 
 _Code Annotations:_
+
 - `addTrail` creates a new trail entry on first sight, computes velocity from the delta to the previous point, and trims via FIFO when the buffer exceeds `maxLength`.
 - `removeTrail` simply deletes the Map entry; `update` iterates all trails backwards (splice-safe), decays each point's age by `decayRate`, and removes expired points and empty trails.
 
@@ -117,6 +118,7 @@ render(): void {
 ```
 
 _Code Annotations:_
+
 - Each trail with fewer than 2 points is skipped (not enough to draw a line).
 - Alpha is derived from `point.age` (1 = newest, 0 = expired), clamped to `minAlpha` so even old segments remain faintly visible.
 - Line width scales with alpha (`2 * alpha`), producing a natural taper effect where the trail thins as it fades.
@@ -167,6 +169,7 @@ renderGradient(): void {
 ```
 
 _Code Annotations:_
+
 - `renderGradient` draws each segment independently with its own `createLinearGradient`, transitioning from the trail color at the current alpha to fully transparent at the next point.
 - This per-segment gradient approach produces smoother fade-out than the flat-alpha `render` method, at the cost of more gradient object allocations per frame.
 - The color manipulation uses regex replacement on `rgba(...)` strings: stripping the existing alpha, then reinserting the age-derived value.
@@ -179,13 +182,13 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
+| Method                           | Description                     |
+| -------------------------------- | ------------------------------- |
 | `addPoint(id, x, y, timestamp?)` | Record trail point for a vector |
-| `clearTrail(id?)` | Remove trail (specific or all) |
-| `setMaxAge(ms)` | Set trail persistence duration |
-| `setTrailWidth(px)` | Set trail line width |
-| `render(ctx, currentTime)` | Draw all gradient trails |
+| `clearTrail(id?)`                | Remove trail (specific or all)  |
+| `setMaxAge(ms)`                  | Set trail persistence duration  |
+| `setTrailWidth(px)`              | Set trail line width            |
+| `render(ctx, currentTime)`       | Draw all gradient trails        |
 
 ## System Dependencies
 

@@ -1,18 +1,18 @@
 ---
 aliases:
-- ShareUrl.ts
+  - ShareUrl.ts
 tags:
-- blueprint
-- feature
-- persistence
-- export
-- url
-- sharing
-- base64
-- state-encoding
+  - blueprint
+  - feature
+  - persistence
+  - export
+  - url
+  - sharing
+  - base64
+  - state-encoding
 type: file
 related:
-- '[[LocalStorageSync.ts]]'
+  - '[[LocalStorageSync.ts]]'
 tests: []
 tested_by: []
 ---
@@ -64,6 +64,7 @@ private safeBase64Encode(str: string): string {
 ```
 
 _Code Annotations:_
+
 - `encodeState` conditionally compacts via `compactState` when `minify` is enabled, then Base64-encodes the JSON string.
 - `decodeState` detects compact keys (`v`, `m`, `t`, `s`, `view`) in the parsed object to decide whether to run `expandState` — this allows decoding both compact and non-compact URLs.
 - `safeBase64Encode` handles Unicode by first `encodeURIComponent`-encoding the string, then converting percent-encoded hex pairs back to raw bytes before `btoa()` — this avoids `DOMException` on non-Latin1 characters.
@@ -83,6 +84,7 @@ Base64 URL encoding allows the entire application state to live in a URL, enabli
 ### The Logic
 
 `buildUrl(state, mode?)` supports two placement strategies:
+
 - **Hash mode** (`'#'`): `https://app.com/#<base64>` — state in the fragment, never sent to server
 - **Query mode** (`'?'`): `https://app.com/?state=<base64>` — state in query string, cacheable by CDNs
 
@@ -132,6 +134,7 @@ parseCurrentUrl(): ShareableState | null {
 ```
 
 _Code Annotations:_
+
 - `generateUrl` appends the encoded state as either a hash fragment (`#key=value`) or query parameter (`?key=value` / `&key=value` if a `?` already exists).
 - `parseUrl` delegates to `extractEncodedState` which uses regex to pull the value from either the hash or query portion of an arbitrary URL string.
 - `parseCurrentUrl` checks `window.location.hash` first (hash mode is default), then falls back to `window.location.search` via `URLSearchParams` — handles both placement modes transparently.
@@ -210,6 +213,7 @@ expandState(compact: Record<string, unknown>): ShareableState {
 ```
 
 _Code Annotations:_
+
 - `compactState` converts verbose keyed objects into positional arrays: a vector `{ id, x, y, z?, color? }` becomes `[id, x, y, z?, color?]`, eliminating all property-name overhead.
 - Settings compaction only includes values that differ from defaults — `showGrid: true` (the default) is omitted entirely, further shrinking the payload.
 - `expandState` reconstructs the full `ShareableState` by mapping positional array indices back to named properties, using `??` defaults for any missing optional fields.
@@ -223,15 +227,15 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `encode(state)` | Serialize + compact + Base64 encode state |
-| `decode(urlString)` | Base64 decode + expand + deserialize state |
-| `buildUrl(state, mode?)` | Construct full shareable URL |
-| `parseUrl(url)` | Extract and decode state from URL |
-| `checkUrlLength(encoded)` | Validate URL length against limit |
-| `truncateForUrl(state)` | Strip non-essential data to reduce size |
-| `getConfig()` / `setConfig(partial)` | Configuration access |
+| Method                               | Description                                |
+| ------------------------------------ | ------------------------------------------ |
+| `encode(state)`                      | Serialize + compact + Base64 encode state  |
+| `decode(urlString)`                  | Base64 decode + expand + deserialize state |
+| `buildUrl(state, mode?)`             | Construct full shareable URL               |
+| `parseUrl(url)`                      | Extract and decode state from URL          |
+| `checkUrlLength(encoded)`            | Validate URL length against limit          |
+| `truncateForUrl(state)`              | Strip non-essential data to reduce size    |
+| `getConfig()` / `setConfig(partial)` | Configuration access                       |
 
 ## System Dependencies
 

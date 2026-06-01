@@ -1,16 +1,16 @@
 ---
 aliases:
-- ComplexPlane.ts
+  - ComplexPlane.ts
 tags:
-- blueprint
-- feature
-- geometry
-- complex-analysis
-- canvas-2d
-- argand
+  - blueprint
+  - feature
+  - geometry
+  - complex-analysis
+  - canvas-2d
+  - argand
 type: file
 related:
-- '[[ComplexPlane3D.ts]]'
+  - '[[ComplexPlane3D.ts]]'
 tests: []
 tested_by: []
 ---
@@ -258,12 +258,12 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|--------|-------------|
-| `addPoint(real, imag, label?)` | Add a complex number to the plot |
-| `clearPoints()` / `setPoints(points)` | Manage point collection |
-| `getPointResult(index)` | Compute magnitude and phase for a point |
-| `render()` | Draw the full Argand plane visualization |
+| Method                                | Description                              |
+| ------------------------------------- | ---------------------------------------- |
+| `addPoint(real, imag, label?)`        | Add a complex number to the plot         |
+| `clearPoints()` / `setPoints(points)` | Manage point collection                  |
+| `getPointResult(index)`               | Compute magnitude and phase for a point  |
+| `render()`                            | Draw the full Argand plane visualization |
 
 ## System Dependencies
 

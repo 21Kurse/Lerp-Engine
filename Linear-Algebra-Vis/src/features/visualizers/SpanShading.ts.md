@@ -1,18 +1,18 @@
 ---
 aliases:
-- SpanShading.ts
+  - SpanShading.ts
 tags:
-- blueprint
-- feature
-- geometry
-- linear-algebra
-- span
-- linear-combination
-- canvas-2d
+  - blueprint
+  - feature
+  - geometry
+  - linear-algebra
+  - span
+  - linear-combination
+  - canvas-2d
 type: file
 related:
-- '[[vector2d.ts]]'
-- '[[DeterminantGeometry.ts]]'
+  - '[[vector2d.ts]]'
+  - '[[DeterminantGeometry.ts]]'
 tests: []
 tested_by: []
 ---
@@ -219,11 +219,11 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|--------|-------------|
-| `setVectors(v1, v2)` | Set the two spanning vectors |
-| `getResult()` | Get area and linear independence status |
-| `render()` | Draw grid, span region, and spanning vectors |
+| Method               | Description                                  |
+| -------------------- | -------------------------------------------- |
+| `setVectors(v1, v2)` | Set the two spanning vectors                 |
+| `getResult()`        | Get area and linear independence status      |
+| `render()`           | Draw grid, span region, and spanning vectors |
 
 ## System Dependencies
 

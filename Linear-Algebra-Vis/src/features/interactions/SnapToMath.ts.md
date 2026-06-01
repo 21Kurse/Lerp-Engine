@@ -1,19 +1,19 @@
 ---
 aliases:
-- SnapToMath.ts
+  - SnapToMath.ts
 tags:
-- blueprint
-- feature
-- linear-algebra
-- interaction
-- snapping
-- magnetic
-- axes
-- grid
+  - blueprint
+  - feature
+  - linear-algebra
+  - interaction
+  - snapping
+  - magnetic
+  - axes
+  - grid
 type: file
 related:
-- '[[MultiSelect.ts]]'
-- '[[AdaptiveGrid.ts]]'
+  - '[[MultiSelect.ts]]'
+  - '[[AdaptiveGrid.ts]]'
 tests: []
 tested_by: []
 ---
@@ -30,6 +30,7 @@ tested_by: []
 ### The Logic
 
 `findSnapTargets(x, y, vectors?, matrices?)` evaluates all enabled snap sources in order:
+
 1. **Origin:** distance $\sqrt{x^2 + y^2} < \text{threshold}$
 2. **X-axis:** $|y| < \text{threshold}$ → snap to ${(x, 0)}$
 3. **Y-axis:** $|x| < \text{threshold}$ → snap to ${(0, y)}$
@@ -104,6 +105,7 @@ snap(x: number, y: number, vectors?, matrices?): SnapResult {
 ```
 
 _Code Annotations:_
+
 - Grid snap uses the Voronoi formula `round(x / interval) * interval` — each point maps to its nearest grid multiple.
 - The `0.001` epsilon in the grid check prevents snapping when already exactly on a grid line (would produce a distance ≈ 0 and dominate results pointlessly).
 - Results are distance-sorted so `targets[0]` is always the closest snap — no fixed priority order needed.
@@ -157,6 +159,7 @@ private hideFeedback(): void {
 ```
 
 _Code Annotations:_
+
 - `translate(-50%, -50%)` centers the dot on the snap point anchor — without it, the top-left corner of the 8px square would sit at the snap coordinate instead of the center.
 - `pointerEvents: 'none'` ensures the feedback dot doesn't capture mouse events that would interfere with the ongoing drag.
 - `showFeedback` / `hideFeedback` toggle `display` only (no removal/re-creation) — lightweight for high-frequency drag events.
@@ -214,6 +217,7 @@ setGridParams(originX: number, originY: number, scale: number): void {
 ```
 
 _Code Annotations:_
+
 - `snapToGrid` snaps both X and Y to grid intersections simultaneously, unlike the general `snap()` which considers each axis independently (snap to X grid line OR Y grid line).
 - `snapToGrid` uses Manhattan distance (`abs(x-snapX) + abs(y-snapY)`) for the snap target's distance field rather than Euclidean — adequate for prioritization since it's only compared against other grid results.
 - `snapToOrigin` always returns (0,0) regardless of distance or threshold — it's a force-snap used for "double-click to reset" interactions.
@@ -226,15 +230,15 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `snap(x, y, vectors?, matrices?)` | Full snap to nearest target |
-| `snapToGrid(x, y)` | Grid-only snap |
-| `snapToOrigin(x, y)` | Force snap to origin |
-| `findSnapTargets(x, y, ...)` | List all targets within threshold |
-| `setGridParams(originX, originY, scale)` | Configure coordinate mapping |
-| `setEnabled(bool)` / `toggleEnabled()` | Toggle snapping |
-| `getConfig()` / `setConfig(partial)` | Configuration access |
+| Method                                   | Description                       |
+| ---------------------------------------- | --------------------------------- |
+| `snap(x, y, vectors?, matrices?)`        | Full snap to nearest target       |
+| `snapToGrid(x, y)`                       | Grid-only snap                    |
+| `snapToOrigin(x, y)`                     | Force snap to origin              |
+| `findSnapTargets(x, y, ...)`             | List all targets within threshold |
+| `setGridParams(originX, originY, scale)` | Configure coordinate mapping      |
+| `setEnabled(bool)` / `toggleEnabled()`   | Toggle snapping                   |
+| `getConfig()` / `setConfig(partial)`     | Configuration access              |
 
 ## System Dependencies
 

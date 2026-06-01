@@ -27,8 +27,6 @@
       "Read(//c/Program Files/**)",
       "Read(//d//**)"
     ],
-    "additionalDirectories": [
-      "D:\\Java"
-    ]
+    "additionalDirectories": ["D:\\Java"]
   }
 }

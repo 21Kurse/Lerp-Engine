@@ -1,17 +1,17 @@
 ---
 aliases:
-- LocalStorageSync.ts
+  - LocalStorageSync.ts
 tags:
-- blueprint
-- feature
-- persistence
-- storage
-- local-storage
-- auto-save
-- migration
+  - blueprint
+  - feature
+  - persistence
+  - storage
+  - local-storage
+  - auto-save
+  - migration
 type: file
 related:
-- '[[ShareUrl.ts]]'
+  - '[[ShareUrl.ts]]'
 tests: []
 tested_by: []
 ---
@@ -85,6 +85,7 @@ forceSave(state: WorkspaceState): void {
 ```
 
 _Code Annotations:_
+
 - `saveState` clears any pending timer before setting a new one, so rapid successive calls (e.g., during drag) coalesce into a single write after the debounce window.
 - When `autoSave` is disabled, `saveState` still updates `currentState` and fires `onStateChange`, but skips `localStorage.setItem` entirely.
 - `forceSave` cancels the pending debounce timer and writes synchronously — critical for `beforeunload` where async operations are not guaranteed to complete.
@@ -165,6 +166,7 @@ private migrateState(
 ```
 
 _Code Annotations:_
+
 - `restoreState` first checks for SSR safety (`typeof window === 'undefined'`), then reads/parses the stored JSON, and triggers migration when `parsed.version < this.config.version`.
 - `migrateState` walks the migration chain incrementally: it looks up a migration for `currentVersion`, applies it, and increments. A missing migration or a thrown error breaks the chain — the state is returned as-is from the last successful step.
 - The `while` loop ensures every intermediate version is applied in order (V0→V1→V2→...), not a direct jump.
@@ -230,6 +232,7 @@ destroy(): void {
 ```
 
 _Code Annotations:_
+
 - `clearState` removes only the key matching `storageKey` (not all localStorage), and resets `currentState` to null.
 - `hasState` simply checks for key existence — a lightweight way to test if any state has ever been persisted.
 - `getLastSavedTime` retrieves the `timestamp` from the `StoredState` header without fully restoring the state, useful for UI displays like "Last saved 2 minutes ago".
@@ -243,14 +246,14 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `autoSave(state)` | Debounced save (resets timer) |
-| `forceSave(state)` | Immediate synchronous save |
-| `load()` | Load and migrate state from storage |
-| `getStorageSize()` | Estimate bytes used in localStorage |
-| `clear()` | Remove all stored data for prefix |
-| `getConfig()` / `setConfig(partial)` | Configuration access |
+| Method                               | Description                         |
+| ------------------------------------ | ----------------------------------- |
+| `autoSave(state)`                    | Debounced save (resets timer)       |
+| `forceSave(state)`                   | Immediate synchronous save          |
+| `load()`                             | Load and migrate state from storage |
+| `getStorageSize()`                   | Estimate bytes used in localStorage |
+| `clear()`                            | Remove all stored data for prefix   |
+| `getConfig()` / `setConfig(partial)` | Configuration access                |
 
 ## System Dependencies
 

@@ -1,17 +1,17 @@
 ---
 aliases:
-- gridShader.ts
+  - gridShader.ts
 tags:
-- blueprint
-- renderer
-- shader
-- glsl
-- webgl
-- conformal
+  - blueprint
+  - renderer
+  - shader
+  - glsl
+  - webgl
+  - conformal
 type: file
 related:
-- '[[GridRenderer.ts]]'
-- '[[hexToVec4.ts]]'
+  - '[[GridRenderer.ts]]'
+  - '[[hexToVec4.ts]]'
 tests: []
 tested_by: []
 ---
@@ -47,6 +47,7 @@ export const vertexShaderSource = [
 ```
 
 _Code Annotations:_
+
 - GLSL ES 3.0 requires `#version 300 es` at line 1; `in`/`out` replace `attribute`/`varying` from ES 1.0.
 - `a_texCoord` is passed through unchanged — the fragment shader uses it to compute per-pixel world position.
 
@@ -115,6 +116,7 @@ export const fragmentShaderSource = [
 ```
 
 _Code Annotations:_
+
 - `gridLine()` computes the perpendicular distance from `worldPos` to the nearest grid line at `stepSize` intervals.
 - Each inverse function operates on `vec2` representing a complex number; `mix(worldPos, inverse(worldPos), u_t)` smoothly transitions between mapped and unmapped grids.
 
@@ -136,7 +138,9 @@ Conformal maps preserve angles — meaning grid lines that cross at 90° in the 
 
 ```typescript
 export function createShader(
-  gl: WebGL2RenderingContext, type: number, source: string
+  gl: WebGL2RenderingContext,
+  type: number,
+  source: string
 ): WebGLShader {
   const shader = gl.createShader(type);
   if (!shader) throw new Error('Failed to create shader');
@@ -151,7 +155,9 @@ export function createShader(
 }
 
 export function createProgram(
-  gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: string
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string
 ): WebGLProgram {
   const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexSource);
   const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
@@ -176,6 +182,7 @@ export function createGridProgram(gl: WebGL2RenderingContext): WebGLProgram {
 ```
 
 _Code Annotations:_
+
 - Both helpers throw on failure — callers don't need to check return values.
 - Shaders are deleted after linking (`gl.deleteShader`) to free GPU memory; the linked program retains the compiled code.
 
@@ -187,13 +194,13 @@ _Code Annotations:_
 
 ## Key Exports
 
-| Export | Description |
-|---|---|
-| `vertexShaderSource` | GLSL ES 3.0 vertex shader |
-| `fragmentShaderSource` | GLSL ES 3.0 fragment shader |
+| Export                           | Description                          |
+| -------------------------------- | ------------------------------------ |
+| `vertexShaderSource`             | GLSL ES 3.0 vertex shader            |
+| `fragmentShaderSource`           | GLSL ES 3.0 fragment shader          |
 | `createShader(gl, type, source)` | Compile GLSL shader with error check |
-| `createProgram(gl, vs, fs)` | Link shader program with error check |
-| `CONFORMAL_MODES` | Available conformal map identifiers |
+| `createProgram(gl, vs, fs)`      | Link shader program with error check |
+| `CONFORMAL_MODES`                | Available conformal map identifiers  |
 
 ## System Dependencies
 

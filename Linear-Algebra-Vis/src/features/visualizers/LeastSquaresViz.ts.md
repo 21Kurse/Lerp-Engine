@@ -1,18 +1,18 @@
 ---
 aliases:
-- LeastSquaresViz.ts
+  - LeastSquaresViz.ts
 tags:
-- blueprint
-- feature
-- geometry
-- linear-algebra
-- least-squares
-- regression
-- canvas-2d
+  - blueprint
+  - feature
+  - geometry
+  - linear-algebra
+  - least-squares
+  - regression
+  - canvas-2d
 type: file
 related:
-- '[[least-squares.ts]]'
-- '[[ProjectionSnapper.ts]]'
+  - '[[least-squares.ts]]'
+  - '[[ProjectionSnapper.ts]]'
 tests: []
 tested_by: []
 ---
@@ -249,12 +249,12 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|-------|-------------|
-| `addPoint(x, y)` / `addPoints(points)` | Add data points |
-| `removePoint(index)` / `clearPoints()` | Manage point collection |
-| `getResult()` | Get regression result (slope, intercept, R², residuals) |
-| `render()` | Draw full regression visualization |
+| Method                                 | Description                                             |
+| -------------------------------------- | ------------------------------------------------------- |
+| `addPoint(x, y)` / `addPoints(points)` | Add data points                                         |
+| `removePoint(index)` / `clearPoints()` | Manage point collection                                 |
+| `getResult()`                          | Get regression result (slope, intercept, R², residuals) |
+| `render()`                             | Draw full regression visualization                      |
 
 ## System Dependencies
 

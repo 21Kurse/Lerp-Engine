@@ -1,18 +1,18 @@
 ---
 aliases:
-- PostProcessingLayer.ts
+  - PostProcessingLayer.ts
 tags:
-- blueprint
-- canvas
-- effects
-- post-processing
-- bloom
-- chromatic-aberration
-- vignette
+  - blueprint
+  - canvas
+  - effects
+  - post-processing
+  - bloom
+  - chromatic-aberration
+  - vignette
 type: file
 related:
-- '[[MotionBlurLayer.ts]]'
-- '[[CanvasRenderer.ts]]'
+  - '[[MotionBlurLayer.ts]]'
+  - '[[CanvasRenderer.ts]]'
 tests: []
 tested_by: []
 ---
@@ -47,6 +47,7 @@ apply(sourceCanvas?: HTMLCanvasElement): void {
 ```
 
 _Code Annotations:_
+
 - `apply` is the pipeline entry point: it lazily ensures the temp canvas matches dimensions, copies the source, then runs enabled effects in a fixed order (bloom, then chromatic aberration, then vignette).
 - Effects are applied sequentially on the same canvas context, so each effect sees the output of the previous one.
 
@@ -89,6 +90,7 @@ private applyBloom(): void {
 ```
 
 _Code Annotations:_
+
 - `applyBloom` uses the CSS `filter: blur()` property for GPU-accelerated Gaussian blur, drawing the source canvas onto itself at reduced alpha.
 - Four cardinal-offset copies (1px each) widen the glow slightly, simulating a larger blur radius without additional `filter` cost.
 - `ctx.save()`/`ctx.restore()` isolates the globalAlpha and filter state changes.
@@ -157,6 +159,7 @@ private applyVignette(): void {
 ```
 
 _Code Annotations:_
+
 - `applyChromaticAberration` reads the full pixel buffer with `getImageData`, then for each pixel looks up the red value at `x + offset` and the blue value at `x - offset`, recombinining them with the original green channel.
 - Clamping (`Math.min`, `Math.max`) on the shifted x-indices prevents out-of-bounds reads at canvas edges.
 - `applyVignette` uses a `createRadialGradient` from the center: transparent inner stop at 30% of the smaller dimension, dark outer stop at 70% of the larger dimension, painted as a full-canvas fill rectangle.
@@ -169,13 +172,13 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `applyBloom(ctx, canvas, config)` | CSS blur-based bloom glow |
-| `applyChromaticAberration(ctx, canvas, config)` | RGB channel shift fringe |
-| `applyVignette(ctx, canvas, config)` | Edge darkening radial gradient |
-| `render(ctx, canvas, effects)` | Apply enabled effects in sequence |
-| `getConfig()` / `setConfig(partial)` | Configure effect parameters |
+| Method                                          | Description                       |
+| ----------------------------------------------- | --------------------------------- |
+| `applyBloom(ctx, canvas, config)`               | CSS blur-based bloom glow         |
+| `applyChromaticAberration(ctx, canvas, config)` | RGB channel shift fringe          |
+| `applyVignette(ctx, canvas, config)`            | Edge darkening radial gradient    |
+| `render(ctx, canvas, effects)`                  | Apply enabled effects in sequence |
+| `getConfig()` / `setConfig(partial)`            | Configure effect parameters       |
 
 ## System Dependencies
 

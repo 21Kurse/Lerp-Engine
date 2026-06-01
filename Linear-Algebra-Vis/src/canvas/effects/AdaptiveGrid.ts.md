@@ -1,19 +1,19 @@
 ---
 aliases:
-- AdaptiveGrid.ts
+  - AdaptiveGrid.ts
 tags:
-- blueprint
-- canvas
-- effects
-- grid
-- adaptive
-- 1-2-5
-- zoom
+  - blueprint
+  - canvas
+  - effects
+  - grid
+  - adaptive
+  - 1-2-5
+  - zoom
 type: file
 related:
-- '[[niceStep.ts]]'
-- '[[InfiniteViewport.ts]]'
-- '[[CanvasRenderer.ts]]'
+  - '[[niceStep.ts]]'
+  - '[[InfiniteViewport.ts]]'
+  - '[[CanvasRenderer.ts]]'
 tests: []
 tested_by: []
 ---
@@ -57,6 +57,7 @@ private updateVisibleRange(): void {
 ```
 
 _Code Annotations:_
+
 - `setZoom` clamps zoom to a minimum of 0.1 (preventing division-by-zero in scale math) and immediately recomputes the visible coordinate range.
 - `setOffset` updates pan state and likewise triggers `updateVisibleRange`.
 - `updateVisibleRange` converts pixel-to-world bounds using `halfExtent / zoom`, then shifts by the current offset to get the world-space viewport.
@@ -92,6 +93,7 @@ private calculateSpacing(): number {
 ```
 
 _Code Annotations:_
+
 - The 1-2-5 algorithm: take the base spacing divided by zoom, find its order of magnitude via `floor(log10(...))`, then pick the nearest "nice" factor (1, 2, or 5) based on the normalized mantissa.
 - Final result is clamped between `minSpacing` and `maxSpacing` to prevent pathological extremes at very high or very low zoom.
 
@@ -149,6 +151,7 @@ private drawLabels(): void {
 ```
 
 _Code Annotations:_
+
 - `render` orchestrates the draw order: background fill, then grid (minor + major), then axes, then labels — ensuring correct z-ordering.
 - `drawGrid` draws minor lines first (thinner, lighter color), then major lines (thicker, darker) at `subdivisions`-multiple spacing.
 - `drawAxes` computes the screen-space origin position and draws full-width/height axis lines with filled arrowhead triangles at the positive ends.
@@ -162,12 +165,12 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `computeStep(rawSpacing)` | 1-2-5 grid spacing calculation |
-| `renderGrid(ctx, viewport)` | Draw full grid (minor + major + axes) |
-| `drawArrowhead(ctx, pos, dir, size)` | Axis endpoint arrow |
-| `drawLabel(ctx, value, position)` | Coordinate number label |
+| Method                               | Description                           |
+| ------------------------------------ | ------------------------------------- |
+| `computeStep(rawSpacing)`            | 1-2-5 grid spacing calculation        |
+| `renderGrid(ctx, viewport)`          | Draw full grid (minor + major + axes) |
+| `drawArrowhead(ctx, pos, dir, size)` | Axis endpoint arrow                   |
+| `drawLabel(ctx, value, position)`    | Coordinate number label               |
 
 ## System Dependencies
 

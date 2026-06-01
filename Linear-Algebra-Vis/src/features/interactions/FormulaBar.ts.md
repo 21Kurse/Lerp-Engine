@@ -1,19 +1,19 @@
 ---
 aliases:
-- FormulaBar.ts
+  - FormulaBar.ts
 tags:
-- blueprint
-- feature
-- interaction
-- parser
-- expression
-- formula
-- ast
+  - blueprint
+  - feature
+  - interaction
+  - parser
+  - expression
+  - formula
+  - ast
 type: file
 related:
-- '[[vector2d.ts]]'
-- '[[matrix2x2.ts]]'
-- '[[vector3d.ts]]'
+  - '[[vector2d.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[vector3d.ts]]'
 tests: []
 tested_by: []
 ---
@@ -55,13 +55,17 @@ function tokenize(input: string): Token[] {
     const char = input[pos];
 
     // Skip whitespace
-    if (/\s/.test(char)) { pos++; continue; }
+    if (/\s/.test(char)) {
+      pos++;
+      continue;
+    }
 
     // Numbers (including decimals)
     if (/[0-9]/.test(char) || (char === '.' && /[0-9]/.test(input[pos + 1]))) {
       let num = '';
       while (pos < input.length && /[0-9.]/.test(input[pos])) {
-        num += input[pos]; pos++;
+        num += input[pos];
+        pos++;
       }
       tokens.push({ type: TokenType.NUMBER, value: num });
       continue;
@@ -71,7 +75,8 @@ function tokenize(input: string): Token[] {
     if (/[a-zA-Z_]/.test(char)) {
       let id = '';
       while (pos < input.length && /[a-zA-Z0-9_]/.test(input[pos])) {
-        id += input[pos]; pos++;
+        id += input[pos];
+        pos++;
       }
       tokens.push({ type: TokenType.IDENTIFIER, value: id });
       continue;
@@ -79,18 +84,26 @@ function tokenize(input: string): Token[] {
 
     // Operators
     if (char === '+' || char === '-' || char === '*' || char === '/') {
-      tokens.push({ type: TokenType.OPERATOR, value: char }); pos++; continue;
+      tokens.push({ type: TokenType.OPERATOR, value: char });
+      pos++;
+      continue;
     }
 
     // Cross product symbol
-    if (char === '×' ||
-      (char === 'x' && input[pos + 1] === ' ' && /[a-zA-Z]/.test(input[pos + 2]))) {
-      tokens.push({ type: TokenType.OPERATOR, value: '×' }); pos++; continue;
+    if (
+      char === '×' ||
+      (char === 'x' && input[pos + 1] === ' ' && /[a-zA-Z]/.test(input[pos + 2]))
+    ) {
+      tokens.push({ type: TokenType.OPERATOR, value: '×' });
+      pos++;
+      continue;
     }
 
     // Dot product symbol
     if (char === '·') {
-      tokens.push({ type: TokenType.OPERATOR, value: '·' }); pos++; continue;
+      tokens.push({ type: TokenType.OPERATOR, value: '·' });
+      pos++;
+      continue;
     }
 
     // ... parentheses, comma, semicolon handling
@@ -143,8 +156,7 @@ class FormulaParser {
   private parseAdditive(): ASTNode {
     let left = this.parseMultiplicative();
 
-    while (this.match(TokenType.OPERATOR) &&
-           ['+', '-'].includes(this.current()!.value)) {
+    while (this.match(TokenType.OPERATOR) && ['+', '-'].includes(this.current()!.value)) {
       const op = this.consume().value;
       const right = this.parseMultiplicative();
       left = { type: 'binary', op, left, right };
@@ -155,8 +167,7 @@ class FormulaParser {
   private parseMultiplicative(): ASTNode {
     let left = this.parseUnary();
 
-    while (this.match(TokenType.OPERATOR) &&
-           ['*', '/', '×', '·'].includes(this.current()!.value)) {
+    while (this.match(TokenType.OPERATOR) && ['*', '/', '×', '·'].includes(this.current()!.value)) {
       const op = this.consume().value;
       const right = this.parseUnary();
       left = { type: 'binary', op, left, right };
@@ -165,8 +176,7 @@ class FormulaParser {
   }
 
   private parseUnary(): ASTNode {
-    if (this.match(TokenType.OPERATOR) &&
-        ['-'].includes(this.current()!.value)) {
+    if (this.match(TokenType.OPERATOR) && ['-'].includes(this.current()!.value)) {
       const op = this.consume().value;
       const operand = this.parseUnary();
       return { type: 'unary', op, operand };
@@ -210,12 +220,18 @@ class FormulaEvaluator {
 
   evaluate(node: ASTNode): FormulaResult {
     switch (node.type) {
-      case 'number':     return { type: 'scalar', value: node.value };
-      case 'identifier': return this.resolveIdentifier(node.name);
-      case 'binary':     return this.evaluateBinary(node.op, node.left, node.right);
-      case 'unary':      return this.evaluateUnary(node.op, node.operand);
-      case 'function':   return this.evaluateFunction(node.name, node.args);
-      default:           return { type: 'error', error: `Unknown node type: ${node.type}` };
+      case 'number':
+        return { type: 'scalar', value: node.value };
+      case 'identifier':
+        return this.resolveIdentifier(node.name);
+      case 'binary':
+        return this.evaluateBinary(node.op, node.left, node.right);
+      case 'unary':
+        return this.evaluateUnary(node.op, node.operand);
+      case 'function':
+        return this.evaluateFunction(node.name, node.args);
+      default:
+        return { type: 'error', error: `Unknown node type: ${node.type}` };
     }
   }
 
@@ -246,8 +262,7 @@ class FormulaEvaluator {
     if (op === '·' && leftResult.type === 'vector2' && rightResult.type === 'vector2') {
       return {
         type: 'scalar',
-        value: leftResult.value.x * rightResult.value.x +
-               leftResult.value.y * rightResult.value.y,
+        value: leftResult.value.x * rightResult.value.x + leftResult.value.y * rightResult.value.y,
       };
     }
 
@@ -256,12 +271,9 @@ class FormulaEvaluator {
       return {
         type: 'vector3',
         value: {
-          x: leftResult.value.y * rightResult.value.z -
-             leftResult.value.z * rightResult.value.y,
-          y: leftResult.value.z * rightResult.value.x -
-             leftResult.value.x * rightResult.value.z,
-          z: leftResult.value.x * rightResult.value.y -
-             leftResult.value.y * rightResult.value.x,
+          x: leftResult.value.y * rightResult.value.z - leftResult.value.z * rightResult.value.y,
+          y: leftResult.value.z * rightResult.value.x - leftResult.value.x * rightResult.value.z,
+          z: leftResult.value.x * rightResult.value.y - leftResult.value.y * rightResult.value.x,
         },
       };
     }
@@ -399,15 +411,15 @@ _Code Annotations:_ Function name matching uses `.toLowerCase()` so `Norm(V)` an
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `evaluate(expression)` | Parse + evaluate expression string |
-| `setVectors(vectors)` | Set available vector variables |
-| `setMatrices(matrices)` | Set available matrix variables |
-| `addFunction(name, fn)` | Register custom function |
-| `getHistory()` / `clearHistory()` | Manage expression history |
-| `getSuggestions()` | Get autocomplete hints |
-| `getConfig()` / `setConfig(partial)` | Configuration access |
+| Method                               | Description                        |
+| ------------------------------------ | ---------------------------------- |
+| `evaluate(expression)`               | Parse + evaluate expression string |
+| `setVectors(vectors)`                | Set available vector variables     |
+| `setMatrices(matrices)`              | Set available matrix variables     |
+| `addFunction(name, fn)`              | Register custom function           |
+| `getHistory()` / `clearHistory()`    | Manage expression history          |
+| `getSuggestions()`                   | Get autocomplete hints             |
+| `getConfig()` / `setConfig(partial)` | Configuration access               |
 
 ## System Dependencies
 

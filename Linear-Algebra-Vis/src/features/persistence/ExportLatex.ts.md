@@ -1,17 +1,17 @@
 ---
 aliases:
-- ExportLatex.ts
+  - ExportLatex.ts
 tags:
-- blueprint
-- feature
-- persistence
-- export
-- latex
-- typesetting
+  - blueprint
+  - feature
+  - persistence
+  - export
+  - latex
+  - typesetting
 type: file
 related:
-- '[[matrix2x2.ts]]'
-- '[[vector2d.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[vector2d.ts]]'
 tests: []
 tested_by: []
 ---
@@ -80,6 +80,7 @@ exportMatrices(matrices: Matrix3x3[]): LatexExportResult {
 ```
 
 _Code Annotations:_
+
 - `exportVectors` selects `pmatrix` or `bmatrix` via `usePmatrix` config, and switches between column (`\\` row separator) and row (`&` column separator) vector format.
 - `exportMatrices` uses `formatMatrix` to produce a 3×3 rounded array, then emits `\begin{...}` with `&` column and `\\` row delimiters.
 - Both methods pass their output through `wrapMath()` for math-environment wrapping before returning.
@@ -140,6 +141,7 @@ ${content.latex}
 ```
 
 _Code Annotations:_
+
 - `transformationToEquation` converts each transformation type into a named LaTeX equation — rotation uses degree display with `^\\circ`, scale/translate/shear use formatted scalar parameters.
 - `toDocument` wraps a `LatexExportResult` in a full `\documentclass{article}` shell with preamble, title, and `\maketitle`, producing a standalone compilable LaTeX file.
 - The `\\circ` suffix in rotate converts radians to degrees for human readability in the typeset output.
@@ -199,6 +201,7 @@ private wrapMath(content: string): string {
 ```
 
 _Code Annotations:_
+
 - `formatNumber` handles special cases (0, 1, -1) before pi-fraction detection, then falls back to standard rounding. The tolerance `0.0001` is hardcoded for pi-fraction matching.
 - `getValidIdentifier` differs from ExportCode's version: single-letter names are returned bare (e.g., `A`, `v`), while multi-letter names are wrapped in `\text{...}` for LaTeX rendering.
 - `wrapMath` supports four math environments — `inline`, `align`, `gather`, and `equation` (default) — each producing the corresponding LaTeX delimiter pair.
@@ -211,14 +214,14 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `generate(state)` | Generate LaTeX for all state entities |
-| `toMatrix(m, style?)` | Convert Mat2x2/Mat3x3 to LaTeX |
-| `toVector(v)` | Convert Vec2/Vec3 to column LaTeX |
-| `tryPiFraction(value)` | Attempt pi-fraction simplification |
-| `wrapInMathMode(latex, mode)` | Wrap in appropriate math delimiters |
-| `getConfig()` / `setConfig(partial)` | Configuration access |
+| Method                               | Description                           |
+| ------------------------------------ | ------------------------------------- |
+| `generate(state)`                    | Generate LaTeX for all state entities |
+| `toMatrix(m, style?)`                | Convert Mat2x2/Mat3x3 to LaTeX        |
+| `toVector(v)`                        | Convert Vec2/Vec3 to column LaTeX     |
+| `tryPiFraction(value)`               | Attempt pi-fraction simplification    |
+| `wrapInMathMode(latex, mode)`        | Wrap in appropriate math delimiters   |
+| `getConfig()` / `setConfig(partial)` | Configuration access                  |
 
 ## System Dependencies
 

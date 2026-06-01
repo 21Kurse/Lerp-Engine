@@ -1,19 +1,19 @@
 ---
 aliases:
-- SVDExplorer.ts
+  - SVDExplorer.ts
 tags:
-- blueprint
-- feature
-- geometry
-- linear-algebra
-- svd
-- singular-value
-- decomposition
-- canvas-2d
+  - blueprint
+  - feature
+  - geometry
+  - linear-algebra
+  - svd
+  - singular-value
+  - decomposition
+  - canvas-2d
 type: file
 related:
-- '[[svd.ts]]'
-- '[[matrix2x2.ts]]'
+  - '[[svd.ts]]'
+  - '[[matrix2x2.ts]]'
 tests: []
 tested_by: []
 ---
@@ -66,6 +66,7 @@ _Code Annotations:_
 ### The Math Connection
 
 Any $2 \times 2$ matrix decomposes as $M = U\Sigma V^T$ where:
+
 - $V^T$: Rotation/reflection (orthogonal matrix)
 - $\Sigma$: Scaling along principal axes (diagonal with singular values $\sigma_1, \sigma_2$)
 - $U$: Final rotation (orthogonal matrix)
@@ -149,6 +150,7 @@ The interpolation shows the transformation being "built up" step-by-step. At `VT
 ### The Logic
 
 `drawCurrentStep` interpolates between identity and each SVD component:
+
 - `VT` step: `lerp(I, V^T, progress)`
 - `Sigma` step: `lerp(I, Σ, progress)` applied after $V^T$
 - `U` step: `lerp(I, U, progress)` applied after $\Sigma V^T$
@@ -221,13 +223,13 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|--------|-------------|
-| `setMatrix(matrix)` | Set matrix and compute SVD |
-| `startAnimation()` / `stopAnimation()` | Control animation loop |
-| `nextStep()` / `prevStep()` / `goToStep(step)` | Navigate SVD steps |
-| `getSVD()` | Get raw SVD result |
-| `render()` | Draw current step visualization |
+| Method                                         | Description                     |
+| ---------------------------------------------- | ------------------------------- |
+| `setMatrix(matrix)`                            | Set matrix and compute SVD      |
+| `startAnimation()` / `stopAnimation()`         | Control animation loop          |
+| `nextStep()` / `prevStep()` / `goToStep(step)` | Navigate SVD steps              |
+| `getSVD()`                                     | Get raw SVD result              |
+| `render()`                                     | Draw current step visualization |
 
 ## System Dependencies
 

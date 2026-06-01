@@ -1,17 +1,17 @@
 ---
 aliases:
-- FlowFieldLayer.ts
+  - FlowFieldLayer.ts
 tags:
-- blueprint
-- canvas
-- effects
-- flow-field
-- vector-field
-- transformation
+  - blueprint
+  - canvas
+  - effects
+  - flow-field
+  - vector-field
+  - transformation
 type: file
 related:
-- '[[AdaptiveGrid.ts]]'
-- '[[matrix2x2.ts]]'
+  - '[[AdaptiveGrid.ts]]'
+  - '[[matrix2x2.ts]]'
 tests: []
 tested_by: []
 ---
@@ -61,6 +61,7 @@ private computeField(): void {
 ```
 
 _Code Annotations:_
+
 - Each grid cell center is offset from the canvas center to get a world-space vector `(vx, vy)`.
 - The matrix multiplication `M·v` expands to the standard 2x2 formula: `a*vx + b*vy` for x, `c*vx + d*vy` for y.
 - The resulting `VectorField` entry stores both canvas-space position `(x, y)` and transformed components `(vx, vy)` along with precomputed magnitude and angle for downstream rendering.
@@ -71,7 +72,7 @@ For a linear transformation $T(\vec{x}) = A\vec{x}$, the displacement field is $
 
 ### The 'Why'
 
-**Displacement (A−I) rather than image (A):** Showing $A\vec{x}$ directly would just plot the transformed grid. Showing $(A - I)\vec{x}$ as arrows at each point reveals *how much* and *in which direction* each point moves — the "flow" metaphor.
+**Displacement (A−I) rather than image (A):** Showing $A\vec{x}$ directly would just plot the transformed grid. Showing $(A - I)\vec{x}$ as arrows at each point reveals _how much_ and _in which direction_ each point moves — the "flow" metaphor.
 
 ---
 
@@ -125,6 +126,7 @@ private drawArrow(field: VectorField): void {
 ```
 
 _Code Annotations:_
+
 - `render` clears and redraws the full field each frame: origin dot first, then all arrows.
 - `drawArrow` skips near-zero vectors (magnitude < 0.1), then draws a line from the sample point in the transformed direction, scaled by 0.3 for visual density, followed by a solid triangular arrowhead using the angle.
 - Arrow endpoints are offset by `scaledV * 0.3` to keep adjacent arrows from overlapping.
@@ -188,6 +190,7 @@ getFieldAt(x: number, y: number): VectorField | undefined {
 ```
 
 _Code Annotations:_
+
 - `renderColorByMagnitude` first scans the entire field for `maxMag`, then normalizes each arrow's magnitude to [0,1] and maps it to a blue-to-red color channel split: `r = 255*t`, `b = 255*(1-t)`, green fixed at 100.
 - `drawColoredArrow` reuses the same arrow geometry logic but accepts a per-arrow color string instead of the global `options.color`.
 - `getFieldAt` converts canvas pixel coordinates to grid indices for hit-testing / tooltip lookups.
@@ -200,13 +203,13 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `setMatrix(matrix)` | Set transformation matrix (null to disable) |
-| `setDensity(px)` | Set sample spacing in pixels |
-| `render(ctx, viewport)` | Draw flow field |
-| `magnitudeColor(mag, maxMag)` | Blue→red gradient mapping |
-| `drawArrow(ctx, from, disp, color, scale)` | Single arrow render |
+| Method                                     | Description                                 |
+| ------------------------------------------ | ------------------------------------------- |
+| `setMatrix(matrix)`                        | Set transformation matrix (null to disable) |
+| `setDensity(px)`                           | Set sample spacing in pixels                |
+| `render(ctx, viewport)`                    | Draw flow field                             |
+| `magnitudeColor(mag, maxMag)`              | Blue→red gradient mapping                   |
+| `drawArrow(ctx, from, disp, color, scale)` | Single arrow render                         |
 
 ## System Dependencies
 

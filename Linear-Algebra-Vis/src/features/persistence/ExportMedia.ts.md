@@ -1,21 +1,21 @@
 ---
 aliases:
-- ExportMedia.ts
+  - ExportMedia.ts
 tags:
-- blueprint
-- feature
-- persistence
-- export
-- media
-- png
-- jpeg
-- webp
-- gif
-- screenshot
+  - blueprint
+  - feature
+  - persistence
+  - export
+  - media
+  - png
+  - jpeg
+  - webp
+  - gif
+  - screenshot
 type: file
 related:
-- '[[CanvasRenderer.ts]]'
-- '[[ThreeRenderer.ts]]'
+  - '[[CanvasRenderer.ts]]'
+  - '[[ThreeRenderer.ts]]'
 tests: []
 tested_by: []
 ---
@@ -80,6 +80,7 @@ exportToJpeg(canvas: HTMLCanvasElement, options?: { quality?: number; scale?: nu
 ```
 
 _Code Annotations:_
+
 - `exportToPng` creates a temporary offscreen canvas for scaling — the source canvas is drawn scaled onto the temp canvas, avoiding mutation of the rendering surface.
 - `exportToJpeg` explicitly fills `backgroundColor` before drawing because JPEG has no alpha channel; transparent regions would otherwise render as black.
 - Both methods use `calculateSize` to estimate byte size from the Base64 portion of the data URL.
@@ -129,6 +130,7 @@ getFrames(): FrameCapture[] {
 ```
 
 _Code Annotations:_
+
 - `captureFrame` calls `canvas.toDataURL` using the currently configured MIME type (from `getMimeType()`), auto-generates an ID from the frame index, and appends to the internal `capturedFrames` buffer.
 - `clearFrames` resets the buffer to empty — used between animation takes to avoid mixing frames from different recording sessions.
 - `getFrames` returns a shallow copy (`[...this.capturedFrames]`) to prevent external mutation of the internal buffer.
@@ -203,6 +205,7 @@ createContactSheet(options?: {
 ```
 
 _Code Annotations:_
+
 - `batchExport` is a simple map over multiple canvases, delegating to `this.export()` per canvas — useful for exporting several viewports simultaneously.
 - `createContactSheet` auto-calculates column count as `ceil(sqrt(n))` for a roughly square layout when `columns` is not specified.
 - The grid layout uses `(index % columns, floor(index / columns))` to place frames left-to-right, top-to-bottom with configurable `padding` gutters.
@@ -216,14 +219,14 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `captureFrame(canvas, format?, quality?)` | Capture single frame as data URL |
-| `downloadFrame(dataUrl, filename)` | Trigger browser download |
-| `captureAnimation(renderFn, frames, duration)` | Capture multi-frame animation |
-| `buildGif(frames, config?)` | Encode frames into GIF |
-| `buildContactSheet(frames, columns?, thumbSize?)` | Arrange frames in grid |
-| `getConfig()` / `setConfig(partial)` | Configuration access |
+| Method                                            | Description                      |
+| ------------------------------------------------- | -------------------------------- |
+| `captureFrame(canvas, format?, quality?)`         | Capture single frame as data URL |
+| `downloadFrame(dataUrl, filename)`                | Trigger browser download         |
+| `captureAnimation(renderFn, frames, duration)`    | Capture multi-frame animation    |
+| `buildGif(frames, config?)`                       | Encode frames into GIF           |
+| `buildContactSheet(frames, columns?, thumbSize?)` | Arrange frames in grid           |
+| `getConfig()` / `setConfig(partial)`              | Configuration access             |
 
 ## System Dependencies
 

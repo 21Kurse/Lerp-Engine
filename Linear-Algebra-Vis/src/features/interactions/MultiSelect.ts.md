@@ -1,18 +1,18 @@
 ---
 aliases:
-- MultiSelect.ts
+  - MultiSelect.ts
 tags:
-- blueprint
-- feature
-- interaction
-- selection
-- box-select
-- shift-click
-- group-operations
+  - blueprint
+  - feature
+  - interaction
+  - selection
+  - box-select
+  - shift-click
+  - group-operations
 type: file
 related:
-- '[[SnapToMath.ts]]'
-- '[[types/index.ts]]'
+  - '[[SnapToMath.ts]]'
+  - '[[types/index.ts]]'
 tests: []
 tested_by: []
 ---
@@ -85,6 +85,7 @@ export class MultiSelect {
 ```
 
 _Code Annotations:_
+
 - `clientX/Y` is converted from viewport to container-local coordinates via `getBoundingClientRect()` on every event — handles containers that aren't at (0,0).
 - `Math.min/max` normalizes the box so dragging in any direction (up-left, down-right, etc.) always produces a valid rectangle.
 - Non-shift start clears previous selection; shift-start preserves it for additive box selection.
@@ -153,6 +154,7 @@ invertSelection(allItemIds: string[]): void {
 ```
 
 _Code Annotations:_
+
 - Shift-click toggles (symmetric difference with `{itemId}`); non-shift click replaces the entire selection — standard OS file-selection semantics.
 - `invertSelection` builds a new `Set` rather than mutating in-place, avoiding iterator invalidation when iterating `allItemIds` while modifying `selectedIds`.
 - All mutation methods fire `onChange` only when the selection actually changes, preventing unnecessary re-renders.
@@ -197,6 +199,7 @@ destroy(): void {
 ```
 
 _Code Annotations:_
+
 - `executeGroupOperation` guards on `selectedIds.size > 0` — no-op when nothing is selected, avoiding pointless dispatches to the parent.
 - `destroy` removes the overlay DOM node from the container (not just hides it), clears the set, and nulls all references and callbacks — full teardown for garbage collection.
 - `operation` is a plain string, not an enum — the parent defines operations; the selector just routes them.
@@ -209,16 +212,16 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `startBoxSelect(x, y, shift?)` | Begin drag selection |
-| `updateBoxSelect(x, y)` | Resize selection box |
-| `endBoxSelect(items, getPos)` | Finalize selection |
-| `toggleItemSelection(id, shift?)` | Toggle single item |
-| `selectAll(ids)` / `invertSelection(ids)` | Bulk selection |
-| `clearSelection()` | Deselect all |
+| Method                                    | Description          |
+| ----------------------------------------- | -------------------- |
+| `startBoxSelect(x, y, shift?)`            | Begin drag selection |
+| `updateBoxSelect(x, y)`                   | Resize selection box |
+| `endBoxSelect(items, getPos)`             | Finalize selection   |
+| `toggleItemSelection(id, shift?)`         | Toggle single item   |
+| `selectAll(ids)` / `invertSelection(ids)` | Bulk selection       |
+| `clearSelection()`                        | Deselect all         |
 | `getSelectedIds()` / `getSelectedCount()` | Read selection state |
-| `executeGroupOperation(op)` | Trigger bulk action |
+| `executeGroupOperation(op)`               | Trigger bulk action  |
 
 ## System Dependencies
 

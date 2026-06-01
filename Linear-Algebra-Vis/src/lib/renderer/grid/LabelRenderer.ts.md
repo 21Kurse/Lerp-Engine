@@ -1,18 +1,18 @@
 ---
 aliases:
-- LabelRenderer.ts
+  - LabelRenderer.ts
 tags:
-- blueprint
-- renderer
-- canvas-2d
-- labels
-- axis
-- grid
+  - blueprint
+  - renderer
+  - canvas-2d
+  - labels
+  - axis
+  - grid
 type: file
 related:
-- '[[GridRenderer.ts]]'
-- '[[niceStep.ts]]'
-- '[[formatGridLabel.ts]]'
+  - '[[GridRenderer.ts]]'
+  - '[[niceStep.ts]]'
+  - '[[formatGridLabel.ts]]'
 tests: []
 tested_by: []
 ---
@@ -71,6 +71,7 @@ export class LabelRenderer {
 ```
 
 _Code Annotations:_
+
 - `render` clears the overlay canvas each frame, then delegates to `drawXLabels` / `drawYLabels`.
 - `startX` / `startY` snap down to the nearest grid step boundary so labels align with major grid lines.
 
@@ -123,6 +124,7 @@ Labels sit on a separate Canvas2D layer overlaid on the WebGL grid (rendered by 
 ```
 
 _Code Annotations:_
+
 - `drawXLabels` places labels along the bottom edge; only every `labelStep`-th grid line gets a label to prevent overlap.
 - `formatGridLabel` handles number formatting (integers, decimals, scientific notation) while `worldToCanvas` maps each world position to screen pixels.
 
@@ -192,6 +194,7 @@ The label step matches the grid's major line step, ensuring labels always align 
 ```
 
 _Code Annotations:_
+
 - `drawYLabels` mirrors `drawXLabels` for the left edge, reading vertically.
 - `getLabelStep` measures a worst-case label ("1000000") and computes how many grid steps must be skipped to avoid overlap, rounding to the 1-2-5 sequence for visual consistency.
 
@@ -207,12 +210,12 @@ At zoom $z$, the pixel distance between adjacent labels is $\text{step} \times z
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `createLabelRenderer(ctx)` | Initialize label renderer |
-| `render(viewport)` | Draw axis labels for current view |
-| `setLabelStyle(font, color, offset)` | Customize label appearance |
-| `setMinSpacing(px)` | Set minimum label gap |
+| Method                               | Description                       |
+| ------------------------------------ | --------------------------------- |
+| `createLabelRenderer(ctx)`           | Initialize label renderer         |
+| `render(viewport)`                   | Draw axis labels for current view |
+| `setLabelStyle(font, color, offset)` | Customize label appearance        |
+| `setMinSpacing(px)`                  | Set minimum label gap             |
 
 ## System Dependencies
 

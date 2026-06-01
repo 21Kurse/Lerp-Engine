@@ -1,17 +1,17 @@
 ---
 aliases:
-- GridRenderer.ts
+  - GridRenderer.ts
 tags:
-- blueprint
-- renderer
-- webgl
-- grid
-- shader
+  - blueprint
+  - renderer
+  - webgl
+  - grid
+  - shader
 type: file
 related:
-- '[[gridShader.ts]]'
-- '[[InfiniteViewport.ts]]'
-- '[[hexToVec4.ts]]'
+  - '[[gridShader.ts]]'
+  - '[[InfiniteViewport.ts]]'
+  - '[[hexToVec4.ts]]'
 tests: []
 tested_by: []
 ---
@@ -91,6 +91,7 @@ export class GridRenderer {
 ```
 
 _Code Annotations:_
+
 - Constructor applies defaults via `??` then compiles the grid shader program immediately.
 - `initialize()` interleaves position + texCoord in a single VBO (stride 16 bytes) and caches all 10 uniform locations to avoid per-frame `getUniformLocation` calls.
 
@@ -157,6 +158,7 @@ The full-screen quad + fragment-shader-computation pattern is the standard WebGL
 ```
 
 _Code Annotations:_
+
 - DPR scales both the offset and scale uniforms so the shader sees physical-pixel coordinates.
 - `majorStep` comes from `niceStep`; subdivisions (4 for "2" magnitude, 5 otherwise) control the minor grid density.
 
@@ -199,6 +201,7 @@ When `conformalMode` is set (from `gridShader`), the fragment shader applies an 
 ```
 
 _Code Annotations:_
+
 - `setConfig` uses spread-merge for partial updates — any omitted field retains its current value.
 - `destroy` deletes the VAO and shader program; nulling `vertexArray` prevents double-free.
 
@@ -208,20 +211,20 @@ Conformal mapping in the shader means the grid visually demonstrates the map's e
 
 ### The 'Why'
 
-**Inverse map in shader:** The shader computes grid distances on the *pre-image* space: for each screen pixel at world position $p$, it computes $f^{-1}(p)$ and checks if that pre-image is near a grid line. This avoids the need to rasterize the transformed grid explicitly.
+**Inverse map in shader:** The shader computes grid distances on the _pre-image_ space: for each screen pixel at world position $p$, it computes $f^{-1}(p)$ and checks if that pre-image is near a grid line. This avoids the need to rasterize the transformed grid explicitly.
 
 ---
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `createGridRenderer(canvas)` | Initialize WebGL2 + shaders + quad |
-| `render(viewport)` | Upload uniforms + draw full-screen quad |
-| `setUniforms(viewport)` | Push all shader uniforms |
-| `setConformalMode(mode)` | Enable conformal grid warping |
-| `resize(width, height)` | Update canvas dimensions |
-| `dispose()` | Release GL resources |
+| Method                       | Description                             |
+| ---------------------------- | --------------------------------------- |
+| `createGridRenderer(canvas)` | Initialize WebGL2 + shaders + quad      |
+| `render(viewport)`           | Upload uniforms + draw full-screen quad |
+| `setUniforms(viewport)`      | Push all shader uniforms                |
+| `setConformalMode(mode)`     | Enable conformal grid warping           |
+| `resize(width, height)`      | Update canvas dimensions                |
+| `dispose()`                  | Release GL resources                    |
 
 ## System Dependencies
 

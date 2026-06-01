@@ -1,18 +1,18 @@
 ---
 aliases:
-- ComplexPlane3D.ts
+  - ComplexPlane3D.ts
 tags:
-- blueprint
-- threejs
-- 3d
-- visualizer
-- geometry
-- complex-analysis
-- argand-plane
+  - blueprint
+  - threejs
+  - 3d
+  - visualizer
+  - geometry
+  - complex-analysis
+  - argand-plane
 type: file
 related:
-- '[[ComplexPlane.ts]]'
-- '[[vector3d.ts]]'
+  - '[[ComplexPlane.ts]]'
+  - '[[vector3d.ts]]'
 tests: []
 tested_by: []
 ---
@@ -70,6 +70,7 @@ static divide(a: ComplexNumber, b: ComplexNumber): ComplexNumber {
 ```
 
 _Code Annotations:_
+
 - `add` component-wise sums real/imag parts; `multiply` expands the FOIL product (ac−bd, ad+bc); `divide` rationalizes the denominator by multiplying numerator by the conjugate of b, then divides by |b|^2.
 - Division guards against zero denominator, returning `{real:0, imag:0, label:'undefined'}` instead of `Infinity`.
 
@@ -133,6 +134,7 @@ getArithmeticResult(
 ```
 
 _Code Annotations:_
+
 - `addPoint` lifts a 2D complex number into 3D by mapping real→x, imag→y, and |z|→z (magnitude as depth/height axis).
 - `projectTo2D` applies two rotation matrices (X then Y axis), followed by a simple perspective division `d/(d+z)`.
 - `getArithmeticResult` is a unified dispatcher that delegates to the correct ComplexOps method, with null-safety on the optional second operand.
@@ -196,6 +198,7 @@ createControls(options?: {
 ```
 
 _Code Annotations:_
+
 - `generateUnitCircle` walks $\theta$ from $0$ to $2\pi$ in uniform steps, producing points on the unit circle labeled with their exponential form.
 - `createControls` builds three range sliders (rotX, rotY, zoom) with `input` event listeners that fire the provided callbacks; throws if no container is available.
 
@@ -207,16 +210,16 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `ComplexOps.multiply(a, b)` | Complex multiplication |
-| `ComplexOps.power(z, n)` | De Moivre exponentiation |
-| `ComplexOps.divide(a, b)` | Conjugate-based division |
-| `addPoint(z, label?)` | Add complex point to 3D scene |
-| `generateUnitCircle(segments)` | Create unit circle points |
-| `generateSpiral(turns, segments)` | Create Archimedean spiral |
-| `projectTo2D(point, camera)` | Perspective-project 3D to screen |
-| `createSliders()` | Create DOM parameter controls |
+| Method                            | Description                      |
+| --------------------------------- | -------------------------------- |
+| `ComplexOps.multiply(a, b)`       | Complex multiplication           |
+| `ComplexOps.power(z, n)`          | De Moivre exponentiation         |
+| `ComplexOps.divide(a, b)`         | Conjugate-based division         |
+| `addPoint(z, label?)`             | Add complex point to 3D scene    |
+| `generateUnitCircle(segments)`    | Create unit circle points        |
+| `generateSpiral(turns, segments)` | Create Archimedean spiral        |
+| `projectTo2D(point, camera)`      | Perspective-project 3D to screen |
+| `createSliders()`                 | Create DOM parameter controls    |
 
 ## System Dependencies
 

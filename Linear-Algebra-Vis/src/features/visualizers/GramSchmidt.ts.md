@@ -1,18 +1,18 @@
 ---
 aliases:
-- GramSchmidt.ts
+  - GramSchmidt.ts
 tags:
-- blueprint
-- feature
-- geometry
-- linear-algebra
-- gram-schmidt
-- orthonormalization
-- canvas-2d
+  - blueprint
+  - feature
+  - geometry
+  - linear-algebra
+  - gram-schmidt
+  - orthonormalization
+  - canvas-2d
 type: file
 related:
-- '[[gram-schmidt.ts]]'
-- '[[vector2d.ts]]'
+  - '[[gram-schmidt.ts]]'
+  - '[[vector2d.ts]]'
 tests: []
 tested_by: []
 ---
@@ -73,7 +73,7 @@ nextStep(): void {
 _Code Annotations:_
 
 - `setVectors` delegates to `reset()`, ensuring all intermediate state (`orthogonal`, `normalized`, `projections`) is cleared when the input changes.
-- `nextStep` processes the current vector *before* advancing the FSM step, so the algorithmic work happens synchronously with the state transition.
+- `nextStep` processes the current vector _before_ advancing the FSM step, so the algorithmic work happens synchronously with the state transition.
 - The FSM wraps from `'complete'` back to `'input'`, enabling repeated demonstrations.
 
 ### The Math Connection
@@ -228,13 +228,13 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|--------|-------------|
-| `setVectors(vectors)` | Set input vectors and reset |
-| `startAnimation()` / `stopAnimation()` | Control step animation loop |
-| `nextStep()` | Advance FSM |
-| `getResult()` | Get original, orthogonal, normalized vectors + projections |
-| `render()` | Draw current step visualization |
+| Method                                 | Description                                                |
+| -------------------------------------- | ---------------------------------------------------------- |
+| `setVectors(vectors)`                  | Set input vectors and reset                                |
+| `startAnimation()` / `stopAnimation()` | Control step animation loop                                |
+| `nextStep()`                           | Advance FSM                                                |
+| `getResult()`                          | Get original, orthogonal, normalized vectors + projections |
+| `render()`                             | Draw current step visualization                            |
 
 ## System Dependencies
 

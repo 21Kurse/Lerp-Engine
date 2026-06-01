@@ -1,16 +1,16 @@
 ---
 aliases:
-- hexToVec4.ts
+  - hexToVec4.ts
 tags:
-- blueprint
-- renderer
-- color
-- hex
-- webgl
-- uniform
+  - blueprint
+  - renderer
+  - color
+  - hex
+  - webgl
+  - uniform
 type: file
 related:
-- '[[GridRenderer.ts]]'
+  - '[[GridRenderer.ts]]'
 tests: []
 tested_by: []
 ---
@@ -27,6 +27,7 @@ tested_by: []
 ### The Logic
 
 `hexToVec4(hex: string): [number, number, number, number]` handles three formats:
+
 - **3-digit shorthand** `#RGB`: Expands to `#RRGGBB` then parses. Alpha defaults to 1.0.
 - **6-digit** `#RRGGBB`: Parses 2-char hex pairs for R, G, B. Alpha defaults to 1.0.
 - **8-digit** `#RRGGBBAA`: Parses all four channels including alpha.
@@ -74,6 +75,7 @@ export function hexToVec4(hex: string): [number, number, number, number] {
 ```
 
 _Code Annotations:_
+
 - Regex `/^[0-9A-Fa-f]+$/` validates all characters before parsing — catches typos like `#FFG000`.
 - 3-digit shorthand doubles each digit (`F` → `FF`) to match the 6-digit expansion semantics defined by CSS.
 
@@ -94,23 +96,24 @@ WebGL `uniform4fv` accepts `Float32Array` or regular arrays of floats in $[0, 1]
 `hexToVec4` validates the input: must start with `#`, length must be 4, 7, or 9 (including `#`). If validation fails, returns `[0, 0, 0, 1]` (opaque black) as a safe fallback rather than throwing. `isValidHex(hex)` is exported for pre-checking.
 
 ```typescript
-  // (Validation is inline within hexToVec4 — excerpted here)
+// (Validation is inline within hexToVec4 — excerpted here)
 
-  // Remove # if present
-  const color = hex.replace(/^#/, '');
+// Remove # if present
+const color = hex.replace(/^#/, '');
 
-  // Validate hex characters (only 0-9, A-F, a-f allowed)
-  if (!/^[0-9A-Fa-f]+$/.test(color)) {
-    return [1, 1, 1, 1]; // Return white for invalid characters
-  }
+// Validate hex characters (only 0-9, A-F, a-f allowed)
+if (!/^[0-9A-Fa-f]+$/.test(color)) {
+  return [1, 1, 1, 1]; // Return white for invalid characters
+}
 
-  // ... format-specific parsing (3, 6, or 8 digit) ...
+// ... format-specific parsing (3, 6, or 8 digit) ...
 
-  // Default to opaque white on invalid length
-  return [1, 1, 1, 1];
+// Default to opaque white on invalid length
+return [1, 1, 1, 1];
 ```
 
 _Code Annotations:_
+
 - Two fallback sites: invalid characters → white `[1,1,1,1]`; invalid length → white `[1,1,1,1]`.
 - The fallback is white, not black — more visible against the dark grid background, making misconfiguration obvious.
 
@@ -122,10 +125,10 @@ _Code Annotations:_
 
 ## Key Functions
 
-| Function | Description |
-|---|---|
-| `hexToVec4(hex)` | Hex → normalized [r, g, b, a] |
-| `isValidHex(hex)` | Validate hex format |
+| Function          | Description                   |
+| ----------------- | ----------------------------- |
+| `hexToVec4(hex)`  | Hex → normalized [r, g, b, a] |
+| `isValidHex(hex)` | Validate hex format           |
 
 ## System Dependencies
 

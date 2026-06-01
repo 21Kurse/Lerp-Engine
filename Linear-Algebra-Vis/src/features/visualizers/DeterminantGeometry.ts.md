@@ -1,17 +1,17 @@
 ---
 aliases:
-- DeterminantGeometry.ts
+  - DeterminantGeometry.ts
 tags:
-- blueprint
-- feature
-- geometry
-- linear-algebra
-- determinant
-- canvas-2d
+  - blueprint
+  - feature
+  - geometry
+  - linear-algebra
+  - determinant
+  - canvas-2d
 type: file
 related:
-- '[[matrix2x2.ts]]'
-- '[[SpanShading.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[SpanShading.ts]]'
 tests: []
 tested_by: []
 ---
@@ -202,12 +202,12 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|--------|-------------|
-| `setMatrix(matrix)` | Set the 2×2 matrix to visualize |
-| `getDeterminant()` | Compute signed determinant |
-| `getArea()` | Compute absolute area |
-| `render()` | Draw grid, parallelogram, and column vectors |
+| Method              | Description                                  |
+| ------------------- | -------------------------------------------- |
+| `setMatrix(matrix)` | Set the 2×2 matrix to visualize              |
+| `getDeterminant()`  | Compute signed determinant                   |
+| `getArea()`         | Compute absolute area                        |
+| `render()`          | Draw grid, parallelogram, and column vectors |
 
 ## System Dependencies
 

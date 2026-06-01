@@ -1,20 +1,20 @@
 ---
 aliases:
-- KernelImage.ts
+  - KernelImage.ts
 tags:
-- blueprint
-- feature
-- geometry
-- linear-algebra
-- kernel
-- null-space
-- image
-- range
-- canvas-2d
+  - blueprint
+  - feature
+  - geometry
+  - linear-algebra
+  - kernel
+  - null-space
+  - image
+  - range
+  - canvas-2d
 type: file
 related:
-- '[[matrix2x2.ts]]'
-- '[[SpanShading.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[SpanShading.ts]]'
 tests: []
 tested_by: []
 ---
@@ -31,6 +31,7 @@ tested_by: []
 ### The Logic
 
 `computeKernelImage()` handles three cases:
+
 1. **Zero matrix** ($A = 0$): Rank 0, kernel is all $\mathbb{R}^2$, image is $\{0\}$
 2. **Full rank** ($|\det| > 10^{-10}$): Kernel is $\{\vec{0}\}$, image is all $\mathbb{R}^2$, rank 2
 3. **Rank 1** ($\det = 0$): Kernel direction from solving $ax + by = 0$, yielding $(b, -a)$ or $(d, -c)$; image direction from first non-zero column
@@ -281,11 +282,11 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|--------|-------------|
-| `setMatrix(matrix)` | Set 2×2 matrix and recompute |
-| `getResult()` | Get `KernelResult` with rank, det, kernel/image vectors |
-| `render()` | Draw full kernel/image visualization |
+| Method              | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| `setMatrix(matrix)` | Set 2×2 matrix and recompute                            |
+| `getResult()`       | Get `KernelResult` with rank, det, kernel/image vectors |
+| `render()`          | Draw full kernel/image visualization                    |
 
 ## System Dependencies
 

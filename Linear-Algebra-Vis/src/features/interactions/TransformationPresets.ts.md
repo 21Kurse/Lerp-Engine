@@ -1,19 +1,19 @@
 ---
 aliases:
-- TransformationPresets.ts
+  - TransformationPresets.ts
 tags:
-- blueprint
-- feature
-- interaction
-- transformation
-- presets
-- rotation
-- reflection
-- shear
+  - blueprint
+  - feature
+  - interaction
+  - transformation
+  - presets
+  - rotation
+  - reflection
+  - shear
 type: file
 related:
-- '[[matrix2x2.ts]]'
-- '[[matrix3x3.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[matrix3x3.ts]]'
 tests: []
 tested_by: []
 ---
@@ -75,6 +75,7 @@ export class TransformationPresets {
 ```
 
 _Code Annotations:_
+
 - `presets` and `customPresets` are separate `Map` instances so built-ins are never accidentally deleted; `getAllPresets()` concatenates values from both.
 - `search()` is case-insensitive and matches across name, description, and tags — broad discoverability for users.
 
@@ -93,6 +94,7 @@ The preset library bridges the gap between "I want a rotation" and "the matrix i
 ### The Logic
 
 `applyParams(type, params)` constructs matrices from `TransformationParams`:
+
 - `rotate2d(θ)` → $\begin{pmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{pmatrix}$
 - `rotateX(θ)` → 3×3 rotation about x-axis
 - `rotateY(θ)` → 3×3 rotation about y-axis
@@ -133,6 +135,7 @@ applyParams(type: TransformationType, params: TransformationParams): Mat2x2 | Ma
 ```
 
 _Code Annotations:_
+
 - `createRotation2D` directly implements the $SO(2)$ matrix formula; `createMatrix2x2` is a thin wrapper that builds `{ a, b, c, d }`.
 - `applyParams` returns `null` for rotation types when `angle` is missing — rotations require an angle, while scale/shear can default to identity values.
 
@@ -183,6 +186,7 @@ addCustomPreset(
 ```
 
 _Code Annotations:_
+
 - `generateId()` combines a timestamp with a random base-36 substring — simple but not cryptographically unique.
 - `'m00' in matrix` is the type discriminant: `Mat2x2` uses `a, b, c, d` keys while `Matrix3x3` uses `m00, m01, ...` keys; checking for `m00` reliably distinguishes them.
 - The spread `...(is3x3 ? ...)` conditionally places the matrix under the correct preset field.
@@ -195,18 +199,18 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `getPreset(id)` | Get preset by ID (built-in or custom) |
-| `getAllPresets()` | List all presets |
-| `getByCategory(cat)` | Filter by category |
-| `search(query)` | Text search across name/desc/tags |
-| `applyParams(type, params)` | Generate parameterized matrix |
-| `createRotation2D(θ)` | 2D rotation matrix |
-| `createRotationX/Y/Z(θ)` | 3D rotation matrices |
-| `createScale2D/3D(...)` | Scaling matrices |
-| `createShearX/Y(k)` | Shear matrices |
-| `addCustomPreset(...)` / `removeCustomPreset(id)` | Manage custom presets |
+| Method                                            | Description                           |
+| ------------------------------------------------- | ------------------------------------- |
+| `getPreset(id)`                                   | Get preset by ID (built-in or custom) |
+| `getAllPresets()`                                 | List all presets                      |
+| `getByCategory(cat)`                              | Filter by category                    |
+| `search(query)`                                   | Text search across name/desc/tags     |
+| `applyParams(type, params)`                       | Generate parameterized matrix         |
+| `createRotation2D(θ)`                             | 2D rotation matrix                    |
+| `createRotationX/Y/Z(θ)`                          | 3D rotation matrices                  |
+| `createScale2D/3D(...)`                           | Scaling matrices                      |
+| `createShearX/Y(k)`                               | Shear matrices                        |
+| `addCustomPreset(...)` / `removeCustomPreset(id)` | Manage custom presets                 |
 
 ## System Dependencies
 

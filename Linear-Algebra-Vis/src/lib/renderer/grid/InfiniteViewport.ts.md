@@ -1,17 +1,17 @@
 ---
 aliases:
-- InfiniteViewport.ts
+  - InfiniteViewport.ts
 tags:
-- blueprint
-- renderer
-- viewport
-- coordinate-transform
-- infinite-canvas
+  - blueprint
+  - renderer
+  - viewport
+  - coordinate-transform
+  - infinite-canvas
 type: file
 related:
-- '[[GridRenderer.ts]]'
-- '[[LabelRenderer.ts]]'
-- '[[AdaptiveGrid.ts]]'
+  - '[[GridRenderer.ts]]'
+  - '[[LabelRenderer.ts]]'
+  - '[[AdaptiveGrid.ts]]'
 tests: []
 tested_by: []
 ---
@@ -46,11 +46,11 @@ export interface LegacyViewport {
 }
 
 export interface InfiniteViewport {
-  cellX: number;      // Current cell coordinates (integer)
+  cellX: number; // Current cell coordinates (integer)
   cellY: number;
-  fractX: number;     // Fractional offset within the cell (0 to 1)
+  fractX: number; // Fractional offset within the cell (0 to 1)
   fractY: number;
-  scale: number;      // Current zoom scale
+  scale: number; // Current zoom scale
   canvasWidth: number;
   canvasHeight: number;
 }
@@ -61,8 +61,10 @@ export function createInfiniteViewport(
   initialScale: number = 1
 ): InfiniteViewport {
   return {
-    cellX: 0, cellY: 0,
-    fractX: 0.5, fractY: 0.5,   // Centered at origin
+    cellX: 0,
+    cellY: 0,
+    fractX: 0.5,
+    fractY: 0.5, // Centered at origin
     scale: initialScale,
     canvasWidth: width,
     canvasHeight: height,
@@ -71,6 +73,7 @@ export function createInfiniteViewport(
 ```
 
 _Code Annotations:_
+
 - `fractX/fractY = 0.5` centers the viewport on the cell's midpoint, placing world origin at screen center.
 - Cells are 1000 world-units wide — large enough to avoid frequent transitions, small enough for sub-unit float precision.
 
@@ -116,6 +119,7 @@ export function canvasToWorld(point: Point2D, vp: InfiniteViewport): Point2D {
 ```
 
 _Code Annotations:_
+
 - `worldOriginX/Y` reconstructs the viewport's center in world space from cell + fractional parts.
 - `worldToCanvas` applies scale then centers; `canvasToWorld` inverts — undo centering then divide by scale.
 
@@ -153,6 +157,7 @@ export function toLegacyViewport(vp: InfiniteViewport): LegacyViewport {
 ```
 
 _Code Annotations:_
+
 - Reconstructs the world-space center from cell + fract, then computes the top-left corner (legacy format) by subtracting half the canvas extent in world units.
 - The `x, y` in the legacy format represent the top-left corner, not the center — a common source of bugs when converting between the two.
 
@@ -164,14 +169,14 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `worldToCanvas(wx, wy, viewport)` | World → canvas pixel coords |
-| `canvasToWorld(cx, cy, viewport)` | Canvas pixel → world coords |
-| `worldToCellLocal(wx, wy)` | Decompose into cell + local |
-| `toWorld(cx, cy, lx, ly)` | Reconstruct world from cell |
-| `fromLegacyViewport(vp)` | Convert old Viewport format |
-| `toLegacyViewport()` | Export to old Viewport format |
+| Method                            | Description                   |
+| --------------------------------- | ----------------------------- |
+| `worldToCanvas(wx, wy, viewport)` | World → canvas pixel coords   |
+| `canvasToWorld(cx, cy, viewport)` | Canvas pixel → world coords   |
+| `worldToCellLocal(wx, wy)`        | Decompose into cell + local   |
+| `toWorld(cx, cy, lx, ly)`         | Reconstruct world from cell   |
+| `fromLegacyViewport(vp)`          | Convert old Viewport format   |
+| `toLegacyViewport()`              | Export to old Viewport format |
 
 ## System Dependencies
 

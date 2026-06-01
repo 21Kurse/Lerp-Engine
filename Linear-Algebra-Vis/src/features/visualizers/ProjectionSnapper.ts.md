@@ -1,18 +1,18 @@
 ---
 aliases:
-- ProjectionSnapper.ts
+  - ProjectionSnapper.ts
 tags:
-- blueprint
-- feature
-- geometry
-- linear-algebra
-- projection
-- orthogonal
-- canvas-2d
+  - blueprint
+  - feature
+  - geometry
+  - linear-algebra
+  - projection
+  - orthogonal
+  - canvas-2d
 type: file
 related:
-- '[[vector2d.ts]]'
-- '[[LeastSquaresViz.ts]]'
+  - '[[vector2d.ts]]'
+  - '[[LeastSquaresViz.ts]]'
 tests: []
 tested_by: []
 ---
@@ -260,11 +260,11 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|--------|-------------|
-| `setVectors(original, onto)` | Set the two input vectors |
-| `getResult()` | Get projection, residual, scalar, orthogonality check |
-| `render()` | Draw full projection visualization |
+| Method                       | Description                                           |
+| ---------------------------- | ----------------------------------------------------- |
+| `setVectors(original, onto)` | Set the two input vectors                             |
+| `getResult()`                | Get projection, residual, scalar, orthogonality check |
+| `render()`                   | Draw full projection visualization                    |
 
 ## System Dependencies
 

@@ -1,17 +1,17 @@
 ---
 aliases:
-- PerformanceSettings.ts
+  - PerformanceSettings.ts
 tags:
-- blueprint
-- settings
-- config
-- performance
-- quality
-- fps
+  - blueprint
+  - settings
+  - config
+  - performance
+  - quality
+  - fps
 type: file
 related:
-- '[[CanvasRenderer.ts]]'
-- '[[ThreeRenderer.ts]]'
+  - '[[CanvasRenderer.ts]]'
+  - '[[ThreeRenderer.ts]]'
 tests: []
 tested_by: []
 ---
@@ -29,19 +29,19 @@ tested_by: []
 
 `createPerformanceSettings()` initializes with `Required<PerformanceConfig>` defaults. Four profiles define 11 settings each:
 
-| Setting | Low | Medium | High | Ultra |
-|---|---|---|---|---|
-| `gridResolution` | 0.5 | 0.75 | 1.0 | 1.5 |
-| `antiAliasing` | off | 2× | 4× | 8× |
-| `shadowQuality` | off | low | medium | high |
-| `postProcessing` | off | basic | full | full |
-| `maxVectors` | 5 | 8 | 10 | 10 |
-| `maxMatrices` | 3 | 4 | 5 | 5 |
-| `particleCount` | 0 | 100 | 500 | 1000 |
-| `motionBlur` | off | on | on | on |
-| `bloomQuality` | off | low | medium | high |
-| `targetFPS` | 30 | 45 | 60 | 60 |
-| `frameSkipLimit` | 3 | 2 | 1 | 0 |
+| Setting          | Low | Medium | High   | Ultra |
+| ---------------- | --- | ------ | ------ | ----- |
+| `gridResolution` | 0.5 | 0.75   | 1.0    | 1.5   |
+| `antiAliasing`   | off | 2×     | 4×     | 8×    |
+| `shadowQuality`  | off | low    | medium | high  |
+| `postProcessing` | off | basic  | full   | full  |
+| `maxVectors`     | 5   | 8      | 10     | 10    |
+| `maxMatrices`    | 3   | 4      | 5      | 5     |
+| `particleCount`  | 0   | 100    | 500    | 1000  |
+| `motionBlur`     | off | on     | on     | on    |
+| `bloomQuality`   | off | low    | medium | high  |
+| `targetFPS`      | 30  | 45     | 60     | 60    |
+| `frameSkipLimit` | 3   | 2      | 1      | 0     |
 
 `setProfile(profile)` applies all 11 settings atomically. `setConfig(partial)` allows individual overrides while keeping the rest from the current profile.
 
@@ -100,6 +100,7 @@ export class PerformanceSettings {
 ```
 
 _Code Annotations:_
+
 - Each profile is a flat object of 10 settings — no nesting for fast spread-merge.
 - Constructor uses `??` to let caller overrides take priority; the profile fills in any omitted field.
 
@@ -155,6 +156,7 @@ Quality profiles provide a "preset knob" that non-technical users can turn (low 
 ```
 
 _Code Annotations:_
+
 - `setQuality` atomically replaces the entire state from the profile — no partial leftovers from a previous profile.
 - `setPostProcessing` cascades: disabling post-processing also disables bloom, chromatic aberration, and vignette (sub-effects that depend on the post-processing pipeline).
 
@@ -173,6 +175,7 @@ The rolling average smooths frame time jitter: $\text{FPS} = \frac{60}{\sum_{i=1
 ### The Logic
 
 `recommendProfile()` uses `navigator.deviceMemory` and `navigator.hardwareConcurrency` to suggest a profile:
+
 - `memory ≤ 2GB` or `cores ≤ 2` → `low`
 - `memory ≤ 4GB` or `cores ≤ 4` → `medium`
 - `memory ≤ 8GB` or `cores ≤ 6` → `high`
@@ -215,6 +218,7 @@ The rolling average smooths frame time jitter: $\text{FPS} = \frac{60}{\sum_{i=1
 ```
 
 _Code Annotations:_
+
 - `recordFrame` counts frames and recomputes FPS once per second; returns the latest value for display.
 - `getRecommendedSettings` multiplies memory × cores as a crude performance score; thresholds 16/32/64 partition the score space into the four quality tiers.
 
@@ -230,16 +234,16 @@ The heuristic recommends based on hardware capability, not browser benchmarks. `
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `setProfile(profile)` | Apply quality preset atomically |
-| `setConfig(partial)` | Override individual settings |
-| `getConfig()` | Read current settings |
-| `shouldSkipFrame()` | FPS-adaptive frame skip decision |
-| `getCurrentFPS()` | Rolling average FPS |
-| `recommendProfile()` | Hardware-based profile suggestion |
-| `addListener(cb)` / `removeListener(id)` | Observer pattern |
-| `exportConfig()` / `importConfig(json)` | JSON serialization |
+| Method                                   | Description                       |
+| ---------------------------------------- | --------------------------------- |
+| `setProfile(profile)`                    | Apply quality preset atomically   |
+| `setConfig(partial)`                     | Override individual settings      |
+| `getConfig()`                            | Read current settings             |
+| `shouldSkipFrame()`                      | FPS-adaptive frame skip decision  |
+| `getCurrentFPS()`                        | Rolling average FPS               |
+| `recommendProfile()`                     | Hardware-based profile suggestion |
+| `addListener(cb)` / `removeListener(id)` | Observer pattern                  |
+| `exportConfig()` / `importConfig(json)`  | JSON serialization                |
 
 ## System Dependencies
 

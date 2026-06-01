@@ -1,18 +1,18 @@
 ---
 aliases:
-- MatrixSliders.ts
+  - MatrixSliders.ts
 tags:
-- blueprint
-- feature
-- linear-algebra
-- interaction
-- slider
-- matrix-editor
-- dom
+  - blueprint
+  - feature
+  - linear-algebra
+  - interaction
+  - slider
+  - matrix-editor
+  - dom
 type: file
 related:
-- '[[matrix2x2.ts]]'
-- '[[matrix3x3.ts]]'
+  - '[[matrix2x2.ts]]'
+  - '[[matrix3x3.ts]]'
 tests: []
 tested_by: []
 ---
@@ -64,7 +64,10 @@ export class MatrixSliders {
   }
 
   private createSliderGroup(
-    element: string, label: string, value: number, container: HTMLElement
+    element: string,
+    label: string,
+    value: number,
+    container: HTMLElement
   ): HTMLElement {
     const group = document.createElement('div');
     // ... group styling: flex-col, gap 4px, padding, bg, rounded, shadow
@@ -92,13 +95,16 @@ export class MatrixSliders {
     group.appendChild(slider);
 
     // Value display
-    if (this.config.showValue) { /* ... value span with .toFixed(2) ... */ }
+    if (this.config.showValue) {
+      /* ... value span with .toFixed(2) ... */
+    }
     return group;
   }
 }
 ```
 
 _Code Annotations:_
+
 - The constructor defaults `container` to `null` and `onChange` to `null` — the instance can exist detached from the DOM until `setMatrix` + `render` binds it.
 - `createSliderGroup` captures `element` in the `input` event listener's closure — each slider's callback writes to the correct matrix key.
 
@@ -161,6 +167,7 @@ reset(): void {
 ```
 
 _Code Annotations:_
+
 - `'m00' in matrix` is the same type discriminant used across the codebase (see `TransformationPresets.addCustomPreset`) — consistent 2×2/3×3 detection without a wrapper type.
 - `setElement` both mutates the matrix in-place and syncs the slider's `value` property, keeping the DOM and data model in lockstep.
 - `onChange` fires only when `oldValue !== value`, preventing redundant callbacks on no-op updates.
@@ -218,6 +225,7 @@ destroy(): void {
 ```
 
 _Code Annotations:_
+
 - `render()` does a full teardown-rebuild: clearing `innerHTML` removes all DOM nodes and their event listeners; `sliders.clear()` / `labels.clear()` drops all Map entries so closures referencing stale elements are garbage-collected.
 - `destroy()` additionally nulls `matrix` and `onChange` — after destroy, any call to `setElement` or `render` becomes a no-op (guards check for null).
 
@@ -229,17 +237,17 @@ _Code Annotations:_
 
 ## Key Functions & Methods
 
-| Method | Description |
-|---|---|
-| `setMatrix(matrix, autoRender?)` | Bind matrix and rebuild sliders |
-| `getMatrix()` | Get current matrix reference |
-| `setElement(element, value)` | Update single entry + slider |
-| `getElement(element)` | Read single entry value |
-| `reset()` | Replace with identity matrix |
-| `render()` | Full DOM rebuild of sliders |
-| `getConfig()` / `setConfig(partial)` | Configuration access |
-| `setOnChange(callback)` | Set change callback |
-| `destroy()` | Clean up DOM and references |
+| Method                               | Description                     |
+| ------------------------------------ | ------------------------------- |
+| `setMatrix(matrix, autoRender?)`     | Bind matrix and rebuild sliders |
+| `getMatrix()`                        | Get current matrix reference    |
+| `setElement(element, value)`         | Update single entry + slider    |
+| `getElement(element)`                | Read single entry value         |
+| `reset()`                            | Replace with identity matrix    |
+| `render()`                           | Full DOM rebuild of sliders     |
+| `getConfig()` / `setConfig(partial)` | Configuration access            |
+| `setOnChange(callback)`              | Set change callback             |
+| `destroy()`                          | Clean up DOM and references     |
 
 ## System Dependencies
 
