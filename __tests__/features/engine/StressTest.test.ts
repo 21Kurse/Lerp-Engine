@@ -240,10 +240,14 @@ describe('LerpEngine — 4-Phase Stress Sequence', () => {
     const tgtMatrix = { ...to, id: 'stress_tgt', name: 'Target', color: '#00ff00' };
 
     engine.setupMatrixChangeAnimation(
-      [/* no vectors */] as any,
+      [
+        /* no vectors */
+      ] as any,
       [srcMatrix] as any,
       [tgtMatrix] as any,
-      [/* no results */] as any,
+      [
+        /* no results */
+      ] as any,
       0
     );
 
@@ -694,11 +698,7 @@ interface PhaseDiagnostic {
  * `from` and `to`, and samples interpolated output at SAMPLES_PER_PHASE
  * evenly-spaced t-values. Returns diagnostics for each step.
  */
-function samplePhaseWithEngine(
-  engine: LerpEngine,
-  from: Mat2x2,
-  to: Mat2x2
-): PhaseDiagnostic[] {
+function samplePhaseWithEngine(engine: LerpEngine, from: Mat2x2, to: Mat2x2): PhaseDiagnostic[] {
   const diags: PhaseDiagnostic[] = [];
   const SAMPLES_PER_PHASE = 100;
 

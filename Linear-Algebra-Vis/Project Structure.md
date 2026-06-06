@@ -210,7 +210,7 @@
 
 ## `public/`
 
-> **Notes:** *(empty directory)*
+> **Notes:** _(empty directory)_
 
 ---
 

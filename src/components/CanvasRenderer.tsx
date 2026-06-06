@@ -712,10 +712,10 @@ export default function CanvasRenderer({
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden">
       <canvas
-      ref={gridCanvasRef}
-      className="absolute inset-0 block w-full h-full"
-      style={{ imageRendering: 'crisp-edges' }}
-    />
+        ref={gridCanvasRef}
+        className="absolute inset-0 block w-full h-full"
+        style={{ imageRendering: 'crisp-edges' }}
+      />
       <canvas
         ref={canvasRef}
         className="absolute inset-0 block w-full h-full"

@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Eye, EyeOff, Box, Layers, AlertTriangle, ChevronDown, ChevronRight, Network, X } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Box,
+  Layers,
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  Network,
+  X,
+} from 'lucide-react';
 import type {
   Vector2D,
   Matrix2x2,

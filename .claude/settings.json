@@ -41,8 +41,6 @@
       "Bash(Get-ChildItem -Path \"d:\\\\Lerp Engine\" -File)",
       "PowerShell(mkdir 'd:\\\\Lerp Engine\\\\__tests__\\\\features\\\\engine\\\\')"
     ],
-    "additionalDirectories": [
-      "D:\\Java"
-    ]
+    "additionalDirectories": ["D:\\Java"]
   }
 }
