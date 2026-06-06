@@ -25,8 +25,24 @@
       "Read(//c/Program Files/Java/jre-1.8/bin//**)",
       "Read(//c/Program Files/Java//**)",
       "Read(//c/Program Files/**)",
-      "Read(//d//**)"
+      "Read(//d//**)",
+      "Bash(Get-ChildItem -Recurse -Depth 0 -Filter \"project*structure*\" D:\\\\Demon-Lakha-Vectors\\\\Linear-Algebra-Vis)",
+      "Bash(Select-Object Name, FullName)",
+      "PowerShell(Get-ChildItem -Recurse D:\\\\Demon-Lakha-Vectors\\\\Linear-Algebra-Vis | Where-Object { -not $_.PSIsContainer } | Select-Object FullName | Sort-Object FullName)",
+      "PowerShell(Get-ChildItem -Recurse D:\\\\Demon-Lakha-Vectors\\\\Linear-Algebra-Vis\\\\src -File | Where-Object { $_.Extension -ne '.md' } | Select-Object FullName)",
+      "Bash(xxd D:\\\\Demon-Lakha-Vectors\\\\Linear-Algebra-Vis\\\\Project Structure.md)",
+      "Bash(javac \"D:\\\\Java\\\\Summative\\\\AbhayLakhaCommentsSummative.java\")",
+      "WebSearch",
+      "mcp__plugin_pinecone_pinecone__search-docs",
+      "Bash(Select-Object -First 40)",
+      "WebFetch(domain:www.desmos.com)",
+      "Bash(Get-ChildItem -Path \"d:\\\\Lerp Engine\" -Directory)",
+      "Bash(Select-Object -First 20)",
+      "Bash(Get-ChildItem -Path \"d:\\\\Lerp Engine\" -File)",
+      "PowerShell(mkdir 'd:\\\\Lerp Engine\\\\__tests__\\\\features\\\\engine\\\\')"
     ],
-    "additionalDirectories": ["D:\\Java"]
+    "additionalDirectories": [
+      "D:\\Java"
+    ]
   }
 }

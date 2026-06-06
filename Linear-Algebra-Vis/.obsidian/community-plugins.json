@@ -1,1 +1,5 @@
-["mcp-tools", "obsidian-local-rest-api", "obsidian-style-settings"]
+[
+  "mcp-tools",
+  "obsidian-local-rest-api",
+  "obsidian-style-settings"
+]

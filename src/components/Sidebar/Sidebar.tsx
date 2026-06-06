@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Eye, EyeOff, Box, Layers, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Eye, EyeOff, Box, Layers, AlertTriangle, ChevronDown, ChevronRight, Network, X } from 'lucide-react';
 import type {
   Vector2D,
   Matrix2x2,
@@ -613,13 +613,38 @@ function SidebarContent(props: SidebarProps) {
             ))}
         </div>
 
-        {/* Complex Plane Conformal Mappings (2D only) */}
+        {/* Complex Plane Conformal Mappings (2D only) — mobile drawer */}
         {!is3D && (
-          <div className="px-3 pt-2">
-            <ComplexConformalPresets
-              complexMapping={complexMapping}
-              setComplexMapping={setComplexMapping}
-            />
+          <div className="px-3 pt-2 lg:hidden">
+            <div
+              className="rounded-xl overflow-hidden mb-4"
+              style={{
+                backgroundColor: theme.cardBg,
+                border: `1px solid ${theme.sidebarBorder}`,
+              }}
+            >
+              <div
+                className="flex items-center gap-2 px-4 py-3 border-b"
+                style={{
+                  backgroundColor: theme.controlBg,
+                  borderColor: theme.sidebarBorder,
+                }}
+              >
+                <Network size={16} style={{ color: theme.accentHighlight }} />
+                <h3
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: theme.textPrimary }}
+                >
+                  Conformal Mapping
+                </h3>
+              </div>
+              <div className="p-3">
+                <ComplexConformalPresets
+                  complexMapping={complexMapping}
+                  setComplexMapping={setComplexMapping}
+                />
+              </div>
+            </div>
           </div>
         )}
 
@@ -884,6 +909,25 @@ export const Sidebar = React.memo(function Sidebar({
     return () => window.removeEventListener('keydown', handleKey);
   }, [sidebarOpen, onSidebarClose]);
 
+  // Conformal mapping side panel state
+  const [conformalOpen, setConformalOpen] = useState(false);
+  const conformalRef = useRef<HTMLDivElement>(null);
+
+  // Close conformal panel on click outside
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        conformalOpen &&
+        conformalRef.current &&
+        !conformalRef.current.contains(e.target as Node)
+      ) {
+        setConformalOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [conformalOpen]);
+
   const allProps = {
     renderMode,
     onToggleRenderMode,
@@ -967,18 +1011,100 @@ export const Sidebar = React.memo(function Sidebar({
       </div>
 
       {/* Desktop sidebar — always visible on ≥lg */}
-      <div
-        className="hidden lg:flex lg:flex-col lg:overflow-hidden pt-14 transition-colors duration-300"
-        style={{
-          width: '280px',
-          flexShrink: 0,
-          height: '100%',
-          minWidth: '280px',
-          backgroundColor: theme.sidebarBg,
-          borderRight: `1px solid ${theme.sidebarBorder}`,
-        }}
-      >
-        <SidebarContent {...allProps} />
+      <div className="hidden lg:flex flex-shrink-0 relative h-full" style={{ width: '280px' }}>
+        <div
+          className="flex flex-col overflow-hidden pt-14 h-full w-full transition-colors duration-300"
+          style={{
+            width: '280px',
+            minWidth: '280px',
+            backgroundColor: theme.sidebarBg,
+            borderRight: `1px solid ${theme.sidebarBorder}`,
+          }}
+        >
+          <SidebarContent {...allProps} />
+        </div>
+
+        {/* Conformal Mapping side panel — desktop icon attached to sidebar top-right */}
+        {renderMode !== '3d' && (
+          <div ref={conformalRef} className="absolute top-[72px] z-50" style={{ right: '-28px' }}>
+            {/* Trigger tab */}
+            <button
+              onClick={() => setConformalOpen((prev) => !prev)}
+              className="flex items-center justify-center w-7 h-9 rounded-r-md border cursor-pointer transition-all duration-200"
+              style={{
+                backgroundColor: conformalOpen ? theme.controlBg : theme.sidebarBg,
+                borderColor: theme.sidebarBorder,
+                boxShadow: conformalOpen
+                  ? `0 0 8px ${theme.accentHighlight}40`
+                  : '2px 2px 6px rgba(0,0,0,0.3)',
+              }}
+              onMouseEnter={(e) => {
+                if (!conformalOpen) {
+                  e.currentTarget.style.backgroundColor = theme.controlBg;
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!conformalOpen) {
+                  e.currentTarget.style.backgroundColor = theme.sidebarBg;
+                }
+              }}
+              title="Conformal Mapping"
+            >
+              <Network size={14} style={{ color: theme.accentHighlight }} />
+            </button>
+
+            {/* Floating panel — aligned with trigger top */}
+            {conformalOpen && (
+              <div className="absolute left-full top-0 ml-2 w-52">
+                <div
+                  className="rounded-xl overflow-hidden"
+                  style={{
+                    backgroundColor: theme.cardBg,
+                    border: `1px solid ${theme.sidebarBorder}`,
+                    boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+                  }}
+                >
+                  <div
+                    className="flex items-center justify-between px-3 py-2 border-b"
+                    style={{
+                      backgroundColor: theme.controlBg,
+                      borderColor: theme.sidebarBorder,
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Network size={14} style={{ color: theme.accentHighlight }} />
+                      <span
+                        className="text-xs font-semibold uppercase tracking-wider"
+                        style={{ color: theme.textPrimary }}
+                      >
+                        Conformal
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => setConformalOpen(false)}
+                      className="p-0.5 rounded transition-colors"
+                      style={{ color: theme.textMuted }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = theme.controlHoverBg;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                  <div className="p-3">
+                    <ComplexConformalPresets
+                      complexMapping={complexMapping}
+                      setComplexMapping={setComplexMapping}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </>
   );

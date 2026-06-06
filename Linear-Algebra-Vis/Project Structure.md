@@ -1,18 +1,28 @@
-#structure
-
 # Project Structure
 
-> **Notes:**
+> **Notes:** All source files under `src/` are `.ts.md` / `.tsx.md` blueprint documents (markdown with YAML frontmatter), not live `.ts` / `.tsx` code. The project is in a documentation-first blueprint phase.
 
 ---
 
 ## Root Files
 
+- 📄 `2026-05-31.md`
+  > **Notes:**
+- 📄 `Codebase.md`
+  > **Notes:**
+- 📄 `Current Uses.md`
+  > **Notes:**
+- 📄 `Framework.md`
+  > **Notes:**
+- 📄 `New UX.md`
+  > **Notes:**
+- 📄 `Official How-to.md`
+  > **Notes:**
+- 📄 `Project Structure.md`
+  > **Notes:**
 - 📄 `AGENTS.md`
   > **Notes:**
 - 📄 `CLAUDE.md`
-  > **Notes:**
-- 📄 `README.md`
   > **Notes:**
 - 📄 `eslint.config.mjs`
   > **Notes:**
@@ -39,22 +49,11 @@
 
 ---
 
-## `.playwright-mcp/`
-
-> **Notes:**
-
-- 📄 `console-2026-04-25T21-44-57-196Z.log`
-  > **Notes:**
-- 📄 `page-2026-04-25T21-44-57-869Z.yml`
-  > **Notes:**
-
----
-
 ## `.claude/`
 
 > **Notes:**
 
-- 📄 `settings.local.json`
+- 📄 `settings.local.json.md`
   > **Notes:**
 
 ---
@@ -65,8 +64,97 @@
 
 - 📁 `workflows/`
   > **Notes:**
-  - 📄 `vercel-deploy.yml`
+  - 📄 `vercel-deploy.yml.md`
     > **Notes:**
+
+---
+
+## `.obsidian/`
+
+> **Notes:**
+
+- 📄 `app.json`
+  > **Notes:**
+- 📄 `appearance.json`
+  > **Notes:**
+- 📄 `community-plugins.json`
+  > **Notes:**
+- 📄 `core-plugins.json`
+  > **Notes:**
+- 📄 `graph.json`
+  > **Notes:**
+- 📄 `hotkeys.json`
+  > **Notes:**
+- 📄 `workspace.json`
+  > **Notes:**
+- 📁 `plugins/mcp-tools/`
+  > **Notes:**
+  - 📄 `main.js`
+    > **Notes:**
+  - 📄 `manifest.json`
+    > **Notes:**
+- 📁 `plugins/obsidian-local-rest-api/`
+  > **Notes:**
+  - 📄 `data.json`
+    > **Notes:**
+  - 📄 `main.js`
+    > **Notes:**
+  - 📄 `manifest.json`
+    > **Notes:**
+  - 📄 `styles.css`
+    > **Notes:**
+- 📁 `plugins/obsidian-style-settings/`
+  > **Notes:**
+  - 📄 `data.json`
+    > **Notes:**
+  - 📄 `main.js`
+    > **Notes:**
+  - 📄 `manifest.json`
+    > **Notes:**
+  - 📄 `styles.css`
+    > **Notes:**
+- 📁 `plugins/terminal/`
+  > **Notes:**
+  - 📄 `data.json`
+    > **Notes:**
+  - 📄 `main.js`
+    > **Notes:**
+  - 📄 `manifest.json`
+    > **Notes:**
+  - 📄 `styles.css`
+    > **Notes:**
+- 📁 `themes/`
+  > **Notes:**
+  - 📁 `AnuPpuccin/`
+    > **Notes:**
+    - 📄 `manifest.json`
+      > **Notes:**
+    - 📄 `theme.css`
+      > **Notes:**
+  - 📁 `Atom/`
+    > **Notes:**
+    - 📄 `manifest.json`
+      > **Notes:**
+    - 📄 `theme.css`
+      > **Notes:**
+  - 📁 `Minimal/`
+    > **Notes:**
+    - 📄 `manifest.json`
+      > **Notes:**
+    - 📄 `theme.css`
+      > **Notes:**
+  - 📁 `Prism/`
+    > **Notes:**
+    - 📄 `manifest.json`
+      > **Notes:**
+    - 📄 `theme.css`
+      > **Notes:**
+  - 📁 `Typewriter/`
+    > **Notes:**
+    - 📄 `manifest.json`
+      > **Notes:**
+    - 📄 `theme.css`
+      > **Notes:**
 
 ---
 
@@ -115,266 +203,216 @@
 
 > **Notes:**
 
-- 📁 `superpowers/`
+- 📄 `00-index-blueprints.md`
   > **Notes:**
-  - 📁 `plans/`
-    > **Notes:**
-    - 📄 `2026-04-25-linear-algebra-visualizer-master-plan.md`
-      > **Notes:**
-    - 📄 `2026-04-27-performance-optimization-plan.md`
-      > **Notes:**
-    - 📄 `2026-04-30-infinite-grid-implementation.md`
-      > **Notes:**
-  - 📁 `specs/`
-    > **Notes:**
-    - 📄 `2026-04-25-linear-algebra-visualizer-design.md`
-      > **Notes:**
-    - 📄 `2026-04-25-matrix-vector-transform-design.md`
-      > **Notes:**
-    - 📄 `2026-04-27-performance-optimization-design.md`
-      > **Notes:**
-    - 📄 `2026-04-30-infinite-grid-design.md`
-      > **Notes:**
 
 ---
 
 ## `public/`
 
-> **Notes:**
-
-- 📄 `file.svg`
-  > **Notes:**
-- 📄 `globe.svg`
-  > **Notes:**
-- 📄 `next.svg`
-  > **Notes:**
-- 📄 `vercel.svg`
-  > **Notes:**
-- 📄 `window.svg`
-  > **Notes:**
-- 📁 `public/`
-  > **Notes:**
-  - 📄 `file.svg`
-    > **Notes:**
-  - 📄 `globe.svg`
-    > **Notes:**
-  - 📄 `next.svg`
-    > **Notes:**
-  - 📄 `vercel.svg`
-    > **Notes:**
-  - 📄 `window.svg`
-    > **Notes:**
+> **Notes:** *(empty directory)*
 
 ---
 
 ## `src/`
 
-> **Notes:**
+> **Notes:** All entries below are **blueprint documents** (`*.ts.md` / `*.tsx.md`) — markdown files whose name indicates the intended source module. No live `.ts`/`.tsx` code exists yet.
 
 ### `src/app/`
 
 > **Notes:**
 
-- 📄 `favicon.ico`
+- 📄 `favicon.ico.md`
   > **Notes:**
-- 📄 `globals.css`
+- 📄 `globals.css.md`
   > **Notes:**
-- 📄 `layout.tsx`
+- 📄 `layout.tsx.md`
   > **Notes:**
-- 📄 `page.tsx`
+- 📄 `page.tsx.md`
   > **Notes:**
 
-### `src/canvas/`
+### `src/canvas/effects/`
 
 > **Notes:**
 
-- 📁 `effects/`
+- 📄 `AdaptiveGrid.ts.md`
   > **Notes:**
-  - 📄 `AdaptiveGrid.ts`
-    > **Notes:**
-  - 📄 `FlowFieldLayer.ts`
-    > **Notes:**
-  - 📄 `MotionBlurLayer.ts`
-    > **Notes:**
-  - 📄 `PostProcessingLayer.ts`
-    > **Notes:**
-  - 📄 `TransitionEngine.ts`
-    > **Notes:**
+- 📄 `FlowFieldLayer.ts.md`
+  > **Notes:**
+- 📄 `MotionBlurLayer.ts.md`
+  > **Notes:**
+- 📄 `PostProcessingLayer.ts.md`
+  > **Notes:**
+- 📄 `TransitionEngine.ts.md`
+  > **Notes:**
 
 ### `src/components/`
 
 > **Notes:**
 
-- 📄 `CanvasRenderer.tsx`
+- 📄 `CanvasRenderer.tsx.md`
   > **Notes:**
-- 📄 `ExportBar.tsx`
+- 📄 `ExportBar.tsx.md`
   > **Notes:**
-- 📄 `ThreeRenderer.tsx`
+- 📄 `ThreeRenderer.tsx.md`
   > **Notes:**
-- 📄 `VectorVisualizer.tsx`
+- 📄 `VectorVisualizer.tsx.md`
   > **Notes:**
 - 📁 `Sidebar/`
   > **Notes:**
-  - 📄 `MatrixCard.tsx`
+  - 📄 `MatrixCard.tsx.md`
     > **Notes:**
-  - 📄 `MatrixCard3D.tsx`
+  - 📄 `MatrixCard3D.tsx.md`
     > **Notes:**
-  - 📄 `OperationsPanel.tsx`
+  - 📄 `OperationsPanel.tsx.md`
     > **Notes:**
-  - 📄 `Sidebar.tsx`
+  - 📄 `Sidebar.tsx.md`
     > **Notes:**
-  - 📄 `VectorCard.tsx`
+  - 📄 `VectorCard.tsx.md`
     > **Notes:**
-  - 📄 `VectorCard3D.tsx`
+  - 📄 `VectorCard3D.tsx.md`
     > **Notes:**
-  - 📄 `ZoomControls.tsx`
+  - 📄 `ZoomControls.tsx.md`
     > **Notes:**
 - 📁 `TopBar/`
   > **Notes:**
-  - 📄 `TopBar.tsx`
+  - 📄 `TopBar.tsx.md`
     > **Notes:**
 
-### `src/features/`
+### `src/features/interactions/`
 
 > **Notes:**
 
-- 📁 `interactions/`
+- 📄 `FormulaBar.ts.md`
   > **Notes:**
-  - 📄 `FormulaBar.ts`
-    > **Notes:**
-  - 📄 `MatrixSliders.ts`
-    > **Notes:**
-  - 📄 `MultiSelect.ts`
-    > **Notes:**
-  - 📄 `SnapToMath.ts`
-    > **Notes:**
-  - 📄 `TransformationPresets.ts`
-    > **Notes:**
-- 📁 `persistence/`
+- 📄 `MatrixSliders.ts.md`
   > **Notes:**
-  - 📄 `ExportCode.ts`
-    > **Notes:**
-  - 📄 `ExportLatex.ts`
-    > **Notes:**
-  - 📄 `ExportMedia.ts`
-    > **Notes:**
-  - 📄 `LocalStorageSync.ts`
-    > **Notes:**
-  - 📄 `ShareUrl.ts`
-    > **Notes:**
-- 📁 `visualizers/`
+- 📄 `MultiSelect.ts.md`
   > **Notes:**
-  - 📄 `ComplexPlane.ts`
-    > **Notes:**
-  - 📄 `DeterminantGeometry.ts`
-    > **Notes:**
-  - 📄 `GramSchmidt.ts`
-    > **Notes:**
-  - 📄 `KernelImage.ts`
-    > **Notes:**
-  - 📄 `LeastSquaresViz.ts`
-    > **Notes:**
-  - 📄 `ProjectionSnapper.ts`
-    > **Notes:**
-  - 📄 `SpanShading.ts`
-    > **Notes:**
-  - 📄 `SVDExplorer.ts`
-    > **Notes:**
+- 📄 `SnapToMath.ts.md`
+  > **Notes:**
+- 📄 `TransformationPresets.ts.md`
+  > **Notes:**
+
+### `src/features/persistence/`
+
+> **Notes:**
+
+- 📄 `ExportCode.ts.md`
+  > **Notes:**
+- 📄 `ExportLatex.ts.md`
+  > **Notes:**
+- 📄 `ExportMedia.ts.md`
+  > **Notes:**
+- 📄 `LocalStorageSync.ts.md`
+  > **Notes:**
+- 📄 `ShareUrl.ts.md`
+  > **Notes:**
+
+### `src/features/visualizers/`
+
+> **Notes:**
+
+- 📄 `ComplexPlane.ts.md`
+  > **Notes:**
+- 📄 `DeterminantGeometry.ts.md`
+  > **Notes:**
+- 📄 `GramSchmidt.ts.md`
+  > **Notes:**
+- 📄 `KernelImage.ts.md`
+  > **Notes:**
+- 📄 `LeastSquaresViz.ts.md`
+  > **Notes:**
+- 📄 `ProjectionSnapper.ts.md`
+  > **Notes:**
+- 📄 `SpanShading.ts.md`
+  > **Notes:**
+- 📄 `SVDExplorer.ts.md`
+  > **Notes:**
 
 ### `src/lib/`
 
 > **Notes:**
 
-- 📄 `ThemeContext.tsx`
+- 📄 `ThemeContext.tsx.md`
   > **Notes:**
 - 📁 `math/`
   > **Notes:**
-  - 📄 `complex.ts`
+  - 📄 `complex.ts (tbi).md`
     > **Notes:**
-  - 📄 `gram-schmidt.ts`
+  - 📄 `gram-schmidt.ts.md`
     > **Notes:**
-  - 📄 `interpolation.ts`
+  - 📄 `interpolation.ts.md`
     > **Notes:**
-  - 📄 `least-squares.ts`
+  - 📄 `least-squares.ts.md`
     > **Notes:**
-  - 📄 `matrix2x2.ts`
+  - 📄 `matrix2x2.ts.md`
     > **Notes:**
-  - 📄 `matrix3x3.ts`
+  - 📄 `matrix3x3.ts.md`
     > **Notes:**
-  - 📄 `svd.ts`
+  - 📄 `svd.ts.md`
     > **Notes:**
-  - 📄 `types.ts`
+  - 📄 `types.ts.md`
     > **Notes:**
-  - 📄 `vector2d.ts`
+  - 📄 `vector2d.ts.md`
     > **Notes:**
-  - 📄 `vector3d.ts`
+  - 📄 `vector3d.ts.md`
     > **Notes:**
-  - 📄 `viewport.ts`
+  - 📄 `viewport.ts.md`
     > **Notes:**
 - 📁 `renderer/`
   > **Notes:**
-  - 📄 `layers.ts`
+  - 📄 `grid.md`
     > **Notes:**
-  - 📄 `threejs-scene-manager.ts`
+  - 📄 `layers.ts.md`
     > **Notes:**
-  - 📄 `threejs-scene-objects.ts`
+  - 📄 `performance.ts.md`
     > **Notes:**
-  - 📄 `types.ts`
+  - 📄 `threejs-scene-manager.ts.md`
+    > **Notes:**
+  - 📄 `threejs-scene-objects.ts.md`
+    > **Notes:**
+  - 📄 `types.ts.md`
     > **Notes:**
   - 📁 `grid/`
     > **Notes:**
-    - 📄 `formatGridLabel.ts`
+    - 📄 `formatGridLabel.ts.md`
       > **Notes:**
-    - 📄 `GridRenderer.ts`
+    - 📄 `GridRenderer.ts.md`
       > **Notes:**
-    - 📄 `gridShader.ts`
+    - 📄 `gridShader.ts.md`
       > **Notes:**
-    - 📄 `hexToVec4.ts`
+    - 📄 `hexToVec4.ts.md`
       > **Notes:**
-    - 📄 `InfiniteViewport.ts`
+    - 📄 `InfiniteViewport.ts.md`
       > **Notes:**
-    - 📄 `LabelRenderer.ts`
+    - 📄 `LabelRenderer.ts.md`
       > **Notes:**
-    - 📄 `niceStep.ts`
+    - 📄 `niceStep.ts.md`
       > **Notes:**
 
 ### `src/settings/`
 
 > **Notes:**
 
-- 📄 `PerformanceSettings.ts`
+- 📄 `PerformanceSettings.ts.md`
   > **Notes:**
 
 ### `src/three/`
 
 > **Notes:**
 
-- 📄 `ComplexPlane3D.ts`
+- 📄 `ComplexPlane3D.ts.md`
   > **Notes:**
-- 📄 `FourthDimension.ts`
+- 📄 `FourthDimension.ts.md`
   > **Notes:**
 
 ### `src/types/`
 
 > **Notes:**
 
-- 📄 `index.ts`
+- 📄 `index.ts.md`
   > **Notes:**
-
-### `src/src/` _(duplicate subtree in repo)_
-
-> **Notes:**
-
-- 📁 `app/`
-  > **Notes:**
-  - 📄 `favicon.ico`
-    > **Notes:**
-  - 📄 `globals.css`
-    > **Notes:**
-  - 📄 `layout.tsx`
-    > **Notes:**
-  - 📄 `page.tsx`
-    > **Notes:**
 
 ---
 
@@ -384,99 +422,93 @@
 
 - 📁 `canvas/`
   > **Notes:**
-- 📁 `features/`
+- 📁 `features/interactions/`
   > **Notes:**
-  - 📁 `interactions/`
+  - 📄 `FormulaBar.test.ts.md`
     > **Notes:**
-    - 📄 `FormulaBar.test.ts`
-      > **Notes:**
-    - 📄 `MatrixSliders.test.ts`
-      > **Notes:**
-    - 📄 `MultiSelect.test.ts`
-      > **Notes:**
-    - 📄 `SnapToMath.test.ts`
-      > **Notes:**
-    - 📄 `TransformationPresets.test.ts`
-      > **Notes:**
-  - 📁 `persistence/`
+  - 📄 `MatrixSliders.test.ts.md`
     > **Notes:**
-    - 📄 `ExportCode.test.ts`
-      > **Notes:**
-    - 📄 `ExportLatex.test.ts`
-      > **Notes:**
-    - 📄 `ExportMedia.test.ts`
-      > **Notes:**
-    - 📄 `LocalStorageSync.test.ts`
-      > **Notes:**
-    - 📄 `ShareUrl.test.ts`
-      > **Notes:**
-  - 📁 `visualizers/`
+  - 📄 `MultiSelect.test.ts.md`
     > **Notes:**
-    - 📄 `ComplexPlane.test.ts`
-      > **Notes:**
-    - 📄 `DeterminantGeometry.test.ts`
-      > **Notes:**
-    - 📄 `GramSchmidt.test.ts`
-      > **Notes:**
-    - 📄 `KernelImage.test.ts`
-      > **Notes:**
-    - 📄 `LeastSquaresViz.test.ts`
-      > **Notes:**
-    - 📄 `ProjectionSnapper.test.ts`
-      > **Notes:**
-    - 📄 `SpanShading.test.ts`
-      > **Notes:**
-    - 📄 `SVDExplorer.test.ts`
-      > **Notes:**
-- 📁 `lib/`
+  - 📄 `SnapToMath.test.ts.md`
+    > **Notes:**
+  - 📄 `TransformationPresets.test.ts.md`
+    > **Notes:**
+- 📁 `features/persistence/`
   > **Notes:**
-  - 📁 `canvas/`
+  - 📄 `ExportCode.test.ts.md`
     > **Notes:**
-    - 📄 `AdaptiveGrid.test.ts`
-      > **Notes:**
-    - 📄 `FlowFieldLayer.test.ts`
-      > **Notes:**
-    - 📄 `MotionBlurLayer.test.ts`
-      > **Notes:**
-    - 📄 `PostProcessingLayer.test.ts`
-      > **Notes:**
-    - 📄 `TransitionEngine.test.ts`
-      > **Notes:**
-  - 📁 `math/`
+  - 📄 `ExportLatex.test.ts.md`
     > **Notes:**
-    - 📄 `complex.test.ts`
-      > **Notes:**
-    - 📄 `gram-schmidt.test.ts`
-      > **Notes:**
-    - 📄 `interpolation.test.ts`
-      > **Notes:**
-    - 📄 `least-squares.test.ts`
-      > **Notes:**
-    - 📄 `svd.test.ts`
-      > **Notes:**
-  - 📁 `renderer/`
+  - 📄 `ExportMedia.test.ts.md`
     > **Notes:**
-    - 📁 `grid/`
-      > **Notes:**
-      - 📄 `formatGridLabel.test.ts`
-        > **Notes:**
-      - 📄 `GridRenderer.test.ts`
-        > **Notes:**
-      - 📄 `gridShader.test.ts`
-        > **Notes:**
-      - 📄 `hexToVec4.test.ts`
-        > **Notes:**
-      - 📄 `InfiniteViewport.test.ts`
-        > **Notes:**
-      - 📄 `niceStep.test.ts`
-        > **Notes:**
+  - 📄 `LocalStorageSync.test.ts.md`
+    > **Notes:**
+  - 📄 `ShareUrl.test.ts.md`
+    > **Notes:**
+- 📁 `features/visualizers/`
+  > **Notes:**
+  - 📄 `ComplexPlane.test.ts.md`
+    > **Notes:**
+  - 📄 `DeterminantGeometry.test.ts.md`
+    > **Notes:**
+  - 📄 `GramSchmidt.test.ts.md`
+    > **Notes:**
+  - 📄 `KernelImage.test.ts.md`
+    > **Notes:**
+  - 📄 `LeastSquaresViz.test.ts.md`
+    > **Notes:**
+  - 📄 `ProjectionSnapper.test.ts.md`
+    > **Notes:**
+  - 📄 `SpanShading.test.ts.md`
+    > **Notes:**
+  - 📄 `SVDExplorer.test.ts.md`
+    > **Notes:**
+- 📁 `lib/canvas/`
+  > **Notes:**
+  - 📄 `AdaptiveGrid.test.ts.md`
+    > **Notes:**
+  - 📄 `FlowFieldLayer.test.ts.md`
+    > **Notes:**
+  - 📄 `MotionBlurLayer.test.ts.md`
+    > **Notes:**
+  - 📄 `PostProcessingLayer.test.ts.md`
+    > **Notes:**
+  - 📄 `TransitionEngine.test.ts.md`
+    > **Notes:**
+- 📁 `lib/math/`
+  > **Notes:**
+  - 📄 `complex.test.ts.md`
+    > **Notes:**
+  - 📄 `gram-schmidt.test.ts.md`
+    > **Notes:**
+  - 📄 `interpolation.test.ts.md`
+    > **Notes:**
+  - 📄 `least-squares.test.ts.md`
+    > **Notes:**
+  - 📄 `svd.test.ts.md`
+    > **Notes:**
+- 📁 `lib/renderer/grid/`
+  > **Notes:**
+  - 📄 `formatGridLabel.test.ts.md`
+    > **Notes:**
+  - 📄 `GridRenderer.test.ts.md`
+    > **Notes:**
+  - 📄 `gridShader.test.ts.md`
+    > **Notes:**
+  - 📄 `hexToVec4.test.ts.md`
+    > **Notes:**
+  - 📄 `InfiniteViewport.test.ts.md`
+    > **Notes:**
+  - 📄 `niceStep.test.ts.md`
+    > **Notes:**
 - 📁 `settings/`
   > **Notes:**
-  - 📄 `PerformanceSettings.test.ts`
+  - 📄 `PerformanceSettings.test.ts.md`
     > **Notes:**
 - 📁 `three/`
   > **Notes:**
-  - 📄 `ComplexPlane3D.test.ts`
+  - 📄 `ComplexPlane3D.test.ts.md`
     > **Notes:**
-  - 📄 `FourthDimension.test.ts`
+  - 📄 `FourthDimension.test.ts.md`
     > **Notes:**
