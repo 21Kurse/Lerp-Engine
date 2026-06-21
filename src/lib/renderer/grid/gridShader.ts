@@ -92,17 +92,17 @@ export const fragmentShaderSource = [
   '  float distYMinor = gridLine(mathPos.y, u_minorStep);',
   '  float minorX = smoothstep(0.0, minorWidth, distXMinor);',
   '  float minorY = smoothstep(0.0, minorWidth, distYMinor);',
-  '  float minorIntensity = max(1.0 - minorX, 1.0 - minorY) * 0.5;',
+  '  float minorIntensity = max(1.0 - minorX, 1.0 - minorY) * 0.75;',
   '',
   '  // Major grid lines',
   '  float distXMajor = gridLine(mathPos.x, u_cellSize);',
   '  float distYMajor = gridLine(mathPos.y, u_cellSize);',
   '  float majorX = smoothstep(0.0, majorWidth, distXMajor);',
   '  float majorY = smoothstep(0.0, majorWidth, distYMajor);',
-  '  float majorIntensity = max(1.0 - majorX, 1.0 - majorY);',
+  '  float majorIntensity = max(1.0 - majorX, 1.0 - majorY) * 1.5;',
   '',
   '  // Combine intensities - major lines override minor',
-  '  float finalIntensity = max(minorIntensity, majorIntensity);',
+  '  float finalIntensity = clamp(max(minorIntensity, majorIntensity), 0.0, 1.0);',
   '',
   '  // Mix background and line colors',
   '  vec4 color = u_bgColor;',
@@ -129,6 +129,10 @@ export function createShader(
   return shader;
 }
 
+export function createGridProgram(gl: WebGL2RenderingContext): WebGLProgram {
+  return createProgram(gl, vertexShaderSource, fragmentShaderSource);
+}
+
 export function createProgram(
   gl: WebGL2RenderingContext,
   vertexSource: string,
@@ -149,8 +153,4 @@ export function createProgram(
   gl.deleteShader(vertexShader);
   gl.deleteShader(fragmentShader);
   return program;
-}
-
-export function createGridProgram(gl: WebGL2RenderingContext): WebGLProgram {
-  return createProgram(gl, vertexShaderSource, fragmentShaderSource);
 }

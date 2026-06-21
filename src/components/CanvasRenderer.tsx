@@ -542,6 +542,7 @@ export default function CanvasRenderer({
     visualizerStates,
     visualizerArgs,
     lerpMode,
+    complexMapping,
   ]);
 
   // Cleanup: cancel pending rAF on unmount to prevent stale renders (Strict Mode safety)
@@ -710,7 +711,11 @@ export default function CanvasRenderer({
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden">
-      <canvas ref={gridCanvasRef} className="absolute inset-0 block w-full h-full" />
+      <canvas
+        ref={gridCanvasRef}
+        className="absolute inset-0 block w-full h-full"
+        style={{ imageRendering: 'crisp-edges' }}
+      />
       <canvas
         ref={canvasRef}
         className="absolute inset-0 block w-full h-full"

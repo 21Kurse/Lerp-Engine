@@ -1,10 +1,11 @@
-# Span — High-Performance Linear Algebra Visualizer
+# Lerp Engine — High-Performance Linear Algebra Visualizer
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-15-black)
-![Three.js](https://img.shields.io/badge/Three.js-r170-green)
+![Next.js](https://img.shields.io/badge/Next.js-16.2-black)
+![Three.js](https://img.shields.io/badge/Three.js-r184-green)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8)
 
-**Span** is a premium, interactive mathematical tool designed to make linear algebra intuitive. It provides a real-time, hardware-accelerated environment for exploring vectors, matrices, transformations, and complex decompositions in both 2D and 3D.
+**Lerp Engine** (also known as **Span**) is a premium, interactive mathematical visualization tool designed to make linear algebra intuitive. Built with performance in mind, it provides a real-time, hardware-accelerated environment for exploring vectors, matrices, transformations, and complex decompositions in both 2D and 3D.
 
 ---
 
@@ -13,29 +14,44 @@
 ### 🔭 Advanced Visualizations
 
 - **Dual-Engine Rendering:** Seamlessly switch between a high-performance 2D Canvas engine and a dynamic 3D Three.js environment.
-- **Infinite Adaptive Grids:** Smooth pan-and-zoom grids with intelligent sub-division fading and dynamic tick labeling.
-- **Linear Transformations:** Visualize how matrices warp space. See the transformed grid, basis vectors ($\hat{i}$, $\hat{j}$, $\hat{k}$), and determinant volumes change in real-time.
+- **Infinite Adaptive Grids:** Smooth pan-and-zoom grids with intelligent sub-division fading, viewport adaptation, and dynamic tick labeling.
+- **Linear Transformations:** Visualize how matrices warp space. Watch transformed grids, basis vectors ($\hat{i}$, $\hat{j}$, $\hat{k}$), and determinant volumes change in real-time.
+- **Higher Dimensions & Planes:** Interactive visualization of the 3D complex plane and 4D hyperspace projections.
 
-### 📐 Mathematical Power
+### 📐 Mathematical Power & Specialized Visualizers
 
-- **Decompositions:** Real-time computation of **Eigenvalues/Eigenvectors**, **SVD (Singular Value Decomposition)**, and **Gram-Schmidt Orthonormalization**.
-- **Vector Operations:** Interactive addition, subtraction, dot products, and cross products.
-- **Geometric Properties:** Visualize the Kernel (null space), Image (column space), and span shading.
+- **Decompositions & Solvers:** Real-time computation of **Eigenvalues/Eigenvectors**, **SVD (Singular Value Decomposition)**, and **Gram-Schmidt Orthonormalization**.
+- **Specialized Math Panels:**
+  - **SVD Explorer:** Visual breakdown of rotation, scaling, and secondary rotation mappings.
+  - **Gram-Schmidt:** Step-by-step vector projections showing how arbitrary spans are orthogonalized.
+  - **Kernel & Image:** Interactive visualizations of the null space (kernel) and column space (image).
+  - **Least Squares:** Fit lines and curves interactively, visualizing residuals and projection matrices in real-time.
+  - **Determinant Geometry:** Graphic rendering of the 2D areas and 3D volumes spanned by matrix columns.
+  - **Span Shading:** High-performance rendering of the span of vector subsets (lines, planes).
+  - **Complex Plane:** Map complex transformations and roots of unity.
 
-### 🎮 Immersive UX
+### 🎮 Immersive UX & Interactions
 
-- **Interactive Handles:** Drag vector heads directly on the canvas with smart constraints.
-- **Constraint Locking:** Lock magnitude, angle, or specific coordinates while interacting with vectors.
-- **Glassmorphism UI:** A sleek, modern interface with backdrop blurs, refined micro-interactions, and full Dark/Light mode support.
+- **Interactive Handles:** Drag vector heads directly on the viewport with smart snapping constraints.
+- **Formula Bar & Snap to Math:** Input expressions directly and snap vector heads to integer coordinates, custom grids, or project lines.
+- **Presets & Sliders:** Tweak matrices on the fly with sliders or instantly load presets (rotations, shears, projections, reflections).
+- **Multi-Vector Selection:** Modify and group multiple vectors simultaneously.
+- **Glassmorphism UI:** A sleek, modern design with backdrop blurs, refined micro-interactions, and full dark/light theme coordination.
+
+### 💾 Persistence & Exports
+
+- **Code & LaTeX Generation:** Instantly convert your current vector states/matrices into raw LaTeX formulas or clean JavaScript/Python (NumPy) code.
+- **Media Exports:** Download high-resolution PNG or SVG captures of the current canvas.
+- **State Sync & Shareable URLs:** Automatically sync configurations with LocalStorage, or copy compressed, shareable URLs containing the complete workspace state.
 
 ---
 
 ## 🛠 Tech Stack
 
-- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router, React 19)
 - **Language:** TypeScript
 - **Rendering:** Three.js (3D) & HTML5 Canvas2D (2D)
-- **Styling:** Tailwind CSS 4
+- **Styling:** Tailwind CSS v4 & PostCSS
 - **Icons:** Lucide React
 - **Math Logic:** Custom-built matrix and vector utilities
 
@@ -53,8 +69,8 @@
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/your-username/span.git
-   cd span
+   git clone https://github.com/21Kurse/Lerp-Engine.git
+   cd Lerp-Engine
    ```
 
 2. **Install dependencies:**
@@ -78,17 +94,26 @@
 
 ```text
 src/
-├── app/                    # Next.js App Router configuration
-├── components/             # React components (UI & Layout)
-│   ├── Sidebar/            # Control panels & property cards
-│   ├── TopBar/             # Mode toggles & global controls
-│   ├── CanvasRenderer.tsx  # Core 2D Canvas engine
-│   └── ThreeRenderer.tsx   # Core 3D Three.js engine
-├── features/               # Advanced math visualizer modules
-├── lib/
-│   ├── math/               # 2x2, 3x3 matrix & vector libraries
-│   ├── renderer/           # Render layers & scene management
-│   └── ThemeContext.tsx    # Dynamic styling & theme management
+├── app/                    # Next.js App Router (pages & global styles)
+├── canvas/                 # Canvas engine components & effects
+│   └── effects/            # High-performance canvas effects
+├── components/             # Core UI & visualization layout
+│   ├── Sidebar/            # Settings, controls, and property inspectors
+│   ├── TopBar/             # Mode triggers and project navigation
+│   ├── CanvasRenderer.tsx  # Interactive 2D Canvas viewport
+│   ├── ThreeRenderer.tsx   # Hardware-accelerated 3D Viewport
+│   └── VectorVisualizer.tsx# Root visualizer coordinator
+├── features/               # Specialized math and user feature suites
+│   ├── interactions/       # Formula bar, sliders, presets, and snapping
+│   ├── persistence/        # Export capabilities (Code, LaTeX, Media, LocalStorage, Share URL)
+│   └── visualizers/        # Math visualization logic (SVD, Gram-Schmidt, Span, Null Space, etc.)
+├── lib/                    # Engine, mathematical utilities, and contexts
+│   ├── engine/             # The core LerpEngine computation & state manager
+│   ├── math/               # Hand-crafted 2D/3D matrix, SVD, and linear algebra libraries
+│   ├── renderer/           # Render layers, grid systems, and ThreeJS integrations
+│   └── ThemeContext.tsx    # Dynamic light/dark styling state
+├── settings/               # Performance config and options
+├── three/                  # 3D spatial representations (Complex Plane, 4D hyperspace)
 └── types/                  # Shared TypeScript interfaces
 ```
 
@@ -97,15 +122,3 @@ src/
 ## 📜 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-## 🤝 Contributing
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request

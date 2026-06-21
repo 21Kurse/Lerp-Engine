@@ -149,8 +149,8 @@ class SimpleGridPlane {
   }
 
   init(THREE: typeof import('three'), scene: any, theme: Required<CanvasTheme>): void {
-    const majorOpacity = this.isPrimary ? 0.6 : 0.35;
-    const minorOpacity = this.isPrimary ? 0.15 : 0.05;
+    const majorOpacity = this.isPrimary ? 0.9 : 0.525;
+    const minorOpacity = this.isPrimary ? 0.225 : 0.075;
     const majorMat = new THREE.LineBasicMaterial({
       color: theme.gridMajor,
       transparent: true,

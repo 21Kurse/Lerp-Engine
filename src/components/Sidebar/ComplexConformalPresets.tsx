@@ -1,5 +1,5 @@
 import React from 'react';
-import { Network } from 'lucide-react';
+import { useTheme } from '../../lib/ThemeContext';
 
 export type ComplexMappingType = 'none' | 'square' | 'exp' | 'invert';
 
@@ -12,6 +12,8 @@ export function ComplexConformalPresets({
   complexMapping,
   setComplexMapping,
 }: ComplexConformalPresetsProps) {
+  const { theme } = useTheme();
+
   const mappings: { id: ComplexMappingType; label: string }[] = [
     { id: 'none', label: 'Identity (z)' },
     { id: 'square', label: 'Square (z²)' },
@@ -20,30 +22,34 @@ export function ComplexConformalPresets({
   ];
 
   return (
-    <div className="bg-[#1e1e1e] border border-[#333] rounded-xl overflow-hidden mb-4">
-      <div className="flex items-center gap-2 px-4 py-3 bg-[#252525] border-b border-[#333]">
-        <Network size={16} className="text-[#a78bfa]" />
-        <h3 className="text-xs font-semibold text-gray-300 uppercase tracking-wider">
-          Conformal Mapping
-        </h3>
-      </div>
-      <div className="p-3">
-        <div className="grid grid-cols-2 gap-2">
-          {mappings.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => setComplexMapping(m.id)}
-              className={`px-3 py-2 text-xs rounded border transition-colors ${
-                complexMapping === m.id
-                  ? 'bg-[#3b2d59] border-[#a78bfa] text-[#d8b4fe]'
-                  : 'bg-[#2a2a2a] border-[#444] text-gray-400 hover:border-[#666] hover:text-gray-200'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className="grid grid-cols-2 gap-2">
+      {mappings.map((m) => (
+        <button
+          key={m.id}
+          onClick={() => setComplexMapping(m.id)}
+          className="px-2 py-1.5 text-[10px] rounded border transition-colors"
+          style={{
+            backgroundColor:
+              complexMapping === m.id ? theme.accentHighlight + '30' : theme.controlBg,
+            borderColor: complexMapping === m.id ? theme.accentHighlight : theme.sidebarBorder,
+            color: complexMapping === m.id ? theme.accentHighlight : theme.textSecondary,
+          }}
+          onMouseEnter={(e) => {
+            if (complexMapping !== m.id) {
+              e.currentTarget.style.borderColor = theme.textMuted;
+              e.currentTarget.style.color = theme.textPrimary;
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (complexMapping !== m.id) {
+              e.currentTarget.style.borderColor = theme.sidebarBorder;
+              e.currentTarget.style.color = theme.textSecondary;
+            }
+          }}
+        >
+          {m.label}
+        </button>
+      ))}
     </div>
   );
 }
