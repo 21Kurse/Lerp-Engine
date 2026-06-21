@@ -69,8 +69,8 @@
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/10Knockout/Demon-Lakha-Vectors.git
-   cd Demon-Lakha-Vectors
+   git clone https://github.com/21Kurse/Lerp-Engine.git
+   cd Lerp-Engine
    ```
 
 2. **Install dependencies:**
