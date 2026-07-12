@@ -5,7 +5,7 @@
 ![Three.js](https://img.shields.io/badge/Three.js-r184-green)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8)
 
-**Lerp Engine** (also known as **Span**) is a premium, interactive mathematical visualization tool designed to make linear algebra intuitive. Built with performance in mind, it provides a real-time, hardware-accelerated environment for exploring vectors, matrices, transformations, and complex decompositions in both 2D and 3D.
+**Lerp Engine** is a premium, interactive mathematical visualization tool designed to make linear algebra intuitive. Built with performance in mind, it provides a real-time, hardware-accelerated environment for exploring vectors, matrices, transformations, and complex decompositions in both 2D and 3D.
 
 ---
 
