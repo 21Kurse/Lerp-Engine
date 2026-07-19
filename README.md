@@ -1,11 +1,13 @@
 # Lerp Engine — High-Performance Linear Algebra Visualizer
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-16.2-black)
-![Three.js](https://img.shields.io/badge/Three.js-r184-green)
+![Next.js](https://img.shields.io/badge/Next.js-16.2.4-black)
+![Three.js](https://img.shields.io/badge/Three.js-0.184-green)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8)
+![React](https://img.shields.io/badge/React-19.2-61dafb)
+![Tests](https://img.shields.io/badge/tests-Jest_30-99425b)
 
-**Lerp Engine** (also known as **Span**) is a premium, interactive mathematical visualization tool designed to make linear algebra intuitive. Built with performance in mind, it provides a real-time, hardware-accelerated environment for exploring vectors, matrices, transformations, and complex decompositions in both 2D and 3D.
+**Lerp Engine** is a premium, interactive mathematical visualization tool designed to make linear algebra intuitive. Built with performance in mind, it provides a real-time, hardware-accelerated environment for exploring vectors, matrices, transformations, and complex decompositions in both 2D and 3D.
 
 ---
 
@@ -48,11 +50,13 @@
 
 ## 🛠 Tech Stack
 
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router, React 19)
-- **Language:** TypeScript
-- **Rendering:** Three.js (3D) & HTML5 Canvas2D (2D)
+- **Framework:** [Next.js 16.2.4](https://nextjs.org/) (App Router, React 19.2)
+- **Language:** TypeScript 5
+- **Rendering:** Three.js 0.184 (3D) & HTML5 Canvas2D (2D)
 - **Styling:** Tailwind CSS v4 & PostCSS
-- **Icons:** Lucide React
+- **Icons:** Lucide React 1.11
+- **Testing:** Jest 30 + ts-jest + jest-environment-jsdom
+- **Tooling:** ESLint 9 (Next + Prettier), Prettier 3, Husky pre-commit
 - **Math Logic:** Custom-built matrix and vector utilities
 
 ---
@@ -88,6 +92,15 @@
 4. **Open the visualizer:**
    Navigate to [http://localhost:3000](http://localhost:3000) to start exploring.
 
+### Useful Scripts
+
+- `npm run dev` — start the Next.js dev server
+- `npm run build` — production build
+- `npm run start` — serve the production build
+- `npm run lint` / `npm run lint:fix` — ESLint over the project
+- `npm run format` / `npm run format:check` — Prettier formatting
+- `npm run test` — run the Jest test suite (36 specs across math, engine, renderer, canvas effects, features, and settings)
+
 ---
 
 ## 📂 Project Structure
@@ -96,25 +109,56 @@
 src/
 ├── app/                    # Next.js App Router (pages & global styles)
 ├── canvas/                 # Canvas engine components & effects
-│   └── effects/            # High-performance canvas effects
+│   └── effects/            # High-performance canvas effects (AdaptiveGrid, FlowField,
+│                           #   MotionBlur, PostProcessing, TransitionEngine)
 ├── components/             # Core UI & visualization layout
-│   ├── Sidebar/            # Settings, controls, and property inspectors
+│   ├── Sidebar/            # Settings, controls, and property inspectors (MatrixCard,
+│   │                       #   MatrixCard3D, VectorCard, VectorCard3D, OperationsPanel,
+│   │                       #   ZoomControls, ScrubbableLabel, ConformalPresets)
 │   ├── TopBar/             # Mode triggers and project navigation
 │   ├── CanvasRenderer.tsx  # Interactive 2D Canvas viewport
 │   ├── ThreeRenderer.tsx   # Hardware-accelerated 3D Viewport
-│   └── VectorVisualizer.tsx# Root visualizer coordinator
+│   ├── VectorVisualizer.tsx# Root visualizer coordinator
+│   ├── ExportBar.tsx       # Export controls host
+│   ├── PerformanceWarning.tsx
+│   └── PlaybackBar.tsx     # Animation / playback controls
 ├── features/               # Specialized math and user feature suites
-│   ├── interactions/       # Formula bar, sliders, presets, and snapping
-│   ├── persistence/        # Export capabilities (Code, LaTeX, Media, LocalStorage, Share URL)
-│   └── visualizers/        # Math visualization logic (SVD, Gram-Schmidt, Span, Null Space, etc.)
+│   ├── interactions/       # FormulaBar, MatrixSliders, MultiSelect, SnapToMath,
+│   │                       #   TransformationPresets
+│   ├── persistence/        # ExportCode, ExportLatex, ExportMedia, LocalStorageSync,
+│   │                       #   ShareUrl
+│   └── visualizers/        # SVDExplorer, GramSchmidt, SpanShading, KernelImage,
+│                           #   LeastSquaresViz, DeterminantGeometry, ComplexPlane,
+│                           #   ProjectionSnapper
 ├── lib/                    # Engine, mathematical utilities, and contexts
-│   ├── engine/             # The core LerpEngine computation & state manager
-│   ├── math/               # Hand-crafted 2D/3D matrix, SVD, and linear algebra libraries
-│   ├── renderer/           # Render layers, grid systems, and ThreeJS integrations
+│   ├── engine/             # LerpEngine core computation & state manager,
+│   │                       #   ComplexFeatureMapping
+│   ├── math/               # Hand-crafted 2D/3D matrix, SVD, complex, lerp,
+│   │                       #   Gram-Schmidt, least-squares, viewport & shared types
+│   ├── renderer/           # Render layers, grid systems (InfiniteViewport,
+│   │                       #   GridRenderer, gridShader, niceStep, formatGridLabel,
+│   │                       #   hexToVec4, LabelRenderer), instanceBuilder,
+│   │                       #   performance, Three.js scene manager & objects
 │   └── ThemeContext.tsx    # Dynamic light/dark styling state
 ├── settings/               # Performance config and options
-├── three/                  # 3D spatial representations (Complex Plane, 4D hyperspace)
+├── three/                  # 3D spatial representations (ComplexPlane3D, FourthDimension)
 └── types/                  # Shared TypeScript interfaces
+
+__tests__/                  # Jest suite (mirrors src/ by feature, lib, settings, utils)
+Linear-Algebra-Vis/         # Parallel docs mirror (.md shadow of src/, brainstorming notes)
+.superpowers/               # Brainstorming & design notes (brainstorm/)
+.playwright-mcp/            # Captured Playwright session traces
+.husky/                     # Git hooks (pre-commit lint/format pipeline)
+```
+
+---
+
+## 🧪 Testing
+
+36 Jest tests organize the suite around the source layout and exercise the math core, the engine, canvas effects, renderer/grid helpers, all visualizers, every persistence module, and the performance settings.
+
+```bash
+npm run test
 ```
 
 ---
