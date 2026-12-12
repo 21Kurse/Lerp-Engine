@@ -43,5 +43,8 @@ desktop.ini
 .vscode/
 .idea/
 
+# Obsidian vault config (local editor settings)
+.obsidian/
+
 # Claude Code internal files (plans, specs, agent-generated docs)
 docs/

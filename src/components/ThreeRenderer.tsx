@@ -457,7 +457,7 @@ export default forwardRef<ThreeRendererHandle, ThreeRendererProps>(function Thre
       if (!intersects) return;
 
       let hitVectorId: string | null = null;
-      let hitPoint = new (THREE as any).Vector3();
+      const hitPoint = new (THREE as any).Vector3();
 
       if (intersects.length > 0 && intersects[0].distance < 1) {
         let obj: any = intersects[0].object;

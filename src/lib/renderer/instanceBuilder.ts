@@ -1,5 +1,4 @@
 import type { RenderState } from './types';
-import type { InstanceData } from './grid/InstanceBatchRenderer';
 import {
   basisVectors,
   eigenDecomposition,
@@ -12,6 +11,17 @@ import { orthonormalize } from '../math/gram-schmidt';
 // ---------------------------------------------------------------------------
 // Convert RenderState → InstanceData[] for GPU instanced rendering.
 // ---------------------------------------------------------------------------
+
+/** One arrow instance for batched GPU rendering. */
+export interface InstanceData {
+  tail: { x: number; y: number };
+  head: { x: number; y: number };
+  color: { r: number; g: number; b: number; a: number };
+  headSize: number;
+  dashed: number;
+  labelOffset: number;
+  labelText: string;
+}
 
 function hexToRgba(hex: string): { r: number; g: number; b: number; a: number } {
   const h = hex.replace('#', '');
@@ -65,13 +75,7 @@ export function buildInstances(state: RenderState): InstanceData[] {
   // ── 1. User vectors (origin → head) ──────────────────────────────
   for (const v of state.vectors) {
     if ((v as any).visible === false) continue;
-    pushArrow(
-      instances,
-      { x: 0, y: 0 },
-      { x: v.x, y: v.y },
-      colorToRgba(v.color),
-      10
-    );
+    pushArrow(instances, { x: 0, y: 0 }, { x: v.x, y: v.y }, colorToRgba(v.color), 10);
   }
 
   // ── 2. Computed result vectors ─────────────────────────────────
@@ -116,14 +120,32 @@ export function buildInstances(state: RenderState): InstanceData[] {
     pushArrow(instances, { x: 0, y: 0 }, { x: U.b, y: U.d }, { r: 1, g: 0.2, b: 0.2, a: 0.6 }, 10);
     // Vt rows (right singular vectors transposed) as blue arrows
     pushArrow(instances, { x: 0, y: 0 }, { x: Vt.a, y: Vt.c }, { r: 0.2, g: 0.2, b: 1, a: 1 }, 10);
-    pushArrow(instances, { x: 0, y: 0 }, { x: Vt.b, y: Vt.d }, { r: 0.2, g: 0.2, b: 1, a: 0.6 }, 10);
+    pushArrow(
+      instances,
+      { x: 0, y: 0 },
+      { x: Vt.b, y: Vt.d },
+      { r: 0.2, g: 0.2, b: 1, a: 0.6 },
+      10
+    );
   }
 
   // ── 7. Gram-Schmidt orthonormal basis ───────────────────────────
   if (state.gramSchmidtBasis && state.gramSchmidtBasis.length >= 2) {
     const b = state.gramSchmidtBasis;
-    pushArrow(instances, { x: 0, y: 0 }, { x: b[0].x, y: b[0].y }, { r: 1, g: 0.5, b: 0, a: 1 }, 10);
-    pushArrow(instances, { x: 0, y: 0 }, { x: b[1].x, y: b[1].y }, { r: 0, g: 0.5, b: 1, a: 1 }, 10);
+    pushArrow(
+      instances,
+      { x: 0, y: 0 },
+      { x: b[0].x, y: b[0].y },
+      { r: 1, g: 0.5, b: 0, a: 1 },
+      10
+    );
+    pushArrow(
+      instances,
+      { x: 0, y: 0 },
+      { x: b[1].x, y: b[1].y },
+      { r: 0, g: 0.5, b: 1, a: 1 },
+      10
+    );
   }
 
   // ── 8. Kernel / Image (basis arrows from the active matrix) ──────

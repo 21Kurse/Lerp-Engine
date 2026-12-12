@@ -469,6 +469,7 @@ describe('grid parameters', () => {
 
   beforeEach(() => {
     container = document.createElement('div');
+    document.body.appendChild(container);
     snapToMath = new SnapToMath(container);
   });
 
@@ -514,6 +515,7 @@ describe('snap result structure', () => {
 
   beforeEach(() => {
     container = document.createElement('div');
+    document.body.appendChild(container);
     snapToMath = new SnapToMath(container, {
       snapToOrigin: true,
       snapToAxes: false,
@@ -564,6 +566,7 @@ describe('disabled snapping', () => {
 
   beforeEach(() => {
     container = document.createElement('div');
+    document.body.appendChild(container);
     snapToMath = new SnapToMath(container, { enabled: false });
   });
 

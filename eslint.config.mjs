@@ -13,6 +13,9 @@ const eslintConfig = defineConfig([
     'out',
     'build',
     'next-env.d.ts',
+    // Obsidian notes vault: vendored plugin bundles, not app source
+    'Linear-Algebra-Vis',
+    '.obsidian',
   ]),
   // Relaxed rules for test files
   {

@@ -108,7 +108,7 @@ export class ExportLatex {
       const comment = this.config.includeComments
         ? `\\quad \\text{// } ${vector.name || vector.id}`
         : '';
-      const varName = this.getValidIdentifier(vector.name, vector.id, 'v');
+      const varName = this.getValidIdentifier(vector.name, vector.id, 'v', true);
 
       if (this.config.vectorFormat === 'column') {
         if (is3D) {
@@ -161,7 +161,7 @@ export class ExportLatex {
       const comment = this.config.includeComments
         ? `\\quad \\text{// } ${matrix.name || matrix.id}`
         : '';
-      const varName = this.getValidIdentifier(matrix.name, matrix.id, 'M');
+      const varName = this.getValidIdentifier(matrix.name, matrix.id, 'M', true);
       const m = this.formatMatrix(matrix);
 
       lines.push(
@@ -381,7 +381,12 @@ ${content.latex}
   /**
    * Generates a valid LaTeX identifier.
    */
-  private getValidIdentifier(name: string | undefined, id: string, prefix: string): string {
+  private getValidIdentifier(
+    name: string | undefined,
+    id: string,
+    prefix: string,
+    preferRawId = false
+  ): string {
     if (name) {
       // Replace non-alphanumeric characters with underscores
       let sanitized = name.replace(/[^a-zA-Z0-9_]/g, '_');
@@ -396,7 +401,13 @@ ${content.latex}
       return `\\text{${sanitized}}`;
     }
     // Fallback if name is not provided
-    return `${prefix}_{${id.replace(/[^a-zA-Z0-9_]/g, '_')}}`;
+    const sanitizedId = id.replace(/[^a-zA-Z0-9_]/g, '_');
+    // Vectors and matrices read better with the id used directly (v1, M1)
+    // instead of the doubled form (v_{v1}).
+    if (preferRawId && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(sanitizedId)) {
+      return sanitizedId;
+    }
+    return `${prefix}_{${sanitizedId}}`;
   }
 
   /**

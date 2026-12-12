@@ -52,6 +52,7 @@ function createMockWebGL2Context(): WebGL2RenderingContext {
     },
     viewport: () => {},
     uniform2f: () => {},
+    uniform1i: () => {},
     uniform1f: () => {},
     uniform4f: () => {},
     getAttribLocation: () => 0,

@@ -99,7 +99,7 @@
 - `npm run start` — serve the production build
 - `npm run lint` / `npm run lint:fix` — ESLint over the project
 - `npm run format` / `npm run format:check` — Prettier formatting
-- `npm run test` — run the Jest test suite (36 specs across math, engine, renderer, canvas effects, features, and settings)
+- `npm run test` — run the Jest test suite (36 suites, 1029 tests, across math, engine, renderer, canvas effects, features, and settings)
 
 ---
 
@@ -155,7 +155,7 @@ Linear-Algebra-Vis/         # Parallel docs mirror (.md shadow of src/, brainsto
 
 ## 🧪 Testing
 
-36 Jest tests organize the suite around the source layout and exercise the math core, the engine, canvas effects, renderer/grid helpers, all visualizers, every persistence module, and the performance settings.
+36 Jest test suites (1029 tests) organize around the source layout and exercise the math core, the engine, canvas effects, renderer/grid helpers, all visualizers, every persistence module, and the performance settings.
 
 ```bash
 npm run test

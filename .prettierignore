@@ -4,3 +4,7 @@ out
 build
 coverage
 *.min.js
+
+# Obsidian notes vault: vendored plugin bundles, not app source
+Linear-Algebra-Vis
+.obsidian

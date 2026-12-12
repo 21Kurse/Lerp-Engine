@@ -8,6 +8,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Pin the workspace root to this project. A stray package-lock.json in the
+  // user's home directory otherwise makes Next.js pick the home directory as
+  // the root, which widens file watching and module resolution.
+  turbopack: {
+    root: process.cwd(),
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
