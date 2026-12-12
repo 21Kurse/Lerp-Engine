@@ -189,7 +189,9 @@ export default function VectorVisualizer() {
   const canvasContainerRef = useRef<HTMLDivElement>(null);
 
   // ── LerpEngine (ref-based, not state — avoids re-render cascades at 60fps) ──
-  const lerpEngineRef = useRef(new LerpEngine());
+  // Created once, so it can be read during render without touching a ref.
+  const [lerpEngine] = useState(() => new LerpEngine());
+  const lerpEngineRef = useRef(lerpEngine);
   const [lerpT, setLerpT] = useState(1); // for PlaybackBar display (throttled)
   const [lerpMode, setLerpMode] = useState<LerpMode>('idle');
   const lerpTDisplayRef = useRef(1); // last t value pushed to DOM
@@ -1275,7 +1277,7 @@ export default function VectorVisualizer() {
             eigenResult={eigenResult}
             svdResult={svdResult}
             gramSchmidtBasis={gramSchmidtBasis}
-            lerpEngine={lerpEngineRef.current}
+            lerpEngine={lerpEngine}
             lerpMode={lerpMode}
           />
         ) : (
@@ -1291,7 +1293,7 @@ export default function VectorVisualizer() {
             canvasTheme={canvasTheme}
             visualizerStates={visualizerStates}
             visualizerArgs={visualizerArgs}
-            lerpEngine={lerpEngineRef.current}
+            lerpEngine={lerpEngine}
           />
         )}
         {animationsEnabled && (
